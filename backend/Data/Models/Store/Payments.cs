@@ -1,0 +1,13 @@
+﻿namespace backend.Data.Models.Store
+{
+    public class Payments
+    {
+        public int PaymentID { get; set; }
+        public int OrderID { get; set; }
+        public float Total { get; set; }
+        public string PaymentMethod { get; set; }
+        public string Status { get; set; }
+        public DateTime PaymentDateTime { get; set; }
+        public string Currency { get; set; }
+    }
+}
