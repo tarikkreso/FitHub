@@ -43,5 +43,42 @@ namespace backend.Data
         public DbSet<Reviews> Reviews { get; set; }
         public DbSet<UsersFitnessPlanTypes> UsersFitnessPlanTypes { get; set; }
         public DbSet<Workouts> Workouts { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<AuditLog>()
+                .HasOne(a => a.User)
+                .WithMany()
+                .HasForeignKey(a => a.UserID)
+                .OnDelete(DeleteBehavior.Restrict); 
+
+            modelBuilder.Entity<AuditLog>()
+                .HasOne(a => a.FitnessCenter)
+                .WithMany()
+                .HasForeignKey(a => a.CenterID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Carts>()
+            .HasOne(c => c.User)
+            .WithMany()
+            .HasForeignKey(c => c.UserID)
+            .OnDelete(DeleteBehavior.Restrict); 
+
+             modelBuilder.Entity<Carts>()
+             .HasOne(c => c.Center)
+             .WithMany()
+             .HasForeignKey(c => c.CenterID)
+             .OnDelete(DeleteBehavior.Restrict); 
+
+          
+            foreach (var relationship in modelBuilder.Model.GetEntityTypes()
+                             .SelectMany(e => e.GetForeignKeys()))
+            {
+                    relationship.DeleteBehavior = DeleteBehavior.Restrict;
+            }
+        }
+
     }
 }

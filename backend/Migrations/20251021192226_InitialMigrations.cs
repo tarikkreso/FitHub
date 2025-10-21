@@ -122,19 +122,19 @@ namespace backend.Migrations
                         column: x => x.FitnessCenterCenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Users_FitnessPlanTypes_FitnessPlanTypeID",
                         column: x => x.FitnessPlanTypeID,
                         principalTable: "FitnessPlanTypes",
                         principalColumn: "TypeID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Users_Roles_RoleID",
                         column: x => x.RoleID,
                         principalTable: "Roles",
                         principalColumn: "RoleID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -147,24 +147,23 @@ namespace backend.Migrations
                     DatumVrijeme = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UserID = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CenterID = table.Column<int>(type: "int", nullable: false),
-                    FitnessCenterCenterID = table.Column<int>(type: "int", nullable: false)
+                    CenterID = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AuditLog", x => x.LogID);
                     table.ForeignKey(
-                        name: "FK_AuditLog_FitnessCenters_FitnessCenterCenterID",
-                        column: x => x.FitnessCenterCenterID,
+                        name: "FK_AuditLog_FitnessCenters_CenterID",
+                        column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_AuditLog_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -188,13 +187,13 @@ namespace backend.Migrations
                         column: x => x.CategoryID,
                         principalTable: "Categories",
                         principalColumn: "CategoryID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_BlogPosts_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -215,13 +214,13 @@ namespace backend.Migrations
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Carts_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -241,13 +240,13 @@ namespace backend.Migrations
                         column: x => x.ChatID,
                         principalTable: "Chats",
                         principalColumn: "ChatID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_ChatsUsers_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -271,13 +270,13 @@ namespace backend.Migrations
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Exercises_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -306,19 +305,19 @@ namespace backend.Migrations
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_FitnessPlans_FitnessPlanTypes_FitnessPlanTypeID",
                         column: x => x.FitnessPlanTypeID,
                         principalTable: "FitnessPlanTypes",
                         principalColumn: "TypeID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_FitnessPlans_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -342,13 +341,13 @@ namespace backend.Migrations
                         column: x => x.ChatID,
                         principalTable: "Chats",
                         principalColumn: "ChatID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Messages_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -372,13 +371,13 @@ namespace backend.Migrations
                         column: x => x.FitnessCenterCenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Notifications_Users_UserSenderID",
                         column: x => x.UserSenderID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -401,13 +400,13 @@ namespace backend.Migrations
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Orders_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -427,13 +426,13 @@ namespace backend.Migrations
                         column: x => x.FitnessPlanTypeID,
                         principalTable: "FitnessPlanTypes",
                         principalColumn: "TypeID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_UsersFitnessPlanTypes_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -456,13 +455,13 @@ namespace backend.Migrations
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_WishLists_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -490,13 +489,13 @@ namespace backend.Migrations
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Workouts_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -518,13 +517,13 @@ namespace backend.Migrations
                         column: x => x.BlogPostID,
                         principalTable: "BlogPosts",
                         principalColumn: "BlogPostID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Comments_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -546,13 +545,13 @@ namespace backend.Migrations
                         column: x => x.BlogPostID,
                         principalTable: "BlogPosts",
                         principalColumn: "BlogPostID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Reactions_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -573,13 +572,13 @@ namespace backend.Migrations
                         column: x => x.CartID,
                         principalTable: "Carts",
                         principalColumn: "CartID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_CartItems_FitnessPlans_FitnessPlanID",
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
                         principalColumn: "PlanID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -603,19 +602,19 @@ namespace backend.Migrations
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Enrollments_FitnessPlans_FitnessPlanID",
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
                         principalColumn: "PlanID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Enrollments_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -640,19 +639,19 @@ namespace backend.Migrations
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Reviews_FitnessPlans_FitnessPlanID",
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
                         principalColumn: "PlanID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Reviews_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -674,13 +673,13 @@ namespace backend.Migrations
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
                         principalColumn: "PlanID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_OrderItems_Orders_OrderID",
                         column: x => x.OrderID,
                         principalTable: "Orders",
                         principalColumn: "OrderID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -704,7 +703,7 @@ namespace backend.Migrations
                         column: x => x.OrderID,
                         principalTable: "Orders",
                         principalColumn: "OrderID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -725,13 +724,13 @@ namespace backend.Migrations
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
                         principalColumn: "PlanID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_WishListItems_WishLists_WishListID",
                         column: x => x.WishListID,
                         principalTable: "WishLists",
                         principalColumn: "WishListID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -753,19 +752,19 @@ namespace backend.Migrations
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
                         principalColumn: "CenterID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Ratings_Workouts_WorkoutID",
                         column: x => x.WorkoutID,
                         principalTable: "Workouts",
                         principalColumn: "WorkoutID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_AuditLog_FitnessCenterCenterID",
+                name: "IX_AuditLog_CenterID",
                 table: "AuditLog",
-                column: "FitnessCenterCenterID");
+                column: "CenterID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AuditLog_UserID",

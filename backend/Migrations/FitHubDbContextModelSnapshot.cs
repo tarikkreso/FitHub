@@ -271,9 +271,6 @@ namespace backend.Migrations
                     b.Property<DateTime>("DatumVrijeme")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("FitnessCenterCenterID")
-                        .HasColumnType("int");
-
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -283,7 +280,7 @@ namespace backend.Migrations
 
                     b.HasKey("LogID");
 
-                    b.HasIndex("FitnessCenterCenterID");
+                    b.HasIndex("CenterID");
 
                     b.HasIndex("UserID");
 
@@ -913,13 +910,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Blog.Categories", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Category");
@@ -932,13 +929,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Blog.BlogPosts", "BlogPost")
                         .WithMany()
                         .HasForeignKey("BlogPostID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("BlogPost");
@@ -951,13 +948,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Blog.BlogPosts", "BlogPost")
                         .WithMany()
                         .HasForeignKey("BlogPostID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("BlogPost");
@@ -970,13 +967,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Communication.Chats", "Chat")
                         .WithMany()
                         .HasForeignKey("ChatID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Chat");
@@ -989,13 +986,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Communication.Chats", "Chat")
                         .WithMany()
                         .HasForeignKey("ChatID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Chat");
@@ -1008,13 +1005,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "FitnessCenter")
                         .WithMany()
                         .HasForeignKey("FitnessCenterCenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "UserSender")
                         .WithMany()
                         .HasForeignKey("UserSenderID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("FitnessCenter");
@@ -1026,14 +1023,14 @@ namespace backend.Migrations
                 {
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "FitnessCenter")
                         .WithMany()
-                        .HasForeignKey("FitnessCenterCenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("CenterID")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("FitnessCenter");
@@ -1046,19 +1043,19 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "FitnessCenter")
                         .WithMany()
                         .HasForeignKey("FitnessCenterCenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Training.FitnessPlanTypes", "FitnessPlanType")
                         .WithMany()
                         .HasForeignKey("FitnessPlanTypeID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Roles", "Role")
                         .WithMany()
                         .HasForeignKey("RoleID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("FitnessCenter");
@@ -1073,13 +1070,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Store.Carts", "Cart")
                         .WithMany()
                         .HasForeignKey("CartID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Cart");
@@ -1092,13 +1089,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1111,13 +1108,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Store.Orders", "Order")
                         .WithMany()
                         .HasForeignKey("OrderID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("FitnessPlan");
@@ -1130,13 +1127,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1149,7 +1146,7 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Store.Orders", "Order")
                         .WithMany()
                         .HasForeignKey("OrderID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Order");
@@ -1160,13 +1157,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Store.WishLists", "WishList")
                         .WithMany()
                         .HasForeignKey("WishListID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("FitnessPlan");
@@ -1179,13 +1176,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1198,19 +1195,19 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1225,13 +1222,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1244,19 +1241,19 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Training.FitnessPlanTypes", "FitnessPlanType")
                         .WithMany()
                         .HasForeignKey("FitnessPlanTypeID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1271,13 +1268,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Training.Workouts", "Workout")
                         .WithMany()
                         .HasForeignKey("WorkoutID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1290,19 +1287,19 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1317,13 +1314,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Training.FitnessPlanTypes", "FitnessPlanType")
                         .WithMany()
                         .HasForeignKey("FitnessPlanTypeID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("FitnessPlanType");
@@ -1336,13 +1333,13 @@ namespace backend.Migrations
                     b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Data.Models.Core.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Center");
