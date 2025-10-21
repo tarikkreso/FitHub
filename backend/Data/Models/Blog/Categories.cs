@@ -1,8 +1,11 @@
-﻿namespace backend.Data.Models.Blog
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace backend.Data.Models.Blog
 {
     public class Categories
     {
-        public int CategoryID { get; set; }
+        [Key]
+        public int CategoryID { get; set; } // PRIMARY KEY
         public string Title { get; set; }
         public string? Description { get; set; }
     }
