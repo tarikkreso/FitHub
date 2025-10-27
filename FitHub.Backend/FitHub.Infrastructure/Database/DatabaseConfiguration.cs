@@ -1,4 +1,5 @@
-﻿using FitHub.Domain.Common;
+﻿using backend.Data.Models.Core;
+using FitHub.Domain.Common;
 using FitHub.Infrastructure.Database.Seeders;
 using System.Linq.Expressions;
 
@@ -47,6 +48,24 @@ public partial class DatabaseContext
         ApplyGlobalFielters(modelBuilder);
 
         StaticDataSeeder.Seed(modelBuilder); // static data
+
+        modelBuilder.Entity<AuditLog>()
+       .HasOne(a => a.User)
+       .WithMany()
+       .HasForeignKey(a => a.UserID)
+       .OnDelete(DeleteBehavior.NoAction);
+
+        modelBuilder.Entity<AuditLog>()
+            .HasOne(a => a.FitnessCenter)
+            .WithMany()
+            .HasForeignKey(a => a.CenterID)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        modelBuilder.Entity<Users>()
+            .HasOne(u => u.FitnessCenter)
+            .WithMany()
+            .HasForeignKey(u => u.CenterID)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 
     private void ApplyGlobalFielters(ModelBuilder modelBuilder)
