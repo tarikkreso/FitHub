@@ -1,0 +1,19 @@
+﻿using backend.Data.Models.Core;
+using System.ComponentModel.DataAnnotations;
+
+namespace backend.Data.Models.Blog
+{
+    public class BlogPosts
+    {
+        [Key]
+        public required int BlogPostID { get; set; } // PRIMARY KEY
+        public required int UserID { get; set; }
+        public required Users User { get; set; }
+        public required string Title { get; set; }
+        public required string? Content { get; set; }
+        public required DateTime CreatedAtUTC { get; set; }
+        public required DateTime? UpdatedAtUTC { get; set; }
+        public required int CategoryID { get; set; }
+        public required Categories Category { get; set; }
+    }
+}
