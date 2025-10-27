@@ -1,0 +1,20 @@
+﻿using backend.Data.Models.Core;
+using System.ComponentModel.DataAnnotations;
+
+namespace backend.Data.Models.Training
+{
+    public class Enrollments
+    {
+        [Key]
+        public required int EnrollmentID { get; set; }
+        public required int UserID { get; set; }
+        public required Users User { get; set; }
+        public required int FitnessPlanID { get; set; }
+        public required FitnessPlans FitnessPlan { get; set; }
+        public required DateTime StartedAt { get; set; }
+        public DateTime? FinishedAt { get; set; }
+        public required string Status { get; set; }
+        public required int CenterID { get; set; }
+        public required FitnessCenters Center { get; set; }
+    }
+}
