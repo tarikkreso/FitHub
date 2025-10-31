@@ -21,4 +21,8 @@
     <ProjectReference Include="..\FitHub.Shared\FitHub.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Modules\Users\Commands\" />
+  </ItemGroup>
+
 </Project>

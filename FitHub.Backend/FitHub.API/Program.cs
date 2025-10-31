@@ -1,5 +1,5 @@
 ﻿using FitHub.API;
-using FitHub.API.Middlewares;
+using FitHub.API.Middleware;
 using FitHub.Application;
 using FitHub.Infrastructure;
 using Serilog;
