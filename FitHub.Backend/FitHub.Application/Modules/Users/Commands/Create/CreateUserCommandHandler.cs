@@ -6,11 +6,11 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using FitHub.Application.Entities.Identity;
+using FitHub.Domain.Entities.Identity;
 
 namespace FitHub.Application.Modules.Users.Commands.Create
 {
-    public class CreateUserCommandHandler(IAppDbContext context) : IRequestHandler<CreateUserCommand,int>
+    public class CreateUserCommandHandler(IAppDbContext context) : IRequestHandler<CreateUserCommand, int>
     {
         public async Task<int> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
@@ -54,4 +54,5 @@ namespace FitHub.Application.Modules.Users.Commands.Create
 
             return user.UserID;
         }
+    }
 }

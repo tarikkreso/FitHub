@@ -1,9 +1,10 @@
-﻿using backend.Data.Models.Blog;
-using backend.Data.Models.Communication;
-using backend.Data.Models.Core;
-using backend.Data.Models.Store;
-using backend.Data.Models.Training;
+﻿
 using FitHub.Application.Abstractions;
+using FitHub.Domain.Entities.Audit;
+using FitHub.Domain.Entities.Blog;
+using FitHub.Domain.Entities.Communication;
+using FitHub.Domain.Entities.Store;
+using FitHub.Domain.Entities.Training;
 
 namespace FitHub.Infrastructure.Database;
 

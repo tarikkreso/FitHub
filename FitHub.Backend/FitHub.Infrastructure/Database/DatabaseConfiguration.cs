@@ -1,5 +1,5 @@
-﻿using backend.Data.Models.Core;
-using FitHub.Domain.Common;
+﻿using FitHub.Domain.Common;
+using FitHub.Domain.Entities.Audit;
 using FitHub.Infrastructure.Database.Seeders;
 using System.Linq.Expressions;
 
