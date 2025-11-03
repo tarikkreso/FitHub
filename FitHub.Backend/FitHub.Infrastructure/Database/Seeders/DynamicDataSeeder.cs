@@ -1,88 +1,114 @@
-﻿//namespace FitHub.Infrastructure.Database.Seeders;
+﻿using FitHub.Domain.Entities.Catalog;
+using FitHub.Domain.Entities.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using FitHub.Domain.Entities.Identity;
 
-///// <summary>
-///// Dynamic seeder koji se pokreće u runtime-u,
-///// obično pri startu aplikacije (npr. u Program.cs).
-///// Koristi se za unos demo/test podataka koji nisu dio migracije.
-///// </summary>
-//public static class DynamicDataSeeder
-//{
-//    public static async Task SeedAsync(DatabaseContext context)
-//    {
-//        // Osiguraj da baza postoji (bez migracija)
-//        await context.Database.EnsureCreatedAsync();
+namespace FitHub.Infrastructure.Database.Seeders;
 
-//        await SeedProductCategoriesAsync(context);
-//        await SeedUsersAsync(context);
-//    }
+/// <summary>
+/// Dynamic seeder koji se pokreće u runtime-u,
+/// obično pri startu aplikacije (npr. u Program.cs).
+/// Koristi se za unos demo/test podataka koji nisu dio migracije.
+/// </summary>
+public static class DynamicDataSeeder
+{
+    public static async Task SeedAsync(DatabaseContext context)
+    {
+        await context.Database.EnsureCreatedAsync();
 
-//    private static async Task SeedProductCategoriesAsync(DatabaseContext context)
-//    {
-//        if (!await context.ProductCategories.AnyAsync())
-//        {
-//            context.ProductCategories.AddRange(
-//                new ProductCategoryEntity
-//                {
-//                    Name = "Računari (demo)",
-//                    IsEnabled = true,
-//                    CreatedAtUtc = DateTime.UtcNow
-//                },
-//                new ProductCategoryEntity
-//                {
-//                    Name = "Mobilni uređaji (demo)",
-//                    IsEnabled = true,
-//                    CreatedAtUtc = DateTime.UtcNow
-//                }
-//            );
+        await SeedFitnessCentersAsync(context);
 
-//            await context.SaveChangesAsync();
-//            Console.WriteLine("✅ Dynamic seed: product categories added.");
-//        }
-//    }
+       
+        // await SeedProductCategoriesAsync(context);
+        // await SeedUsersAsync(context);
+    }
 
-//    /// <summary>
-//    /// Kreira demo korisnike ako ih još nema u bazi.
-//    /// </summary>
-//    private static async Task SeedUsersAsync(DatabaseContext context)
-//    {
-//        if (await context.Users.AnyAsync())
-//            return;
+    private static async Task SeedFitnessCentersAsync(DatabaseContext context)
+    {
+        if (!await context.FitnessCenters.AnyAsync())
+        {
+            context.FitnessCenters.AddRange(
+                new FitnessCenters
+                {
+                    CenterID=1,
+                    Name = "Arena fitness centar",
+                    Location = "Mostar, BH",
+                    Capacity = 50
+                },
+                new FitnessCenters
+                {
+                    CenterID=2,
+                    Name = "Perfect Fit Gym & Fitness",
+                    Location = "Mostar, BH",
+                    Capacity = 100
+                }
+                );
 
-//        var hasher = new PasswordHasher<MarketUserEntity>();
 
-//        var admin = new MarketUserEntity
-//        {
-//            Email = "admin@market.local",
-//            PasswordHash = hasher.HashPassword(null!, "Admin123!"),
-//            IsAdmin = true,
-//            IsEnabled = true,
-//        };
+            context.FitnessCenters.AddRange();
+            await context.SaveChangesAsync();
 
-//        var user = new MarketUserEntity
-//        {
-//            Email = "manager@market.local",
-//            PasswordHash = hasher.HashPassword(null!, "User123!"),
-//            IsManager = true,
-//            IsEnabled = true,
-//        };
+            Console.WriteLine($"✅ Dynamic seed: fitness centers added.");
+        }
+        else
+        {
+            Console.WriteLine("ℹ️ Dynamic seed: fitness centers already present, skipping.");
+        }
+    }
 
-//        var dummyForSwagger = new MarketUserEntity
-//        {
-//            Email = "string",
-//            PasswordHash = hasher.HashPassword(null!, "string"),
-//            IsEmployee = true,
-//            IsEnabled = true,
-//        };
-//        var dummyForTests = new MarketUserEntity
-//        {
-//            Email = "test",
-//            PasswordHash = hasher.HashPassword(null!, "test123"),
-//            IsEmployee = true,
-//            IsEnabled = true,
-//        };
-//        context.Users.AddRange(admin, user, dummyForSwagger, dummyForTests);
-//        await context.SaveChangesAsync();
 
-//        Console.WriteLine("✅ Dynamic seed: demo users added.");
-//    }
-//}
+    /// <summary>
+    /// Kreira demo korisnike ako ih još nema u bazi.
+    /// Note: this method previously used MarketUserEntity and the password hasher for that type.
+    /// If you want to seed application users (domain `Users`) instead, implement separate seeding
+    /// that ensures Roles and FitnessPlanTypes exist first and then create Users referencing those values.
+    /// </summary>
+    private static async Task SeedUsersAsync(DatabaseContext context)
+    {
+        // Keep original MarketUserEntity seeding if needed (commented out) or adapt to your domain Users.
+
+        if (await context.Users.AnyAsync())
+            return;
+
+        var hasher = new PasswordHasher<MarketUserEntity>();
+
+        var admin = new MarketUserEntity
+        {
+            Email = "admin@market.local",
+            PasswordHash = hasher.HashPassword(null!, "Admin123!"),
+            IsAdmin = true,
+            IsEnabled = true,
+        };
+
+        var user = new MarketUserEntity
+        {
+            Email = "manager@market.local",
+            PasswordHash = hasher.HashPassword(null!, "User123!"),
+            IsManager = true,
+            IsEnabled = true,
+        };
+
+        var dummyForSwagger = new MarketUserEntity
+        {
+            Email = "string",
+            PasswordHash = hasher.HashPassword(null!, "string"),
+            IsEmployee = true,
+            IsEnabled = true,
+        };
+        var dummyForTests = new MarketUserEntity
+        {
+            Email = "test",
+            PasswordHash = hasher.HashPassword(null!, "test123"),
+            IsEmployee = true,
+            IsEnabled = true,
+        };
+
+        // Add MarketUserEntity instances to the model using the non-typed Set<> API to avoid confusion
+        // with the domain `Users` type which is used elsewhere in the codebase.
+        context.Set<MarketUserEntity>().AddRange(admin, user, dummyForSwagger, dummyForTests);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine("✅ Dynamic seed: demo users added (MarketUserEntity).");
+    }
+}
