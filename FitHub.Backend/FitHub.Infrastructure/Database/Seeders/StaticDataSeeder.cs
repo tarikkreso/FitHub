@@ -1,4 +1,9 @@
-﻿namespace FitHub.Infrastructure.Database.Seeders;
+﻿using FitHub.Domain.Entities.Catalog;
+using FitHub.Domain.Entities.Identity;
+using FitHub.Domain.Entities.Training;
+using Microsoft.EntityFrameworkCore;
+
+namespace FitHub.Infrastructure.Database.Seeders;
 
 public partial class StaticDataSeeder
 {
@@ -6,10 +11,8 @@ public partial class StaticDataSeeder
 
     public static void Seed(ModelBuilder modelBuilder)
     {
-        // Static data is added in the migration
-        // if it does not exist in the DB at the time of creating the migration
-        // example of static data: roles
-        SeedProductCategories(modelBuilder);
+        SeedFitnessCenters(modelBuilder);
+        // SeedProductCategories(modelBuilder);
     }
 
     private static void SeedProductCategories(ModelBuilder modelBuilder)
@@ -31,5 +34,14 @@ public partial class StaticDataSeeder
         //        ModifiedAt = null,
         //    },
         //});
+    }
+
+    private static void SeedFitnessCenters(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<FitnessCenters>().HasData(
+            new FitnessCenters { CenterID=1,Name = "Arena sport center", Location = "Mostar, BH", Capacity = 200 },
+            new FitnessCenters { CenterID=2,Name = "Perfect Fit Gym & Fitness", Location = "Mostar, BH", Capacity = 120 }
+            //new FitnessCenters { CenterID = 3, Name = "FitHub West", Location = "Rijeka, HR", Capacity = 150 }
+        );
     }
 }

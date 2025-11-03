@@ -1,4 +1,5 @@
-﻿using FitHub.Domain.Entities.Training;
+﻿using FitHub.Domain.Entities.Blog;
+using FitHub.Domain.Entities.Training;
 using System.ComponentModel.DataAnnotations;
 
 namespace FitHub.Domain.Entities.Identity
@@ -25,5 +26,6 @@ namespace FitHub.Domain.Entities.Identity
         public Roles Role { get; set; }
         public int? BadgeID { get; set; }
         public UserBadges? Badge { get; set; }
+        public ICollection<Comments>? Comments { get; set; }
     }
 }

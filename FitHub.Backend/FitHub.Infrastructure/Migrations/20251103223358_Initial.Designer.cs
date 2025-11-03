@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FitHub.Infrastructure.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20251027192826_InitialMigrations")]
-    partial class InitialMigrations
+    [Migration("20251103223358_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,155 @@ namespace FitHub.Infrastructure.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Audit.AuditLog", b =>
+                {
+                    b.Property<int>("LogID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LogID"));
+
+                    b.Property<int>("CenterID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DatumVrijemeUTC")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("LogID");
+
+                    b.HasIndex("CenterID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("AuditLog");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Blog.BlogPosts", b =>
+                {
+                    b.Property<int>("BlogPostID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BlogPostID"));
+
+                    b.Property<int>("CategoryID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAtUTC")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAtUTC")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("BlogPostID");
+
+                    b.HasIndex("CategoryID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("BlogPosts");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Blog.Categories", b =>
+                {
+                    b.Property<int>("CategoryID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CategoryID"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CategoryID");
+
+                    b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Blog.Comments", b =>
+                {
+                    b.Property<int>("CommentID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CommentID"));
+
+                    b.Property<int>("BlogPostID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAtUTC")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("CommentID");
+
+                    b.HasIndex("BlogPostID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("Comments");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Blog.Reactions", b =>
+                {
+                    b.Property<int>("ReactionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReactionID"));
+
+                    b.Property<int>("BlogPostID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateTimeAddedUTC")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ReactionID");
+
+                    b.HasIndex("BlogPostID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("Reactions");
+                });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Catalog.ProductCategoryEntity", b =>
                 {
@@ -96,6 +245,160 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.Chats", b =>
+                {
+                    b.Property<int>("ChatID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ChatID"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ChatID");
+
+                    b.ToTable("Chats");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.ChatsUsers", b =>
+                {
+                    b.Property<int>("ChatsUsersID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ChatsUsersID"));
+
+                    b.Property<int>("ChatID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ChatsUsersID");
+
+                    b.HasIndex("ChatID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("ChatsUsers");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.Messages", b =>
+                {
+                    b.Property<int>("MessageID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageID"));
+
+                    b.Property<int>("ChatID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserSenderID")
+                        .HasColumnType("int");
+
+                    b.HasKey("MessageID");
+
+                    b.HasIndex("ChatID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("Messages");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.Notifications", b =>
+                {
+                    b.Property<int>("NotificationID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationID"));
+
+                    b.Property<int>("CenterID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("FitnessCenterCenterID")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserSenderID")
+                        .HasColumnType("int");
+
+                    b.HasKey("NotificationID");
+
+                    b.HasIndex("FitnessCenterCenterID");
+
+                    b.HasIndex("UserSenderID");
+
+                    b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Identity.FitnessCenters", b =>
+                {
+                    b.Property<int>("CenterID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CenterID"));
+
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CenterID");
+
+                    b.ToTable("FitnessCenters");
+
+                    b.HasData(
+                        new
+                        {
+                            CenterID = 1,
+                            Capacity = 200,
+                            Location = "Mostar, BH",
+                            Name = "Arena sport center"
+                        },
+                        new
+                        {
+                            CenterID = 2,
+                            Capacity = 120,
+                            Location = "Mostar, BH",
+                            Name = "Perfect Fit Gym & Fitness"
+                        });
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.MarketUserEntity", b =>
@@ -186,297 +489,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Blog.BlogPosts", b =>
-                {
-                    b.Property<int>("BlogPostID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BlogPostID"));
-
-                    b.Property<int>("CategoryID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Content")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedAtUTC")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("UpdatedAtUTC")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("BlogPostID");
-
-                    b.HasIndex("CategoryID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("BlogPosts");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Blog.Categories", b =>
-                {
-                    b.Property<int>("CategoryID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CategoryID"));
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("CategoryID");
-
-                    b.ToTable("Categories");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Blog.Comments", b =>
-                {
-                    b.Property<int>("CommentID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CommentID"));
-
-                    b.Property<int>("BlogPostID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedAtUTC")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("CommentID");
-
-                    b.HasIndex("BlogPostID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("Comments");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Blog.Reactions", b =>
-                {
-                    b.Property<int>("ReactionID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReactionID"));
-
-                    b.Property<int>("BlogPostID")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("DateTimeAddedUTC")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("ReactionID");
-
-                    b.HasIndex("BlogPostID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("Reactions");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Communication.Chats", b =>
-                {
-                    b.Property<int>("ChatID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ChatID"));
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("StartedAt")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("ChatID");
-
-                    b.ToTable("Chats");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Communication.ChatsUsers", b =>
-                {
-                    b.Property<int>("ChatsUsersID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ChatsUsersID"));
-
-                    b.Property<int>("ChatID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("ChatsUsersID");
-
-                    b.HasIndex("ChatID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("ChatsUsers");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Communication.Messages", b =>
-                {
-                    b.Property<int>("MessageID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageID"));
-
-                    b.Property<int>("ChatID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("SentAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserSenderID")
-                        .HasColumnType("int");
-
-                    b.HasKey("MessageID");
-
-                    b.HasIndex("ChatID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("Messages");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Communication.Notifications", b =>
-                {
-                    b.Property<int>("NotificationID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationID"));
-
-                    b.Property<int>("CenterID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("FitnessCenterCenterID")
-                        .HasColumnType("int");
-
-                    b.Property<bool?>("IsRead")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("UserSenderID")
-                        .HasColumnType("int");
-
-                    b.HasKey("NotificationID");
-
-                    b.HasIndex("FitnessCenterCenterID");
-
-                    b.HasIndex("UserSenderID");
-
-                    b.ToTable("Notifications");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Core.AuditLog", b =>
-                {
-                    b.Property<int>("LogID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LogID"));
-
-                    b.Property<int>("CenterID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Content")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("DatumVrijemeUTC")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("FitnessCenterCenterID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("LogID");
-
-                    b.HasIndex("FitnessCenterCenterID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("AuditLog");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Core.FitnessCenters", b =>
-                {
-                    b.Property<int>("CenterID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CenterID"));
-
-                    b.Property<int?>("Capacity")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Location")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("CenterID");
-
-                    b.ToTable("FitnessCenters");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Core.Roles", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Identity.Roles", b =>
                 {
                     b.Property<int>("RoleID")
                         .ValueGeneratedOnAdd()
@@ -493,7 +506,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Roles");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Core.UserBadges", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Identity.UserBadges", b =>
                 {
                     b.Property<int>("BadgeID")
                         .ValueGeneratedOnAdd()
@@ -510,7 +523,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("UserBadges");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Core.Users", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Identity.Users", b =>
                 {
                     b.Property<int>("UserID")
                         .ValueGeneratedOnAdd()
@@ -530,9 +543,6 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("FitnessCenterCenterID")
-                        .HasColumnType("int");
 
                     b.Property<int>("FitnessPlanTypeID")
                         .HasColumnType("int");
@@ -573,7 +583,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("BadgeID");
 
-                    b.HasIndex("FitnessCenterCenterID");
+                    b.HasIndex("CenterID");
 
                     b.HasIndex("FitnessPlanTypeID");
 
@@ -582,7 +592,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.CartItems", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.CartItems", b =>
                 {
                     b.Property<int>("CartItemID")
                         .ValueGeneratedOnAdd()
@@ -608,7 +618,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("CartItems");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.Carts", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Carts", b =>
                 {
                     b.Property<int>("CartID")
                         .ValueGeneratedOnAdd()
@@ -634,7 +644,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Carts");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.OrderItems", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.OrderItems", b =>
                 {
                     b.Property<int>("OrderItemID")
                         .ValueGeneratedOnAdd()
@@ -663,7 +673,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("OrderItems");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.Orders", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Orders", b =>
                 {
                     b.Property<int>("OrderID")
                         .ValueGeneratedOnAdd()
@@ -696,7 +706,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.Payments", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Payments", b =>
                 {
                     b.Property<int>("PaymentID")
                         .ValueGeneratedOnAdd()
@@ -731,7 +741,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Payments");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.WishListItems", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.WishListItems", b =>
                 {
                     b.Property<int>("WishListItemID")
                         .ValueGeneratedOnAdd()
@@ -757,7 +767,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("WishListItems");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.WishLists", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.WishLists", b =>
                 {
                     b.Property<int>("WishListID")
                         .ValueGeneratedOnAdd()
@@ -789,7 +799,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("WishLists");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Enrollments", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Enrollments", b =>
                 {
                     b.Property<int>("EnrollmentID")
                         .ValueGeneratedOnAdd()
@@ -827,7 +837,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Enrollments");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Exercises", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Exercises", b =>
                 {
                     b.Property<int>("ExerciseID")
                         .ValueGeneratedOnAdd()
@@ -863,7 +873,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Exercises");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.FitnessPlanTypes", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlanTypes", b =>
                 {
                     b.Property<int>("TypeID")
                         .ValueGeneratedOnAdd()
@@ -880,7 +890,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("FitnessPlanTypes");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.FitnessPlans", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlans", b =>
                 {
                     b.Property<int>("PlanID")
                         .ValueGeneratedOnAdd()
@@ -933,7 +943,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("FitnessPlans");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Ratings", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Ratings", b =>
                 {
                     b.Property<int>("RatingID")
                         .ValueGeneratedOnAdd()
@@ -962,7 +972,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Ratings");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Reviews", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Reviews", b =>
                 {
                     b.Property<int>("ReviewID")
                         .ValueGeneratedOnAdd()
@@ -1002,7 +1012,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Reviews");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.UsersFitnessPlanTypes", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.UsersFitnessPlanTypes", b =>
                 {
                     b.Property<int>("UsersFitnessPlanTypesID")
                         .ValueGeneratedOnAdd()
@@ -1025,7 +1035,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("UsersFitnessPlanTypes");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Workouts", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Workouts", b =>
                 {
                     b.Property<int>("WorkoutID")
                         .ValueGeneratedOnAdd()
@@ -1073,97 +1083,105 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Workouts");
                 });
 
+            modelBuilder.Entity("FitHub.Domain.Entities.Audit.AuditLog", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "FitnessCenter")
+                        .WithMany()
+                        .HasForeignKey("CenterID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("FitnessCenter");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Blog.BlogPosts", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Blog.Categories", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Blog.Comments", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Blog.BlogPosts", "BlogPost")
+                        .WithMany("Comments")
+                        .HasForeignKey("BlogPostID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
+                        .WithMany("Comments")
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BlogPost");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Blog.Reactions", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Blog.BlogPosts", "BlogPost")
+                        .WithMany()
+                        .HasForeignKey("BlogPostID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BlogPost");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FitHub.Domain.Entities.Catalog.ProductEntity", b =>
                 {
                     b.HasOne("FitHub.Domain.Entities.Catalog.ProductCategoryEntity", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("FitHub.Domain.Entities.Identity.RefreshTokenEntity", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.ChatsUsers", b =>
                 {
-                    b.HasOne("FitHub.Domain.Entities.Identity.MarketUserEntity", "User")
-                        .WithMany("RefreshTokens")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Blog.BlogPosts", b =>
-                {
-                    b.HasOne("backend.Data.Models.Blog.Categories", "Category")
-                        .WithMany()
-                        .HasForeignKey("CategoryID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
-                        .WithMany()
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Category");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Blog.Comments", b =>
-                {
-                    b.HasOne("backend.Data.Models.Blog.BlogPosts", "BlogPost")
-                        .WithMany()
-                        .HasForeignKey("BlogPostID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
-                        .WithMany()
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("BlogPost");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Blog.Reactions", b =>
-                {
-                    b.HasOne("backend.Data.Models.Blog.BlogPosts", "BlogPost")
-                        .WithMany()
-                        .HasForeignKey("BlogPostID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
-                        .WithMany()
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("BlogPost");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("backend.Data.Models.Communication.ChatsUsers", b =>
-                {
-                    b.HasOne("backend.Data.Models.Communication.Chats", "Chat")
+                    b.HasOne("FitHub.Domain.Entities.Communication.Chats", "Chat")
                         .WithMany()
                         .HasForeignKey("ChatID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Chat");
@@ -1171,18 +1189,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Communication.Messages", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.Messages", b =>
                 {
-                    b.HasOne("backend.Data.Models.Communication.Chats", "Chat")
+                    b.HasOne("FitHub.Domain.Entities.Communication.Chats", "Chat")
                         .WithMany()
                         .HasForeignKey("ChatID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Chat");
@@ -1190,18 +1208,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Communication.Notifications", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.Notifications", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "FitnessCenter")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "FitnessCenter")
                         .WithMany()
                         .HasForeignKey("FitnessCenterCenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "UserSender")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "UserSender")
                         .WithMany()
                         .HasForeignKey("UserSenderID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("FitnessCenter");
@@ -1209,47 +1227,39 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("UserSender");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Core.AuditLog", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Identity.RefreshTokenEntity", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "FitnessCenter")
-                        .WithMany()
-                        .HasForeignKey("FitnessCenterCenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                    b.HasOne("FitHub.Domain.Entities.Identity.MarketUserEntity", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
-                        .WithMany()
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("FitnessCenter");
 
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Core.Users", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Identity.Users", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.UserBadges", "Badge")
+                    b.HasOne("FitHub.Domain.Entities.Identity.UserBadges", "Badge")
                         .WithMany()
                         .HasForeignKey("BadgeID");
 
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "FitnessCenter")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "FitnessCenter")
                         .WithMany()
-                        .HasForeignKey("FitnessCenterCenterID")
+                        .HasForeignKey("CenterID")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Training.FitnessPlanTypes", "FitnessPlanType")
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlanTypes", "FitnessPlanType")
                         .WithMany()
                         .HasForeignKey("FitnessPlanTypeID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Roles", "Role")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Roles", "Role")
                         .WithMany()
                         .HasForeignKey("RoleID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Badge");
@@ -1261,18 +1271,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("Role");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.CartItems", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.CartItems", b =>
                 {
-                    b.HasOne("backend.Data.Models.Store.Carts", "Cart")
+                    b.HasOne("FitHub.Domain.Entities.Store.Carts", "Cart")
                         .WithMany()
                         .HasForeignKey("CartID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Cart");
@@ -1280,18 +1290,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("FitnessPlan");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.Carts", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Carts", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1299,18 +1309,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.OrderItems", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.OrderItems", b =>
                 {
-                    b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Store.Orders", "Order")
+                    b.HasOne("FitHub.Domain.Entities.Store.Orders", "Order")
                         .WithMany()
                         .HasForeignKey("OrderID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("FitnessPlan");
@@ -1318,18 +1328,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.Orders", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Orders", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1337,29 +1347,29 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.Payments", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Payments", b =>
                 {
-                    b.HasOne("backend.Data.Models.Store.Orders", "Order")
+                    b.HasOne("FitHub.Domain.Entities.Store.Orders", "Order")
                         .WithMany()
                         .HasForeignKey("OrderID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.WishListItems", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.WishListItems", b =>
                 {
-                    b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Store.WishLists", "WishList")
+                    b.HasOne("FitHub.Domain.Entities.Store.WishLists", "WishList")
                         .WithMany()
                         .HasForeignKey("WishListID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("FitnessPlan");
@@ -1367,18 +1377,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("WishList");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Store.WishLists", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.WishLists", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1386,24 +1396,24 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Enrollments", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Enrollments", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1413,18 +1423,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Exercises", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Exercises", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1432,24 +1442,24 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.FitnessPlans", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlans", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Training.FitnessPlanTypes", "FitnessPlanType")
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlanTypes", "FitnessPlanType")
                         .WithMany()
                         .HasForeignKey("FitnessPlanTypeID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1459,18 +1469,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Ratings", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Ratings", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Training.Workouts", "Workout")
+                    b.HasOne("FitHub.Domain.Entities.Training.Workouts", "Workout")
                         .WithMany()
                         .HasForeignKey("WorkoutID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1478,24 +1488,24 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("Workout");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Reviews", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Reviews", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Training.FitnessPlans", "FitnessPlan")
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1505,18 +1515,18 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.UsersFitnessPlanTypes", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.UsersFitnessPlanTypes", b =>
                 {
-                    b.HasOne("backend.Data.Models.Training.FitnessPlanTypes", "FitnessPlanType")
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlanTypes", "FitnessPlanType")
                         .WithMany()
                         .HasForeignKey("FitnessPlanTypeID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("FitnessPlanType");
@@ -1524,23 +1534,28 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.Data.Models.Training.Workouts", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.Workouts", b =>
                 {
-                    b.HasOne("backend.Data.Models.Core.FitnessCenters", "Center")
+                    b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Data.Models.Core.Users", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Center");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Blog.BlogPosts", b =>
+                {
+                    b.Navigation("Comments");
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Catalog.ProductCategoryEntity", b =>
@@ -1551,6 +1566,11 @@ namespace FitHub.Infrastructure.Migrations
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.MarketUserEntity", b =>
                 {
                     b.Navigation("RefreshTokens");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Identity.Users", b =>
+                {
+                    b.Navigation("Comments");
                 });
 #pragma warning restore 612, 618
         }

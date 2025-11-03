@@ -3,10 +3,12 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace FitHub.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialMigrations : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -195,7 +197,6 @@ namespace FitHub.Infrastructure.Migrations
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Surname = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CenterID = table.Column<int>(type: "int", nullable: false),
-                    FitnessCenterCenterID = table.Column<int>(type: "int", nullable: false),
                     Gender = table.Column<bool>(type: "bit", nullable: false),
                     Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -212,11 +213,10 @@ namespace FitHub.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Users", x => x.UserID);
                     table.ForeignKey(
-                        name: "FK_Users_FitnessCenters_FitnessCenterCenterID",
-                        column: x => x.FitnessCenterCenterID,
+                        name: "FK_Users_FitnessCenters_CenterID",
+                        column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_Users_FitnessPlanTypes_FitnessPlanTypeID",
                         column: x => x.FitnessPlanTypeID,
@@ -246,24 +246,21 @@ namespace FitHub.Infrastructure.Migrations
                     DatumVrijemeUTC = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UserID = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CenterID = table.Column<int>(type: "int", nullable: false),
-                    FitnessCenterCenterID = table.Column<int>(type: "int", nullable: false)
+                    CenterID = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AuditLog", x => x.LogID);
                     table.ForeignKey(
-                        name: "FK_AuditLog_FitnessCenters_FitnessCenterCenterID",
-                        column: x => x.FitnessCenterCenterID,
+                        name: "FK_AuditLog_FitnessCenters_CenterID",
+                        column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_AuditLog_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -861,10 +858,19 @@ namespace FitHub.Infrastructure.Migrations
                         onDelete: ReferentialAction.NoAction);
                 });
 
+            migrationBuilder.InsertData(
+                table: "FitnessCenters",
+                columns: new[] { "CenterID", "Capacity", "Location", "Name" },
+                values: new object[,]
+                {
+                    { 1, 200, "Mostar, BH", "Arena sport center" },
+                    { 2, 120, "Mostar, BH", "Perfect Fit Gym & Fitness" }
+                });
+
             migrationBuilder.CreateIndex(
-                name: "IX_AuditLog_FitnessCenterCenterID",
+                name: "IX_AuditLog_CenterID",
                 table: "AuditLog",
-                column: "FitnessCenterCenterID");
+                column: "CenterID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AuditLog_UserID",
@@ -1057,9 +1063,9 @@ namespace FitHub.Infrastructure.Migrations
                 column: "BadgeID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_FitnessCenterCenterID",
+                name: "IX_Users_CenterID",
                 table: "Users",
-                column: "FitnessCenterCenterID");
+                column: "CenterID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_FitnessPlanTypeID",

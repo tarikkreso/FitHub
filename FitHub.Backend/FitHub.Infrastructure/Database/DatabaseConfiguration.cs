@@ -1,5 +1,6 @@
 ﻿using FitHub.Domain.Common;
 using FitHub.Domain.Entities.Audit;
+using FitHub.Domain.Entities.Blog;
 using FitHub.Infrastructure.Database.Seeders;
 using System.Linq.Expressions;
 
@@ -66,6 +67,36 @@ public partial class DatabaseContext
             .WithMany()
             .HasForeignKey(u => u.CenterID)
             .OnDelete(DeleteBehavior.NoAction);
+
+        //modelBuilder.Entity<Comments>()
+        //    .HasOne(c => c.User)
+        //    .WithMany()
+        //    .HasForeignKey(c => c.UserID)
+        //    .OnDelete(DeleteBehavior.NoAction);
+
+        //modelBuilder.Entity<Comments>()
+        //  .HasOne(c => c.BlogPost)
+        //  .WithMany()
+        //  .HasForeignKey(c => c.BlogPostID)
+        //  .OnDelete(DeleteBehavior.NoAction);
+
+        modelBuilder.Entity<Comments>(entity =>
+        {
+            entity.HasKey(c => c.CommentID);
+            entity.Property(c => c.CommentID)
+                  .ValueGeneratedOnAdd(); // IDENTITY
+
+            entity.HasOne(c => c.User)
+                  .WithMany(u => u.Comments) // pretpostavimo da Users ima ICollection<Comments>
+                  .HasForeignKey(c => c.UserID)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(c => c.BlogPost)
+                  .WithMany(b => b.Comments) // BlogPosts ima ICollection<Comments>
+                  .HasForeignKey(c => c.BlogPostID)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
     }
 
     private void ApplyGlobalFielters(ModelBuilder modelBuilder)
