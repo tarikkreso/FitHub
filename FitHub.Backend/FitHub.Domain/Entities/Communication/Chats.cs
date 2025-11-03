@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace backend.Data.Models.Communication
+namespace FitHub.Domain.Entities.Communication
 {
     public class Chats
     {

@@ -1,6 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using FitHub.Domain.Entities.Identity;
+using System.ComponentModel.DataAnnotations;
 
-namespace backend.Data.Models.Core
+namespace FitHub.Domain.Entities.Audit
 {
     public class AuditLog
     {

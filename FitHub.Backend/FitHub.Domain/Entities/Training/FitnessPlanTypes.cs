@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace backend.Data.Models.Training
+namespace FitHub.Domain.Entities.Training
 {
     public class FitnessPlanTypes
     {

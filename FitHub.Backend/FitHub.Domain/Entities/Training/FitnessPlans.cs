@@ -1,8 +1,8 @@
-﻿using backend.Data.Models.Core;
+﻿using FitHub.Domain.Entities.Identity;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Principal;
 
-namespace backend.Data.Models.Training
+namespace FitHub.Domain.Entities.Training
 {
     public class FitnessPlans
     {

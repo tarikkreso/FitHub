@@ -1,7 +1,7 @@
-﻿using backend.Data.Models.Training;
+﻿using FitHub.Domain.Entities.Training;
 using System.ComponentModel.DataAnnotations;
 
-namespace backend.Data.Models.Core
+namespace FitHub.Domain.Entities.Identity
 {
     public class Users
     {
@@ -10,7 +10,7 @@ namespace backend.Data.Models.Core
         public required string Name { get; set; }
         public required string Surname { get; set; }
         public required int CenterID { get; set; }
-        public required FitnessCenters FitnessCenter { get; set; }
+        public FitnessCenters FitnessCenter { get; set; }
         public required bool Gender { get; set; }
         public required string Email { get; set; }
         public required string PasswordHash { get; set; }
@@ -22,7 +22,7 @@ namespace backend.Data.Models.Core
         public int FitnessPlanTypeID { get; set; }
         public FitnessPlanTypes FitnessPlanType { get; set; }
         public required int RoleID { get; set; }
-        public required Roles Role { get; set; }
+        public Roles Role { get; set; }
         public int? BadgeID { get; set; }
         public UserBadges? Badge { get; set; }
     }

@@ -1,7 +1,7 @@
-﻿using backend.Data.Models.Core;
+﻿using FitHub.Domain.Entities.Identity;
 using System.ComponentModel.DataAnnotations;
 
-namespace backend.Data.Models.Blog
+namespace FitHub.Domain.Entities.Blog
 {
     public class Comments
     {

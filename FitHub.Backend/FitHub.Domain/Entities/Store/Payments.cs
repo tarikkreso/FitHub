@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace backend.Data.Models.Store
+namespace FitHub.Domain.Entities.Store
 {
     public class Payments
     {

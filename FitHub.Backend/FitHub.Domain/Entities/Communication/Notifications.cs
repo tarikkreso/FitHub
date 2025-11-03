@@ -1,7 +1,7 @@
-﻿using backend.Data.Models.Core;
+﻿using FitHub.Domain.Entities.Identity;
 using System.ComponentModel.DataAnnotations;
 
-namespace backend.Data.Models.Communication
+namespace FitHub.Domain.Entities.Communication
 {
     public class Notifications
     {

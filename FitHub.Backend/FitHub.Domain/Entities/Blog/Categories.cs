@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace backend.Data.Models.Blog
+namespace FitHub.Domain.Entities.Blog
 {
     public class Categories
     {

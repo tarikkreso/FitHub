@@ -1,7 +1,7 @@
-﻿using backend.Data.Models.Training;
+﻿using FitHub.Domain.Entities.Training;
 using System.ComponentModel.DataAnnotations;
 
-namespace backend.Data.Models.Store
+namespace FitHub.Domain.Entities.Store
 {
     public class CartItems
     {
