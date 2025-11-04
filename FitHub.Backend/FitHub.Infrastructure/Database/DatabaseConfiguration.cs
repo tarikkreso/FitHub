@@ -50,6 +50,12 @@ public partial class DatabaseContext
 
         StaticDataSeeder.Seed(modelBuilder); // static data
 
+        foreach (var foreignKey in modelBuilder.Model.GetEntityTypes()
+                     .SelectMany(e => e.GetForeignKeys()))
+        {
+            foreignKey.DeleteBehavior = DeleteBehavior.NoAction;
+        }
+
         modelBuilder.Entity<AuditLog>()
        .HasOne(a => a.User)
        .WithMany()
@@ -79,6 +85,11 @@ public partial class DatabaseContext
         //  .WithMany()
         //  .HasForeignKey(c => c.BlogPostID)
         //  .OnDelete(DeleteBehavior.NoAction);
+
+        modelBuilder.Entity<Users>()
+        .Property(u => u.UserID)
+        .ValueGeneratedOnAdd();
+
 
         modelBuilder.Entity<Comments>(entity =>
         {
