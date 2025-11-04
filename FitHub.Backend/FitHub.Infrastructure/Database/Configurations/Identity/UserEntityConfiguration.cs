@@ -1,12 +1,12 @@
 ﻿namespace FitHub.Infrastructure.Database.Configurations.Identity;
 
-public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUserEntity>
+public sealed class UserEntityConfiguration : IEntityTypeConfiguration<Users>
 {
-    public void Configure(EntityTypeBuilder<MarketUserEntity> b)
+    public void Configure(EntityTypeBuilder<Users> b)
     {
         b.ToTable("Users");
 
-        b.HasKey(x => x.Id);
+        b.HasKey(x => x.UserID);
 
         b.HasIndex(x => x.Email)
             .IsUnique();
@@ -19,20 +19,11 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUse
             .IsRequired();
 
         // Roles
-        b.Property(x => x.IsAdmin)
-            .HasDefaultValue(false);
-
-        b.Property(x => x.IsManager)
-            .HasDefaultValue(false);
-
-        b.Property(x => x.IsEmployee)
-            .HasDefaultValue(true); // Default: regular user
-
+       
         b.Property(x => x.TokenVersion)
             .HasDefaultValue(0);
 
-        b.Property(x => x.IsEnabled)
-            .HasDefaultValue(true);
+       
 
         // Navigation
         b.HasMany(x => x.RefreshTokens)

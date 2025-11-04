@@ -398,51 +398,6 @@ namespace FitHub.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("FitHub.Domain.Entities.Identity.MarketUserEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsAdmin")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsEmployee")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsEnabled")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsManager")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("ModifiedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("PasswordHash")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("TokenVersion")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("MarketUserEntity");
-                });
-
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.RefreshTokenEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -541,7 +496,7 @@ namespace FitHub.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("FitnessPlanTypeID")
+                    b.Property<int?>("FitnessPlanTypeID")
                         .HasColumnType("int");
 
                     b.Property<bool>("Gender")
@@ -562,7 +517,7 @@ namespace FitHub.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("RoleID")
+                    b.Property<int?>("RoleID")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
@@ -572,6 +527,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<string>("Surname")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TokenVersion")
+                        .HasColumnType("int");
 
                     b.Property<float?>("Weight")
                         .HasColumnType("real");
@@ -1104,13 +1062,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Blog.Categories", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Category");
@@ -1142,13 +1100,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Blog.BlogPosts", "BlogPost")
                         .WithMany()
                         .HasForeignKey("BlogPostID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("BlogPost");
@@ -1161,7 +1119,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Catalog.ProductCategoryEntity", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Category");
@@ -1172,13 +1130,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Communication.Chats", "Chat")
                         .WithMany()
                         .HasForeignKey("ChatID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Chat");
@@ -1191,13 +1149,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Communication.Chats", "Chat")
                         .WithMany()
                         .HasForeignKey("ChatID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Chat");
@@ -1210,13 +1168,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "FitnessCenter")
                         .WithMany()
                         .HasForeignKey("FitnessCenterCenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "UserSender")
                         .WithMany()
                         .HasForeignKey("UserSenderID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("FitnessCenter");
@@ -1226,10 +1184,10 @@ namespace FitHub.Infrastructure.Migrations
 
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.RefreshTokenEntity", b =>
                 {
-                    b.HasOne("FitHub.Domain.Entities.Identity.MarketUserEntity", "User")
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany("RefreshTokens")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1239,7 +1197,8 @@ namespace FitHub.Infrastructure.Migrations
                 {
                     b.HasOne("FitHub.Domain.Entities.Identity.UserBadges", "Badge")
                         .WithMany()
-                        .HasForeignKey("BadgeID");
+                        .HasForeignKey("BadgeID")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "FitnessCenter")
                         .WithMany()
@@ -1250,14 +1209,12 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlanTypes", "FitnessPlanType")
                         .WithMany()
                         .HasForeignKey("FitnessPlanTypeID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Roles", "Role")
                         .WithMany()
                         .HasForeignKey("RoleID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Badge");
 
@@ -1273,13 +1230,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Store.Carts", "Cart")
                         .WithMany()
                         .HasForeignKey("CartID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Cart");
@@ -1292,13 +1249,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1311,13 +1268,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Store.Orders", "Order")
                         .WithMany()
                         .HasForeignKey("OrderID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("FitnessPlan");
@@ -1330,13 +1287,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1349,7 +1306,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Store.Orders", "Order")
                         .WithMany()
                         .HasForeignKey("OrderID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Order");
@@ -1360,13 +1317,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Store.WishLists", "WishList")
                         .WithMany()
                         .HasForeignKey("WishListID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("FitnessPlan");
@@ -1379,13 +1336,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1398,19 +1355,19 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1425,13 +1382,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1444,19 +1401,19 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlanTypes", "FitnessPlanType")
                         .WithMany()
                         .HasForeignKey("FitnessPlanTypeID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1471,13 +1428,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Training.Workouts", "Workout")
                         .WithMany()
                         .HasForeignKey("WorkoutID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1490,19 +1447,19 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
                         .WithMany()
                         .HasForeignKey("FitnessPlanID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1517,13 +1474,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlanTypes", "FitnessPlanType")
                         .WithMany()
                         .HasForeignKey("FitnessPlanTypeID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("FitnessPlanType");
@@ -1536,13 +1493,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
                         .WithMany()
                         .HasForeignKey("CenterID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Center");
@@ -1560,14 +1517,11 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("FitHub.Domain.Entities.Identity.MarketUserEntity", b =>
-                {
-                    b.Navigation("RefreshTokens");
-                });
-
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.Users", b =>
                 {
                     b.Navigation("Comments");
+
+                    b.Navigation("RefreshTokens");
                 });
 #pragma warning restore 612, 618
         }

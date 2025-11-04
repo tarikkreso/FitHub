@@ -20,7 +20,7 @@ public sealed class JwtTokenService : IJwtTokenService
         _time = time ?? throw new ArgumentNullException(nameof(time));
     }
 
-    public JwtTokenPair IssueTokens(MarketUserEntity user)
+    public JwtTokenPair IssueTokens(Users user)
     {
         // Now from TimeProvider (consistent with the rest of the app)
         var nowInstant = _time.GetUtcNow();
@@ -31,13 +31,13 @@ public sealed class JwtTokenService : IJwtTokenService
         // --- Claims (including jti/aud for standard compliance) ---
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new(ClaimTypes.NameIdentifier,   user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Sub, user.UserID.ToString()),
+            new(ClaimTypes.NameIdentifier,   user.UserID.ToString()),
             new(ClaimTypes.Email,            user.Email),
-            new("is_admin",    user.IsAdmin.ToString().ToLowerInvariant()),
-            new("is_manager",  user.IsManager.ToString().ToLowerInvariant()),
-            new("is_employee", user.IsEmployee.ToString().ToLowerInvariant()),
-            new("ver",         user.TokenVersion.ToString()),
+            //new("is_admin",    user.IsAdmin.ToString().ToLowerInvariant()),
+            //new("is_manager",  user.IsManager.ToString().ToLowerInvariant()),
+            //new("is_employee", user.IsEmployee.ToString().ToLowerInvariant()),
+            //new("ver",         user.TokenVersion.ToString()),
             new(JwtRegisteredClaimNames.Iat, ToUnixTimeSeconds(nowInstant).ToString(), ClaimValueTypes.Integer64),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
             new(JwtRegisteredClaimNames.Aud, _jwt.Audience)

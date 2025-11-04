@@ -70,28 +70,6 @@ namespace FitHub.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "MarketUserEntity",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    IsAdmin = table.Column<bool>(type: "bit", nullable: false),
-                    IsManager = table.Column<bool>(type: "bit", nullable: false),
-                    IsEmployee = table.Column<bool>(type: "bit", nullable: false),
-                    TokenVersion = table.Column<int>(type: "int", nullable: false),
-                    IsEnabled = table.Column<bool>(type: "bit", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ModifiedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MarketUserEntity", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "ProductCategories",
                 columns: table => new
                 {
@@ -135,33 +113,6 @@ namespace FitHub.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "RefreshTokens",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TokenHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ExpiresAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    IsRevoked = table.Column<bool>(type: "bit", nullable: false),
-                    UserId = table.Column<int>(type: "int", nullable: false),
-                    Fingerprint = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    RevokedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ModifiedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_RefreshTokens", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_RefreshTokens_MarketUserEntity_UserId",
-                        column: x => x.UserId,
-                        principalTable: "MarketUserEntity",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Products",
                 columns: table => new
                 {
@@ -184,8 +135,7 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Products_ProductCategories_CategoryId",
                         column: x => x.CategoryId,
                         principalTable: "ProductCategories",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -205,9 +155,10 @@ namespace FitHub.Infrastructure.Migrations
                     Height = table.Column<float>(type: "real", nullable: true),
                     Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    FitnessPlanTypeID = table.Column<int>(type: "int", nullable: false),
-                    RoleID = table.Column<int>(type: "int", nullable: false),
-                    BadgeID = table.Column<int>(type: "int", nullable: true)
+                    FitnessPlanTypeID = table.Column<int>(type: "int", nullable: true),
+                    RoleID = table.Column<int>(type: "int", nullable: true),
+                    BadgeID = table.Column<int>(type: "int", nullable: true),
+                    TokenVersion = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -221,14 +172,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Users_FitnessPlanTypes_FitnessPlanTypeID",
                         column: x => x.FitnessPlanTypeID,
                         principalTable: "FitnessPlanTypes",
-                        principalColumn: "TypeID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "TypeID");
                     table.ForeignKey(
                         name: "FK_Users_Roles_RoleID",
                         column: x => x.RoleID,
                         principalTable: "Roles",
-                        principalColumn: "RoleID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "RoleID");
                     table.ForeignKey(
                         name: "FK_Users_UserBadges_BadgeID",
                         column: x => x.BadgeID,
@@ -283,14 +232,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_BlogPosts_Categories_CategoryID",
                         column: x => x.CategoryID,
                         principalTable: "Categories",
-                        principalColumn: "CategoryID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CategoryID");
                     table.ForeignKey(
                         name: "FK_BlogPosts_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -310,14 +257,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Carts_FitnessCenters_CenterID",
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_Carts_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -336,14 +281,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_ChatsUsers_Chats_ChatID",
                         column: x => x.ChatID,
                         principalTable: "Chats",
-                        principalColumn: "ChatID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "ChatID");
                     table.ForeignKey(
                         name: "FK_ChatsUsers_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -366,14 +309,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Exercises_FitnessCenters_CenterID",
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_Exercises_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -401,20 +342,17 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_FitnessPlans_FitnessCenters_CenterID",
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_FitnessPlans_FitnessPlanTypes_FitnessPlanTypeID",
                         column: x => x.FitnessPlanTypeID,
                         principalTable: "FitnessPlanTypes",
-                        principalColumn: "TypeID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "TypeID");
                     table.ForeignKey(
                         name: "FK_FitnessPlans_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -437,14 +375,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Messages_Chats_ChatID",
                         column: x => x.ChatID,
                         principalTable: "Chats",
-                        principalColumn: "ChatID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "ChatID");
                     table.ForeignKey(
                         name: "FK_Messages_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -467,14 +403,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Notifications_FitnessCenters_FitnessCenterCenterID",
                         column: x => x.FitnessCenterCenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_Notifications_Users_UserSenderID",
                         column: x => x.UserSenderID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -496,14 +430,38 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Orders_FitnessCenters_CenterID",
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_Orders_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "RefreshTokens",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TokenHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ExpiresAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsRevoked = table.Column<bool>(type: "bit", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    Fingerprint = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RevokedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ModifiedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RefreshTokens", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RefreshTokens_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -522,14 +480,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_UsersFitnessPlanTypes_FitnessPlanTypes_FitnessPlanTypeID",
                         column: x => x.FitnessPlanTypeID,
                         principalTable: "FitnessPlanTypes",
-                        principalColumn: "TypeID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "TypeID");
                     table.ForeignKey(
                         name: "FK_UsersFitnessPlanTypes_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -551,14 +507,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_WishLists_FitnessCenters_CenterID",
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_WishLists_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -585,14 +539,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Workouts_FitnessCenters_CenterID",
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_Workouts_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -614,13 +566,13 @@ namespace FitHub.Infrastructure.Migrations
                         column: x => x.BlogPostID,
                         principalTable: "BlogPosts",
                         principalColumn: "BlogPostID",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Comments_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
                         principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -641,14 +593,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Reactions_BlogPosts_BlogPostID",
                         column: x => x.BlogPostID,
                         principalTable: "BlogPosts",
-                        principalColumn: "BlogPostID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "BlogPostID");
                     table.ForeignKey(
                         name: "FK_Reactions_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -668,14 +618,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_CartItems_Carts_CartID",
                         column: x => x.CartID,
                         principalTable: "Carts",
-                        principalColumn: "CartID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CartID");
                     table.ForeignKey(
                         name: "FK_CartItems_FitnessPlans_FitnessPlanID",
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
-                        principalColumn: "PlanID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "PlanID");
                 });
 
             migrationBuilder.CreateTable(
@@ -698,20 +646,17 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Enrollments_FitnessCenters_CenterID",
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_Enrollments_FitnessPlans_FitnessPlanID",
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
-                        principalColumn: "PlanID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "PlanID");
                     table.ForeignKey(
                         name: "FK_Enrollments_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -735,20 +680,17 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Reviews_FitnessCenters_CenterID",
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_Reviews_FitnessPlans_FitnessPlanID",
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
-                        principalColumn: "PlanID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "PlanID");
                     table.ForeignKey(
                         name: "FK_Reviews_Users_UserID",
                         column: x => x.UserID,
                         principalTable: "Users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "UserID");
                 });
 
             migrationBuilder.CreateTable(
@@ -769,14 +711,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_OrderItems_FitnessPlans_FitnessPlanID",
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
-                        principalColumn: "PlanID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "PlanID");
                     table.ForeignKey(
                         name: "FK_OrderItems_Orders_OrderID",
                         column: x => x.OrderID,
                         principalTable: "Orders",
-                        principalColumn: "OrderID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "OrderID");
                 });
 
             migrationBuilder.CreateTable(
@@ -799,8 +739,7 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Payments_Orders_OrderID",
                         column: x => x.OrderID,
                         principalTable: "Orders",
-                        principalColumn: "OrderID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "OrderID");
                 });
 
             migrationBuilder.CreateTable(
@@ -820,14 +759,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_WishListItems_FitnessPlans_FitnessPlanID",
                         column: x => x.FitnessPlanID,
                         principalTable: "FitnessPlans",
-                        principalColumn: "PlanID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "PlanID");
                     table.ForeignKey(
                         name: "FK_WishListItems_WishLists_WishListID",
                         column: x => x.WishListID,
                         principalTable: "WishLists",
-                        principalColumn: "WishListID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "WishListID");
                 });
 
             migrationBuilder.CreateTable(
@@ -848,14 +785,12 @@ namespace FitHub.Infrastructure.Migrations
                         name: "FK_Ratings_FitnessCenters_CenterID",
                         column: x => x.CenterID,
                         principalTable: "FitnessCenters",
-                        principalColumn: "CenterID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "CenterID");
                     table.ForeignKey(
                         name: "FK_Ratings_Workouts_WorkoutID",
                         column: x => x.WorkoutID,
                         principalTable: "Workouts",
-                        principalColumn: "WorkoutID",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "WorkoutID");
                 });
 
             migrationBuilder.InsertData(
@@ -1189,9 +1124,6 @@ namespace FitHub.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "BlogPosts");
-
-            migrationBuilder.DropTable(
-                name: "MarketUserEntity");
 
             migrationBuilder.DropTable(
                 name: "FitnessPlans");
