@@ -90,7 +90,7 @@ public partial class Program
         catch (Exception ex)
         {
             // Any startup failure will be logged here
-            Log.Fatal(ex, "Market API terminated unexpectedly.");
+            Log.Fatal(ex, "FitHub API terminated unexpectedly.");
         }
         finally
         {

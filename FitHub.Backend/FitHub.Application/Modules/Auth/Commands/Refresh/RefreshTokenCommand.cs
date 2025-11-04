@@ -10,8 +10,4 @@ public sealed class RefreshTokenCommand : IRequest<RefreshTokenCommandDto>
     /// </summary>
     public string RefreshToken { get; init; }
 
-    /// <summary>
-    /// (Optional) Client "fingerprint" / device identifier for device-bound tokens.
-    /// </summary>
-    public string? Fingerprint { get; init; }
 }
