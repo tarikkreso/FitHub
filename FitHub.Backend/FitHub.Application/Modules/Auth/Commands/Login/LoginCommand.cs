@@ -8,7 +8,7 @@ public sealed class LoginCommand : IRequest<LoginCommandDto>
     /// <summary>
     /// User's email.
     /// </summary>
-    public string Email { get; init; }
+    public string Email { get; init; } //Email
 
     /// <summary>
     /// User's password.
