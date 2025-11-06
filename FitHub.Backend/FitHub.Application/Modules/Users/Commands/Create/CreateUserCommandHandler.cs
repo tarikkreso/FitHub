@@ -15,28 +15,11 @@ namespace FitHub.Application.Modules.Users.Commands.Create
         public async Task<int> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
             var normalizedName = request.Name?.Trim();
-
-            if (string.IsNullOrWhiteSpace(normalizedName))
-                throw new ValidationException("Name is required.");
-
             var normalizedSurname = request.Surname?.Trim();
-
-            if (string.IsNullOrWhiteSpace(normalizedSurname))
-                throw new ValidationException("Surname is required.");
-
             var normalizedEmail = request.Email?.Trim();
-
-            if (string.IsNullOrWhiteSpace(normalizedEmail))
-                throw new ValidationException("Email is required.");
-
-            var emailRegex = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
-
-            if (!emailRegex.IsMatch(normalizedEmail))
-                throw new ValidationException("Invalid email format.");
 
             var user = new FitHub.Domain.Entities.Identity.Users
             {
-                UserID = request.UserID,
                 Name = normalizedName,
                 Surname = normalizedSurname,
                 Email = normalizedEmail,

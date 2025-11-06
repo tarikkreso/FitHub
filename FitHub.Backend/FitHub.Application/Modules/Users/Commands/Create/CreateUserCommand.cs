@@ -10,8 +10,6 @@ namespace FitHub.Application.Modules.Users.Commands.Create
     public class CreateUserCommand : IRequest<int>
     {
         [Required]
-        public int UserID { get; set; }
-        [Required]
         public string Name { get; set; }
         [Required]
         public string Surname { get; set; }

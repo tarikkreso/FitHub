@@ -19,6 +19,7 @@ public static class DynamicDataSeeder
 
         await SeedFitnessCentersAsync(context);
         await SeedFitnessPlanTypes(context);
+        await SeedUserRoles(context);
        
         // await SeedProductCategoriesAsync(context);
         // await SeedUsersAsync(context);
@@ -92,6 +93,36 @@ public static class DynamicDataSeeder
         else
         {
             Console.WriteLine("ℹ️ Dynamic seed: fitness centers already present, skipping.");
+        }
+    }
+
+    private static async Task SeedUserRoles(DatabaseContext context)
+    {
+        if (!await context.Roles.AnyAsync())
+        {
+            context.Roles.AddRange(
+                new Roles
+                {
+                    Name="User"
+                },
+                new Roles
+                {
+                    Name = "Admin"
+                },
+                new Roles
+                {
+                    Name = "Coach"
+                }
+                );
+
+            context.Roles.AddRange();
+            await context.SaveChangesAsync();
+
+            Console.WriteLine($"✅ Dynamic seed: Roles added.");
+        }
+        else
+        {
+            Console.WriteLine("ℹ️ Dynamic seed: Roles already present, skipping.");
         }
     }
 

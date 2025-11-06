@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FitHub.Infrastructure.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20251104000508_Initial")]
+    [Migration("20251106195910_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
