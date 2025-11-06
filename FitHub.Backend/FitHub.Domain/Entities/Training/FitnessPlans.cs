@@ -7,7 +7,7 @@ namespace FitHub.Domain.Entities.Training
     public class FitnessPlans
     {
         [Key]
-        public required int PlanID { get; set; }
+        public int PlanID { get; set; }
         public required string Title { get; set; }
         public required string? Description { get; set; }
         public required string? Difficulty { get; set; }
@@ -17,10 +17,11 @@ namespace FitHub.Domain.Entities.Training
         public required int? ReviewsNumber { get; set; }
         public required float? AverageRating { get; set; }
         public required int CenterID { get; set; }
-        public required FitnessCenters Center { get; set; }
+        public FitnessCenters? Center { get; set; }
         public required int FitnessPlanTypeID { get; set; }
-        public required FitnessPlanTypes FitnessPlanType { get; set; }
+        public FitnessPlanTypes? FitnessPlanType { get; set; }
         public required int UserID { get; set; }
-        public required Users User { get; set; }
+        public Users? User { get; set; }
+
     }
 }

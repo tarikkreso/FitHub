@@ -3,7 +3,7 @@ using FitHub.Domain.Entities.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using FitHub.Domain.Entities.Identity;
-
+using FitHub.Domain.Entities.Training;
 namespace FitHub.Infrastructure.Database.Seeders;
 
 /// <summary>
@@ -18,10 +18,48 @@ public static class DynamicDataSeeder
         await context.Database.EnsureCreatedAsync();
 
         await SeedFitnessCentersAsync(context);
-
+        await SeedFitnessPlanTypes(context);
        
         // await SeedProductCategoriesAsync(context);
         // await SeedUsersAsync(context);
+    }
+
+    private static async Task SeedFitnessPlanTypes(DatabaseContext context)
+    {
+        if (!await context.FitnessPlanTypes.AnyAsync())
+        {
+            context.FitnessPlanTypes.AddRange(
+                new FitnessPlanTypes
+                {
+                    Title="Cardio Endurance"
+                },
+                new FitnessPlanTypes
+                {
+                    Title="Strength Training"
+                },
+                new FitnessPlanTypes
+                {
+                    Title = "Flexibility & Mobility"
+                },
+                new FitnessPlanTypes
+                {
+                    Title = "Weight Loss Program"
+                },
+                new FitnessPlanTypes
+                {
+                    Title = "Muscle Gain Program"
+                }
+                );
+
+            context.FitnessPlanTypes.AddRange();
+            await context.SaveChangesAsync();
+
+            Console.WriteLine($"✅ Dynamic seed: fitness plan types added.");
+        }
+        else
+        {
+            Console.WriteLine("ℹ️ Dynamic seed: fitness plan types already present, skipping.");
+        }
     }
 
     private static async Task SeedFitnessCentersAsync(DatabaseContext context)
