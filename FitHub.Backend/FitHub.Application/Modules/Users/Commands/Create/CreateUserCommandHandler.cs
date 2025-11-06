@@ -23,7 +23,7 @@ namespace FitHub.Application.Modules.Users.Commands.Create
                 Name = normalizedName,
                 Surname = normalizedSurname,
                 Email = normalizedEmail,
-                PasswordHash = request.PasswordHash,
+                PasswordHash = request.Password,
                 Gender = request.Gender,
                 CenterID = request.CenterID,
                 RoleID = request.RoleID,

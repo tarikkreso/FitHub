@@ -24,7 +24,7 @@ namespace FitHub.Domain.Entities.Identity
         public required string PhoneNumber { get; set; }
         public int? FitnessPlanTypeID { get; set; }
         public FitnessPlanTypes FitnessPlanType { get; set; }
-        public int? RoleID { get; set; }
+        public int RoleID { get; set; }
         public Roles Role { get; set; }
         public int? BadgeID { get; set; }
         public UserBadges? Badge { get; set; }

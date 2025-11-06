@@ -20,11 +20,13 @@ namespace FitHub.Application.Modules.Users.Commands.Create
                     .NotEmpty().WithMessage("Email is required.")
                     .EmailAddress().WithMessage("Invalid email format.");
 
-            RuleFor(x => x.PasswordHash)
-                    .NotEmpty().WithMessage("Password is required.");
+            RuleFor(x => x.Password)
+                .NotEmpty().WithMessage("Lozinka je obavezna.")
+                .MinimumLength(8).WithMessage("Lozinka mora imati najmanje 8 karaktera.");
 
             RuleFor(x => x.PhoneNumber)
-                    .NotEmpty().WithMessage("Phone number is required.");
+                .NotEmpty().WithMessage("Broj telefona je obavezan.")
+                .Matches(@"^\+?\d{9,15}$").WithMessage("Broj telefona nije validan.");
         }
     }
 }

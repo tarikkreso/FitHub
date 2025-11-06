@@ -517,7 +517,7 @@ namespace FitHub.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("RoleID")
+                    b.Property<int>("RoleID")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
@@ -1214,7 +1214,8 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.Roles", "Role")
                         .WithMany()
                         .HasForeignKey("RoleID")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("Badge");
 
