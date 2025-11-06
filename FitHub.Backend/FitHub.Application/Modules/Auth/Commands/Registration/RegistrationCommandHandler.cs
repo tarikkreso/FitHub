@@ -42,7 +42,8 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
                 CenterID = request.Dto.CenterID,
                 PhoneNumber = request.Dto.PhoneNumber,
                 Address = request.Dto.Address,
-                Status = "Active"
+                Status = "Active",
+                RoleID=request.Dto.RoleID
             };
 
             ctx.Users.Add(user);

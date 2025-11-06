@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FitHub.Infrastructure.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20251106195910_Initial")]
+    [Migration("20251106212815_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -520,7 +520,7 @@ namespace FitHub.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("RoleID")
+                    b.Property<int>("RoleID")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
@@ -1217,7 +1217,8 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasOne("FitHub.Domain.Entities.Identity.Roles", "Role")
                         .WithMany()
                         .HasForeignKey("RoleID")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("Badge");
 

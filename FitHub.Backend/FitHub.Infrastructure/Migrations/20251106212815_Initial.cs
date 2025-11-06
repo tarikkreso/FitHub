@@ -156,7 +156,7 @@ namespace FitHub.Infrastructure.Migrations
                     Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     FitnessPlanTypeID = table.Column<int>(type: "int", nullable: true),
-                    RoleID = table.Column<int>(type: "int", nullable: true),
+                    RoleID = table.Column<int>(type: "int", nullable: false),
                     BadgeID = table.Column<int>(type: "int", nullable: true),
                     TokenVersion = table.Column<int>(type: "int", nullable: true)
                 },

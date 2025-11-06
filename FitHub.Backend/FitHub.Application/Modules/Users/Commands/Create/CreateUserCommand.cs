@@ -20,7 +20,7 @@ namespace FitHub.Application.Modules.Users.Commands.Create
         [Required]
         public string Email { get; set; }
         [Required]
-        public string PasswordHash { get; set; }
+        public string Password { get; set; }
         [Required]
         public string Status { get; set; }
         public string? Address { get; set; }
