@@ -52,7 +52,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("AuditLog");
+                    b.ToTable("AuditLog", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Blog.BlogPosts", b =>
@@ -88,7 +88,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("BlogPosts");
+                    b.ToTable("BlogPosts", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Blog.Categories", b =>
@@ -108,7 +108,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasKey("CategoryID");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Blog.Comments", b =>
@@ -138,7 +138,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Comments");
+                    b.ToTable("Comments", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Blog.Reactions", b =>
@@ -168,7 +168,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Reactions");
+                    b.ToTable("Reactions", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Catalog.ProductCategoryEntity", b =>
@@ -197,7 +197,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ProductCategories");
+                    b.ToTable("ProductCategories", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Catalog.ProductEntity", b =>
@@ -241,7 +241,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Communication.Chats", b =>
@@ -260,7 +260,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasKey("ChatID");
 
-                    b.ToTable("Chats");
+                    b.ToTable("Chats", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Communication.ChatsUsers", b =>
@@ -283,7 +283,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("ChatsUsers");
+                    b.ToTable("ChatsUsers", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Communication.Messages", b =>
@@ -320,7 +320,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Messages");
+                    b.ToTable("Messages", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Communication.Notifications", b =>
@@ -356,7 +356,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserSenderID");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.FitnessCenters", b =>
@@ -379,7 +379,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasKey("CenterID");
 
-                    b.ToTable("FitnessCenters");
+                    b.ToTable("FitnessCenters", (string)null);
 
                     b.HasData(
                         new
@@ -438,7 +438,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens");
+                    b.ToTable("RefreshTokens", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.Roles", b =>
@@ -455,7 +455,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasKey("RoleID");
 
-                    b.ToTable("Roles");
+                    b.ToTable("Roles", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.UserBadges", b =>
@@ -472,7 +472,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasKey("BadgeID");
 
-                    b.ToTable("UserBadges");
+                    b.ToTable("UserBadges", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.Users", b =>
@@ -544,7 +544,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("RoleID");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.CartItems", b =>
@@ -570,7 +570,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("FitnessPlanID");
 
-                    b.ToTable("CartItems");
+                    b.ToTable("CartItems", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.Carts", b =>
@@ -596,7 +596,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Carts");
+                    b.ToTable("Carts", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.OrderItems", b =>
@@ -625,7 +625,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("OrderID");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItems", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.Orders", b =>
@@ -658,7 +658,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.Payments", b =>
@@ -693,7 +693,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("OrderID");
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payments", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.WishListItems", b =>
@@ -719,7 +719,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("WishListID");
 
-                    b.ToTable("WishListItems");
+                    b.ToTable("WishListItems", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.WishLists", b =>
@@ -751,7 +751,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("WishLists");
+                    b.ToTable("WishLists", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.Enrollments", b =>
@@ -789,7 +789,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Enrollments");
+                    b.ToTable("Enrollments", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.Exercises", b =>
@@ -825,7 +825,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Exercises");
+                    b.ToTable("Exercises", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlanTypes", b =>
@@ -842,7 +842,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasKey("TypeID");
 
-                    b.ToTable("FitnessPlanTypes");
+                    b.ToTable("FitnessPlanTypes", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlans", b =>
@@ -895,7 +895,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("FitnessPlans");
+                    b.ToTable("FitnessPlans", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.Ratings", b =>
@@ -924,7 +924,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("WorkoutID");
 
-                    b.ToTable("Ratings");
+                    b.ToTable("Ratings", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.Reviews", b =>
@@ -964,7 +964,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Reviews");
+                    b.ToTable("Reviews", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.UsersFitnessPlanTypes", b =>
@@ -987,7 +987,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("UsersFitnessPlanTypes");
+                    b.ToTable("UsersFitnessPlanTypes", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.Workouts", b =>
@@ -1035,7 +1035,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Workouts");
+                    b.ToTable("Workouts", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Audit.AuditLog", b =>
