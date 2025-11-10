@@ -24,7 +24,11 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
 
             RuleFor(x => x.Password)
                 .NotEmpty().WithMessage("Lozinka je obavezna.")
-                .MinimumLength(8).WithMessage("Lozinka mora imati najmanje 8 karaktera.");
+                .MinimumLength(8).WithMessage("Lozinka mora imati najmanje 8 karaktera.")
+                .Matches(@"[A-Z]").WithMessage("Lozinka mora sadržavati barem jedno veliko slovo.")
+                .Matches(@"[a-z]").WithMessage("Lozinka mora sadržavati barem jedno malo slovo.")
+                .Matches(@"\d").WithMessage("Lozinka mora sadržavati barem jednu cifru.")
+                .Matches(@"[\W_]").WithMessage("Lozinka mora sadržavati barem jedan specijalni karakter.");
 
             RuleFor(x => x.PhoneNumber)
                 .NotEmpty().WithMessage("Broj telefona je obavezan.")
