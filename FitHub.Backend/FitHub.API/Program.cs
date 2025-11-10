@@ -5,6 +5,8 @@ using FitHub.Infrastructure;
 using Serilog;
 using Microsoft.AspNetCore.Identity;
 using FitHub.Domain.Entities.Identity;
+using FitHub.Infrastructure.Common;
+using FitHub.Application.Common.Interfaces;
 
 public partial class Program
 {
@@ -43,6 +45,8 @@ public partial class Program
             // Optional: remove default providers to have only Serilog
             builder.Logging.ClearProviders();
 
+            
+
             // Registracija PasswordHashera za Users entitet
             builder.Services.AddScoped<IPasswordHasher<Users>, PasswordHasher<Users>>();
 
@@ -53,6 +57,9 @@ public partial class Program
                 .AddAPI(builder.Configuration, builder.Environment)
                 .AddInfrastructure(builder.Configuration, builder.Environment)
                 .AddApplication();
+
+            //Captcha
+            builder.Services.AddHttpClient<ICaptchaService, CaptchaService>();
 
             var app = builder.Build();
 

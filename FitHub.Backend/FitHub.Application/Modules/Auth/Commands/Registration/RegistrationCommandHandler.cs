@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FitHub.Application.Common.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,7 +11,8 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
     IAppDbContext ctx,
     IJwtTokenService jwt,
     IPasswordHasher<FitHub.Domain.Entities.Identity.Users> hasher,
-    IValidator<RegistrationCommandDto> validator)
+    IValidator<RegistrationCommandDto> validator,
+    ICaptchaService captchaService)
     : IRequestHandler<RegistrationCommand, int> {
 
         public async Task<int> Handle(RegistrationCommand request, CancellationToken ct)
@@ -19,6 +21,12 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
             if(!validationResult.IsValid)
             {
                 throw new ValidationException(validationResult.Errors);
+            }
+
+            var isCaptchaValid = await captchaService.VerifyAsync(request.Dto.CaptchaToken);
+            if (!isCaptchaValid)
+            {
+                throw new InvalidOperationException("CAPTCHA Verifikacija nije uspjela.");
             }
 
             var email = request.Dto.Email.Trim().ToLowerInvariant();
