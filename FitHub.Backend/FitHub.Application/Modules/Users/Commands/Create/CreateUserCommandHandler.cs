@@ -1,14 +1,4 @@
-﻿using FitHub.Domain.Entities.Identity;
-using FitHub.Application.Modules.Catalog.ProductCategories.Commands.Create;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using FitHub.Domain.Entities.Identity;
-
-namespace FitHub.Application.Modules.Users.Commands.Create
+﻿namespace FitHub.Application.Modules.Users.Commands.Create
 {
     public class CreateUserCommandHandler(IAppDbContext context) : IRequestHandler<CreateUserCommand, int>
     {

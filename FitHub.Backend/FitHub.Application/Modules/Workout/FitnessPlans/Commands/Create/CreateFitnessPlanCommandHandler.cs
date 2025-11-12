@@ -26,8 +26,8 @@ public class CreateFitnessPlanCommandHandler(IAppDbContext ctx) : IRequestHandle
             Price = request.Price,
             DailyDurationInMinutes = request.DailyDurationInMinutes,
             DurationInWeeks = request.DurationInWeeks,
-            ReviewsNumber = request.ReviewsNumber,
-            AverageRating = request.AverageRating ?? 0,
+            ReviewsNumber = 0,
+            AverageRating = 0,
             CenterID = request.CenterID,
             FitnessPlanTypeID = request.FitnessPlanTypeID,
             UserID = request.UserID
