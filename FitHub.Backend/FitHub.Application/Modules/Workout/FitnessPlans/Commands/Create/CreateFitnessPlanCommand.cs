@@ -23,10 +23,6 @@ namespace FitHub.Application.Modules.Workout.FitnessPlans.Commands.Create
 
         public int? DurationInWeeks { get; set; }
 
-        public int? ReviewsNumber { get; set; }
-
-        public float? AverageRating { get; set; }
-
         [Required]
         public int CenterID { get; set; }
 
