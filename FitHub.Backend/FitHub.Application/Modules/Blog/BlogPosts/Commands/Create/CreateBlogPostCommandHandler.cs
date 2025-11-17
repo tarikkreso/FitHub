@@ -29,6 +29,7 @@ public sealed class CreateBlogPostCommandHandler(IAppDbContext ctx, TimeProvider
 
         var entity = new BlogPostEntity
         {
+            BlogPostID = 0, 
             Title = title,
             Content = string.IsNullOrWhiteSpace(request.Content) ? null : request.Content.Trim(),
             CategoryID = request.CategoryId,
