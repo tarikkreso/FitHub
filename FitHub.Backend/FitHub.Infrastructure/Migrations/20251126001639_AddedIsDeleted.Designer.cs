@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FitHub.Infrastructure.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20251106212815_Initial")]
-    partial class Initial
+    [Migration("20251126001639_AddedIsDeleted")]
+    partial class AddedIsDeleted
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -75,6 +75,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUTC")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -105,6 +108,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -132,6 +138,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUTC")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("UserID")
                         .HasColumnType("int");
 
@@ -157,6 +166,9 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<DateTime>("DateTimeAddedUTC")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -258,6 +270,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("datetime2");
 
@@ -276,6 +291,9 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<int>("ChatID")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<int>("UserID")
                         .HasColumnType("int");
@@ -303,6 +321,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("SentAt")
                         .HasColumnType("datetime2");
@@ -343,6 +364,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<int>("FitnessCenterCenterID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool?>("IsRead")
                         .HasColumnType("bit");
 
@@ -373,6 +397,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<int?>("Capacity")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Location")
                         .HasColumnType("nvarchar(max)");
 
@@ -389,6 +416,7 @@ namespace FitHub.Infrastructure.Migrations
                         {
                             CenterID = 1,
                             Capacity = 200,
+                            IsDeleted = false,
                             Location = "Mostar, BH",
                             Name = "Arena sport center"
                         },
@@ -396,6 +424,7 @@ namespace FitHub.Infrastructure.Migrations
                         {
                             CenterID = 2,
                             Capacity = 120,
+                            IsDeleted = false,
                             Location = "Mostar, BH",
                             Name = "Perfect Fit Gym & Fitness"
                         });
@@ -508,6 +537,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<float?>("Height")
                         .HasColumnType("real");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -564,6 +596,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<int>("FitnessPlanID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
@@ -590,6 +625,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("UserID")
                         .HasColumnType("int");
 
@@ -615,6 +653,9 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<int>("FitnessPlanID")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<int>("OrderID")
                         .HasColumnType("int");
@@ -644,6 +685,9 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -739,6 +783,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Status")
                         .HasColumnType("nvarchar(max)");
 
@@ -773,6 +820,9 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<int>("FitnessPlanID")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("datetime2");
@@ -811,6 +861,9 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<string>("ImageURL")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -877,6 +930,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<int>("FitnessPlanTypeID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<float>("Price")
                         .HasColumnType("real");
 
@@ -915,6 +971,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<string>("Comment")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
@@ -950,6 +1009,9 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<int>("FitnessPlanID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
@@ -972,19 +1034,28 @@ namespace FitHub.Infrastructure.Migrations
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.UsersFitnessPlanTypes", b =>
                 {
-                    b.Property<int>("UsersFitnessPlanTypesID")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UsersFitnessPlanTypesID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("FitnessPlanTypeID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("UserID")
                         .HasColumnType("int");
 
-                    b.HasKey("UsersFitnessPlanTypesID");
+                    b.HasKey("Id");
 
                     b.HasIndex("FitnessPlanTypeID");
 
@@ -1003,9 +1074,6 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<int>("CenterID")
                         .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAtUTC")
-                        .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");

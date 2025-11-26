@@ -39,8 +39,8 @@ public partial class StaticDataSeeder
     private static void SeedFitnessCenters(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<FitnessCenters>().HasData(
-            new FitnessCenters { CenterID=1,Name = "Arena sport center", Location = "Mostar, BH", Capacity = 200 },
-            new FitnessCenters { CenterID=2,Name = "Perfect Fit Gym & Fitness", Location = "Mostar, BH", Capacity = 120 }
+            new FitnessCenters { CenterID=1,Name = "Arena sport center", Location = "Mostar, BH", Capacity = 200, IsDeleted = false },
+            new FitnessCenters { CenterID=2,Name = "Perfect Fit Gym & Fitness", Location = "Mostar, BH", Capacity = 120, IsDeleted = false }
             //new FitnessCenters { CenterID = 3, Name = "FitHub West", Location = "Rijeka, HR", Capacity = 150 }
         );
     }

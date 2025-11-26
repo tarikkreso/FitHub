@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace FitHub.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class Initial : Migration
+    public partial class AddedIsDeleted : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -20,7 +20,8 @@ namespace FitHub.Infrastructure.Migrations
                     CategoryID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -34,7 +35,8 @@ namespace FitHub.Infrastructure.Migrations
                     ChatID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     StartedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -49,7 +51,8 @@ namespace FitHub.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Location = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Capacity = table.Column<int>(type: "int", nullable: true)
+                    Capacity = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -158,6 +161,7 @@ namespace FitHub.Infrastructure.Migrations
                     FitnessPlanTypeID = table.Column<int>(type: "int", nullable: true),
                     RoleID = table.Column<int>(type: "int", nullable: false),
                     BadgeID = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     TokenVersion = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
@@ -223,7 +227,8 @@ namespace FitHub.Infrastructure.Migrations
                     Content = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedAtUTC = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAtUTC = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CategoryID = table.Column<int>(type: "int", nullable: false)
+                    CategoryID = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -248,7 +253,8 @@ namespace FitHub.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     UserID = table.Column<int>(type: "int", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CenterID = table.Column<int>(type: "int", nullable: false)
+                    CenterID = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -272,7 +278,8 @@ namespace FitHub.Infrastructure.Migrations
                     ChatsUsersID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     ChatID = table.Column<int>(type: "int", nullable: false),
-                    UserID = table.Column<int>(type: "int", nullable: false)
+                    UserID = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -300,7 +307,8 @@ namespace FitHub.Infrastructure.Migrations
                     ImageURL = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     VideoURL = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CenterID = table.Column<int>(type: "int", nullable: false),
-                    UserID = table.Column<int>(type: "int", nullable: false)
+                    UserID = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -333,7 +341,8 @@ namespace FitHub.Infrastructure.Migrations
                     AverageRating = table.Column<float>(type: "real", nullable: true),
                     CenterID = table.Column<int>(type: "int", nullable: false),
                     FitnessPlanTypeID = table.Column<int>(type: "int", nullable: false),
-                    UserID = table.Column<int>(type: "int", nullable: false)
+                    UserID = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -366,7 +375,8 @@ namespace FitHub.Infrastructure.Migrations
                     UserID = table.Column<int>(type: "int", nullable: false),
                     Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     SentAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -394,7 +404,8 @@ namespace FitHub.Infrastructure.Migrations
                     IsRead = table.Column<bool>(type: "bit", nullable: true),
                     CenterID = table.Column<int>(type: "int", nullable: false),
                     FitnessCenterCenterID = table.Column<int>(type: "int", nullable: false),
-                    UserSenderID = table.Column<int>(type: "int", nullable: false)
+                    UserSenderID = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -421,7 +432,8 @@ namespace FitHub.Infrastructure.Migrations
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CenterID = table.Column<int>(type: "int", nullable: false),
                     Total = table.Column<float>(type: "real", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -468,14 +480,17 @@ namespace FitHub.Infrastructure.Migrations
                 name: "UsersFitnessPlanTypes",
                 columns: table => new
                 {
-                    UsersFitnessPlanTypesID = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     UserID = table.Column<int>(type: "int", nullable: false),
-                    FitnessPlanTypeID = table.Column<int>(type: "int", nullable: false)
+                    FitnessPlanTypeID = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ModifiedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_UsersFitnessPlanTypes", x => x.UsersFitnessPlanTypesID);
+                    table.PrimaryKey("PK_UsersFitnessPlanTypes", x => x.Id);
                     table.ForeignKey(
                         name: "FK_UsersFitnessPlanTypes_FitnessPlanTypes_FitnessPlanTypeID",
                         column: x => x.FitnessPlanTypeID,
@@ -498,7 +513,8 @@ namespace FitHub.Infrastructure.Migrations
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Title = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Status = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CenterID = table.Column<int>(type: "int", nullable: false)
+                    CenterID = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -525,7 +541,6 @@ namespace FitHub.Infrastructure.Migrations
                     DurationinMinutes = table.Column<int>(type: "int", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Difficulty = table.Column<float>(type: "real", nullable: true),
-                    CreatedAtUTC = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAtUTC = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CenterID = table.Column<int>(type: "int", nullable: false),
                     UserID = table.Column<int>(type: "int", nullable: false),
@@ -556,7 +571,8 @@ namespace FitHub.Infrastructure.Migrations
                     UserID = table.Column<int>(type: "int", nullable: false),
                     BlogPostID = table.Column<int>(type: "int", nullable: false),
                     Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CreatedAtUTC = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    CreatedAtUTC = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -584,7 +600,8 @@ namespace FitHub.Infrastructure.Migrations
                     UserID = table.Column<int>(type: "int", nullable: false),
                     BlogPostID = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DateTimeAddedUTC = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    DateTimeAddedUTC = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -609,7 +626,8 @@ namespace FitHub.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CartID = table.Column<int>(type: "int", nullable: false),
                     FitnessPlanID = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false)
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -637,7 +655,8 @@ namespace FitHub.Infrastructure.Migrations
                     StartedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     FinishedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CenterID = table.Column<int>(type: "int", nullable: false)
+                    CenterID = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -671,7 +690,8 @@ namespace FitHub.Infrastructure.Migrations
                     CenterID = table.Column<int>(type: "int", nullable: false),
                     UserID = table.Column<int>(type: "int", nullable: false),
                     CreatedAtUTC = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAtUTC = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    UpdatedAtUTC = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -702,7 +722,8 @@ namespace FitHub.Infrastructure.Migrations
                     OrderID = table.Column<int>(type: "int", nullable: false),
                     FitnessPlanID = table.Column<int>(type: "int", nullable: false),
                     Quantity = table.Column<int>(type: "int", nullable: false),
-                    Discount = table.Column<float>(type: "real", nullable: true)
+                    Discount = table.Column<float>(type: "real", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -776,7 +797,8 @@ namespace FitHub.Infrastructure.Migrations
                     Rating = table.Column<int>(type: "int", nullable: false),
                     WorkoutID = table.Column<int>(type: "int", nullable: false),
                     CenterID = table.Column<int>(type: "int", nullable: false),
-                    Comment = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Comment = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -795,11 +817,11 @@ namespace FitHub.Infrastructure.Migrations
 
             migrationBuilder.InsertData(
                 table: "FitnessCenters",
-                columns: new[] { "CenterID", "Capacity", "Location", "Name" },
+                columns: new[] { "CenterID", "Capacity", "IsDeleted", "Location", "Name" },
                 values: new object[,]
                 {
-                    { 1, 200, "Mostar, BH", "Arena sport center" },
-                    { 2, 120, "Mostar, BH", "Perfect Fit Gym & Fitness" }
+                    { 1, 200, false, "Mostar, BH", "Arena sport center" },
+                    { 2, 120, false, "Mostar, BH", "Perfect Fit Gym & Fitness" }
                 });
 
             migrationBuilder.CreateIndex(

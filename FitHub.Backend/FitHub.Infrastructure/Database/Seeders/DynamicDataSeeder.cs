@@ -70,17 +70,19 @@ public static class DynamicDataSeeder
             context.FitnessCenters.AddRange(
                 new FitnessCenters
                 {
-                    CenterID=1,
+                    CenterID = 1,
                     Name = "Arena fitness centar",
                     Location = "Mostar, BH",
-                    Capacity = 50
+                    Capacity = 50,
+                    IsDeleted =false
                 },
                 new FitnessCenters
                 {
-                    CenterID=2,
+                    CenterID = 2,
                     Name = "Perfect Fit Gym & Fitness",
                     Location = "Mostar, BH",
-                    Capacity = 100
+                    Capacity = 100,
+                    IsDeleted = false
                 }
                 );
 
