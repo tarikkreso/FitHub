@@ -12,5 +12,6 @@ namespace FitHub.Domain.Entities.Store
         public int FitnessPlanID { get; set; }
         public FitnessPlans FitnessPlan { get; set; }
         public int Quantity { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

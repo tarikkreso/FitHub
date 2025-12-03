@@ -21,7 +21,7 @@ namespace FitHub.Application.Modules.Users.Commands.Delete
             if (user is null)
                 throw new MarketNotFoundException("User not found.");
 
-            context.Users.Remove(user);
+            user.IsDeleted=true;
             await context.SaveChangesAsync(cancellationToken);
 
             return Unit.Value;

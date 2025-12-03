@@ -11,7 +11,6 @@ namespace FitHub.Domain.Entities.Training
         public required int DurationinMinutes { get; set; }
         public required string? Description { get; set; }
         public required float? Difficulty { get; set; }
-        public required DateTime CreatedAtUTC { get; set; }
         public DateTime? UpdatedAtUTC { get; set; }
         public required int CenterID { get; set; }
         public required FitnessCenters Center { get; set; }
@@ -19,5 +18,6 @@ namespace FitHub.Domain.Entities.Training
         public required Users User { get; set; }
         public required int? NumberOfRepetitions { get; set; }
         public required int? NumberOfSeries { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

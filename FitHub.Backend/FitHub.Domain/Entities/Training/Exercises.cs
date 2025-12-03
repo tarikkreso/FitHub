@@ -15,5 +15,6 @@ namespace FitHub.Domain.Entities.Training
         public FitnessCenters Center { get; set; }
         public int UserID { get; set; } //trener
         public Users User { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

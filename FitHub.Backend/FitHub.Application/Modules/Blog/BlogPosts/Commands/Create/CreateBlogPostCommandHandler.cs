@@ -37,7 +37,8 @@ public sealed class CreateBlogPostCommandHandler(IAppDbContext ctx, TimeProvider
             CreatedAtUTC = clock.GetUtcNow().UtcDateTime,
             UpdatedAtUTC = null,
             Category = null!,
-            User = null!
+            User = null!,
+            IsDeleted = false
         };
 
         ctx.BlogPosts.Add(entity);

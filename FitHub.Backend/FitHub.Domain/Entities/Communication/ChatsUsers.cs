@@ -12,5 +12,6 @@ namespace FitHub.Domain.Entities.Communication
         
         public required int UserID { get; set; }
         public required Users User { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

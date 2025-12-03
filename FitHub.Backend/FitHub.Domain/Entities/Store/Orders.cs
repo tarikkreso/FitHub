@@ -14,5 +14,6 @@ namespace FitHub.Domain.Entities.Store
         public FitnessCenters Center { get; set; }
         public float Total { get; set; }
         public string Status { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

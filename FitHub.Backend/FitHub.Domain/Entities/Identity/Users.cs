@@ -29,6 +29,7 @@ namespace FitHub.Domain.Entities.Identity
         public int? BadgeID { get; set; }
         public UserBadges? Badge { get; set; }
         public ICollection<Comments>? Comments { get; set; }
+        public required bool IsDeleted { get; set; }
         public int? TokenVersion { get; set; } = 0;// For global revocation
         public ICollection<RefreshTokenEntity> RefreshTokens { get; private set; } = new List<RefreshTokenEntity>();
     }

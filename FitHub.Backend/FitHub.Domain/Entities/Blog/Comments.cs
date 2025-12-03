@@ -13,5 +13,6 @@ namespace FitHub.Domain.Entities.Blog
         public required BlogPosts BlogPost { get; set; }
         public required string Content { get; set; }
         public required DateTime CreatedAtUTC { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

@@ -12,5 +12,6 @@ namespace FitHub.Domain.Entities.Store
         public DateTime CreatedAt { get; set; }
         public int CenterID { get; set; }
         public FitnessCenters Center { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

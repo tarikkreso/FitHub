@@ -20,7 +20,8 @@ namespace FitHub.Application.Modules.Workout.Exercises.Commands.Create
                 ImageURL = request.ImageURL,
                 VideoURL = request.VideoURL,
                 CenterID = request.CenterID,
-                UserID = request.UserID
+                UserID = request.UserID,
+                IsDeleted = false
             };
 
             ctx.Exercises.Add(entity);

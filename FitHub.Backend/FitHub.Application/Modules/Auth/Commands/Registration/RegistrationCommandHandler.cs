@@ -51,7 +51,8 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
                 PhoneNumber = request.Dto.PhoneNumber,
                 Address = request.Dto.Address,
                 Status = "Active",
-                RoleID=request.Dto.RoleID
+                RoleID=request.Dto.RoleID,
+                IsDeleted = false
             };
 
             ctx.Users.Add(user);

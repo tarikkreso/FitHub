@@ -14,5 +14,6 @@ namespace FitHub.Domain.Entities.Communication
         public required FitnessCenters FitnessCenter { get; set; }
         public required int UserSenderID { get; set; }
         public required Users UserSender { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

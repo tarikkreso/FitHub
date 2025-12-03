@@ -30,7 +30,8 @@ public class CreateFitnessPlanCommandHandler(IAppDbContext ctx) : IRequestHandle
             AverageRating = 0,
             CenterID = request.CenterID,
             FitnessPlanTypeID = request.FitnessPlanTypeID,
-            UserID = request.UserID
+            UserID = request.UserID,
+            IsDeleted = false
         };
 
         ctx.FitnessPlans.Add(entity);

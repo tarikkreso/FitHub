@@ -14,5 +14,6 @@ namespace FitHub.Domain.Entities.Communication
         public required string Content { get; set; }
         public required DateTime SentAt { get; set; }
         public required string Status { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

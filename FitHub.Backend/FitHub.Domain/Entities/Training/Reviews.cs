@@ -17,5 +17,6 @@ namespace FitHub.Domain.Entities.Training
         public required Users User { get; set; }
         public required DateTime CreatedAtUTC { get; set; }
         public DateTime? UpdatedAtUTC { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

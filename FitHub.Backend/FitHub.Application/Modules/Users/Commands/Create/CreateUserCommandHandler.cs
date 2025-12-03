@@ -19,7 +19,8 @@
                 RoleID = request.RoleID,
                 PhoneNumber = request.PhoneNumber,
                 Status = request.Status,
-                Address = request.Address
+                Address = request.Address,
+                IsDeleted = false
             };
 
             context.Users.Add(user);

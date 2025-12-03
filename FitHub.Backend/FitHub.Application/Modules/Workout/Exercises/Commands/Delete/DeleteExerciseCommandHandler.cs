@@ -8,7 +8,7 @@ namespace FitHub.Application.Modules.Workout.Exercises.Commands.Delete
             if (entity is null)
                 throw new MarketNotFoundException($"Exercise (ID={request.Id}) doesn't exist.");
 
-            ctx.Exercises.Remove(entity);
+            entity.IsDeleted = true;
             await ctx.SaveChangesAsync(ct);
 
             return Unit.Value;

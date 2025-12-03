@@ -12,7 +12,7 @@ public sealed class DeleteBlogPostCommandHandler(IAppDbContext ctx) : IRequestHa
         if (entity is null)
             throw new MarketNotFoundException($"Blog post (ID={request.Id}) doesn't exist.");
 
-        ctx.BlogPosts.Remove(entity);
+        entity.IsDeleted = true;
         await ctx.SaveChangesAsync(ct);
 
         return Unit.Value;

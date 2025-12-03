@@ -16,5 +16,6 @@ namespace FitHub.Domain.Entities.Blog
         public required int CategoryID { get; set; }
         public required Categories Category { get; set; }
         public ICollection<Comments>? Comments { get; set; }
+        public required bool IsDeleted { get; set; }
     }
 }

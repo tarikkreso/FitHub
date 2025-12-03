@@ -12,7 +12,7 @@ public sealed class DeleteFitnessPlanCommandHandler(IAppDbContext ctx) : IReques
         var entity = await ctx.FitnessPlans.FirstOrDefaultAsync(x => x.PlanID == request.Id, ct);
         if (entity is null) throw new MarketNotFoundException($"Fitness plan (ID={request.Id}) doesn't exist.");
 
-        ctx.FitnessPlans.Remove(entity);
+        entity.IsDeleted = true;
         await ctx.SaveChangesAsync(ct);
         return Unit.Value;
     }
