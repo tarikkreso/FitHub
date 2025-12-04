@@ -1,0 +1,54 @@
+.login-wrapper {
+  width: 100%;
+  max-width: 380px;
+  color: #fff;
+
+  .title {
+    font-size: 36px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  .subtitle {
+    margin-bottom: 30px;
+    font-size: 14px;
+
+    a {
+      color: #ff7a26;
+      text-decoration: none;
+      font-weight: 500;
+    }
+  }
+
+  .full-input {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .social-login {
+    text-align: center;
+    margin: 15px 0;
+    opacity: 0.85;
+
+    .icons {
+      margin-top: 5px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+
+      img {
+        width: 30px;
+        height: 30px;
+      }
+    }
+  }
+
+  .signin-btn {
+    width: 100%;
+    background-color: #ff7a26 !important;
+    color: #fff;
+    margin-top: 20px;
+    padding: 10px;
+    font-size: 16px;
+  }
+}

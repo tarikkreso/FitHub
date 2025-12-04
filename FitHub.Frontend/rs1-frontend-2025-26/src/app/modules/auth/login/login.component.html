@@ -1,56 +1,42 @@
-<div class="auth-container">
-  <mat-card class="auth-card">
-    <mat-card-header>
-      <mat-card-title>{{ 'AUTH.LOGIN.TITLE' | translate }}</mat-card-title>
-    </mat-card-header>
+<div class="login-wrapper">
+  <h1 class="title">Login</h1>
+  <p class="subtitle">
+    Don’t have an account?
+    <a routerLink="/auth/register">Register</a>
+  </p>
 
-    <mat-card-content>
-      <!-- Error message -->
-      <div *ngIf="errorMessage" class="error-message">
-        {{ errorMessage }}
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+    <!-- Email -->
+    <mat-form-field appearance="outline" class="full-input">
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="email" />
+    </mat-form-field>
+
+    <!-- Password -->
+    <mat-form-field appearance="outline" class="full-input">
+      <mat-label>Password</mat-label>
+      <input matInput type="password" formControlName="password" />
+    </mat-form-field>
+
+    <!-- Fitness Center Dropdown -->
+    <mat-form-field appearance="outline" class="full-input">
+      <mat-label>Fitness center</mat-label>
+      <!--UPDATE!!!-->
+    </mat-form-field>
+
+    <!-- Social Login -->
+    <div class="social-login">
+      <span>Or sign in with</span>
+      <div class="icons">
+        <button mat-icon-button><img src="assets/google.svg" /></button>
+        <button mat-icon-button><img src="assets/facebook.svg" /></button>
       </div>
+    </div>
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <!-- Email -->
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>{{ 'AUTH.LOGIN.EMAIL_LABEL' | translate }}</mat-label>
-          <input matInput formControlName="email" type="email" />
-          <mat-icon matSuffix>person</mat-icon>
-        </mat-form-field>
-
-        <!-- Password -->
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>{{ 'AUTH.LOGIN.PASSWORD_LABEL' | translate }}</mat-label>
-          <input matInput formControlName="password" type="password" />
-          <mat-icon matSuffix>lock</mat-icon>
-        </mat-form-field>
-
-        <div class="form-row">
-          <mat-checkbox formControlName="rememberMe">
-            {{ 'AUTH.LOGIN.REMEMBER_ME' | translate }}
-          </mat-checkbox>
-        </div>
-
-        <div class="actions">
-          <button
-            mat-raised-button
-            color="primary"
-            type="submit"
-            [disabled]="form.invalid || isLoading"
-          >
-            <ng-container *ngIf="!isLoading; else loadingTpl">
-              {{ 'AUTH.LOGIN.BUTTON' | translate }}
-            </ng-container>
-            <ng-template #loadingTpl>
-              <mat-progress-spinner
-                mode="indeterminate"
-                diameter="20"
-                strokeWidth="3"
-              ></mat-progress-spinner>
-            </ng-template>
-          </button>
-        </div>
-      </form>
-    </mat-card-content>
-  </mat-card>
+    <!-- Submit -->
+    <button mat-raised-button color="primary" class="signin-btn" type="submit">
+      Sign in
+    </button>
+  </form>
 </div>

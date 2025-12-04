@@ -51,7 +51,7 @@ export class LoginComponent extends BaseComponent {
         this.router.navigate(['/admin']);
       },
       error: () => {
-        this.stopLoading('Neispravni kredencijali. Pokušajte ponovo.');
+        this.stopLoading('Invalid data. Please try again.');
       },
     });
   }
