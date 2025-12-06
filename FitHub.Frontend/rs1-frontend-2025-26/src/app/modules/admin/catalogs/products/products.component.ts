@@ -1,28 +1,31 @@
-// src/app/modules/admin/catalogs/products/products.component.ts
+// products.component.ts
 
-import {ChangeDetectorRef, Component, inject, OnInit} from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-
 import {
   ListProductsRequest,
-  ProductListItem,
-} from '../../../../core/services/products/products.models';
-import { ProductsService } from '../../../../core/services/products/products.service';
-import { BasePagedComponent } from '../../../../core/components/basePagedComponent';
+  ListProductsQueryDto
+} from '../../../../api-services/products/products-api.models';
+import { ProductsApiService } from '../../../../api-services/products/products-api.service';
+import { BaseListPagedComponent } from '../../../../core/components/base-classes/base-list-paged-component';
+import { ToasterService } from '../../../../core/services/toaster.service';
+import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
+import { DialogButton } from '../../../shared/models/dialog-config.model';
 
 @Component({
   selector: 'app-products',
   standalone: false,
   templateUrl: './products.component.html',
-  styleUrl: './products.component.scss',
+  styleUrl: './products.component.scss'
 })
 export class ProductsComponent
-  extends BasePagedComponent<ProductListItem, ListProductsRequest>
+  extends BaseListPagedComponent<ListProductsQueryDto, ListProductsRequest>
   implements OnInit {
 
-  private productsService = inject(ProductsService);
+  private api = inject(ProductsApiService);
   private router = inject(Router);
-  //private cdr = inject(ChangeDetectorRef); // <== dodaj
+  private toaster = inject(ToasterService);
+  private dialogHelper = inject(DialogHelperService);
 
   displayedColumns: string[] = [
     'name',
@@ -45,45 +48,59 @@ export class ProductsComponent
   protected loadPagedData(): void {
     this.startLoading();
 
-    this.productsService.list(this.request).subscribe({
-      next: res => {
-        this.handlePageResult(res);
+    this.api.list(this.request).subscribe({
+      next: (response) => {
+        this.handlePageResult(response);
         this.stopLoading();
-        //this.cdr.detectChanges();  // <== forsiraj render
       },
-      error: () => {
-        this.stopLoading('Greška pri učitavanju proizvoda');
-        //this.cdr.detectChanges();  // <== forsiraj render
-      },
+      error: (err) => {
+        this.stopLoading('Failed to load products');
+        console.error('Load products error:', err);
+      }
     });
   }
 
-  // === UI actions ===
+  // === UI Actions ===
 
   onCreate(): void {
     this.router.navigate(['/admin/products/add']);
   }
 
-  onEdit(product: ProductListItem): void {
+  onEdit(product: ListProductsQueryDto): void {
     this.router.navigate(['/admin/products', product.id, 'edit']);
   }
 
-  onDelete(product: ProductListItem): void {
-    const confirmed = confirm(
-      `Da li ste sigurni da želite obrisati proizvod "${product.name}"?`
-    );
-    if (!confirmed) {
-      return;
-    }
+  onDelete(product: ListProductsQueryDto): void {
+    this.dialogHelper.product.confirmDelete(product.name).subscribe(result => {
+      if (result && result.button === DialogButton.DELETE) {
+        this.performDelete(product);
+      }
+    });
+  }
 
+  private performDelete(product: ListProductsQueryDto): void {
     this.startLoading();
 
-    this.productsService.delete(product.id).subscribe({
+    this.api.delete(product.id).subscribe({
       next: () => {
-        // nakon brisanja samo ponovo učitaj trenutnu stranicu
+        this.dialogHelper.product.showDeleteSuccess().subscribe();
         this.loadPagedData();
       },
-      error: () => this.stopLoading('Greška pri brisanju proizvoda'),
+      error: (err) => {
+        this.stopLoading();
+
+        this.dialogHelper.showError(
+          'DIALOGS.TITLES.ERROR',
+          'PRODUCTS.DIALOGS.ERROR_DELETE'
+        ).subscribe();
+
+        console.error('Delete product error:', err);
+      }
     });
+  }
+
+  onSearch(): void {
+    this.request.paging.page = 1;
+    this.loadPagedData();
   }
 }

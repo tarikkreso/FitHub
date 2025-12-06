@@ -1,19 +1,15 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-
-import { BaseListComponent } from '../../../../core/components/baseListComponent';
+import { BaseListPagedComponent } from '../../../../core/components/base-classes/base-list-paged-component';
+import { ProductCategoriesApiService } from '../../../../api-services/product-categories/product-categories-api.service';
+import { ToasterService } from '../../../../core/services/toaster.service';
+import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
+import { DialogButton } from '../../../shared/models/dialog-config.model';
 import {
   ListProductCategoriesRequest,
-  ProductCategoryListItem,
-  UpsertProductCategoryCommand,
-} from '../../../../core/services/product-categories/product-categories.model';
-import { ProductCategoriesService } from '../../../../core/services/product-categories/product-categories.service';
+  ListProductCategoriesQueryDto,
+} from '../../../../api-services/product-categories/product-categories-api.model';
 import { ProductCategoryUpsertComponent } from './product-category-upsert/product-category-upsert.component';
-
-interface ProductCategoryDialogResult {
-  id?: number;
-  data: UpsertProductCategoryCommand;
-}
 
 @Component({
   selector: 'app-product-categories',
@@ -22,124 +18,201 @@ interface ProductCategoryDialogResult {
   styleUrl: './product-categories.component.scss',
 })
 export class ProductCategoriesComponent
-  extends BaseListComponent<ProductCategoryListItem>
-  implements OnInit {
-
-  private productCategoriesService = inject(ProductCategoriesService);
+  extends BaseListPagedComponent<ListProductCategoriesQueryDto, ListProductCategoriesRequest>
+  implements OnInit
+{
+  private api = inject(ProductCategoriesApiService);
   private dialog = inject(MatDialog);
+  private toaster = inject(ToasterService);
+  private dialogHelper = inject(DialogHelperService);
 
-  displayedColumns: string[] = ['name', 'actions'];
+  displayedColumns: string[] = ['name', 'isEnabled', 'actions'];
+  showOnlyEnabled = true;
 
-  request : ListProductCategoriesRequest = {
-    search :"",
-    onlyEnabled : true,
-    paging: { page:1, pageSize: 100 }
+  constructor() {
+    super();
+    this.request = new ListProductCategoriesRequest();
+    this.request.onlyEnabled = true;
   }
 
   ngOnInit(): void {
     this.initList();
   }
 
-  // === Učitavanje liste ===
-  protected loadData(): void {
+  protected loadPagedData(): void {
     this.startLoading();
-    this.productCategoriesService.list(this.request).subscribe({
-      next: res => {
-        this.items = res.items;
+
+    this.api.list(this.request).subscribe({
+      next: (response) => {
+        this.handlePageResult(response);
         this.stopLoading();
       },
-      error: () => this.stopLoading('Greška pri učitavanju kategorija'),
+      error: (err) => {
+        this.stopLoading('Failed to load categories');
+        console.error('Load categories error:', err);
+      },
     });
   }
 
-  // === Filteri ===
-  applyFilter(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.request.search = value;
-    this.loadData();
+  // === Filters ===
+
+  onSearchChange(searchTerm: string): void {
+    this.request.search = searchTerm;
+    this.request.paging.page = 1;
+    this.loadPagedData();
   }
 
-  onOnlyEnabledChanged(checked: boolean): void {
+  onToggleEnabledFilter(checked: boolean): void {
+    this.showOnlyEnabled = checked;
     this.request.onlyEnabled = checked;
-    this.loadData();
+    this.request.paging.page = 1;
+    this.loadPagedData();
   }
 
-  // === Kreiranje ===
+  // === CRUD Actions ===
+
   onCreate(): void {
-    const dialogRef = this.dialog.open<ProductCategoryUpsertComponent, any, ProductCategoryDialogResult>(
-      ProductCategoryUpsertComponent,
-      {
-        width: '500px',
-        disableClose: true,
-        data: {
-          mode: 'create',
-        },
+    const dialogRef = this.dialog.open(ProductCategoryUpsertComponent, {
+      width: '500px',
+      maxWidth: '90vw',
+      panelClass: 'product-category-dialog',
+      autoFocus: true,
+      disableClose: false,
+      data: {
+        mode: 'create',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((success: boolean) => {
+      if (success) {
+        this.dialogHelper.productCategory.showCreateSuccess().subscribe();
+        this.loadPagedData();
       }
-    );
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (!result) {
-        return;
-      }
-
-      this.startLoading();
-
-      this.productCategoriesService.create(result.data).subscribe({
-        next: () => {
-          this.loadData();
-        },
-        error: () => this.stopLoading('Greška pri kreiranju kategorije'),
-      });
     });
   }
 
-  // === Uređivanje ===
-  onEdit(category: ProductCategoryListItem): void {
-    const dialogRef = this.dialog.open<ProductCategoryUpsertComponent, any, ProductCategoryDialogResult>(
-      ProductCategoryUpsertComponent,
-      {
-        width: '500px',
-        disableClose: true,
-        data: {
-          mode: 'edit',
-          category,
-        },
+  onEdit(category: ListProductCategoriesQueryDto): void {
+    const dialogRef = this.dialog.open(ProductCategoryUpsertComponent, {
+      width: '500px',
+      maxWidth: '90vw',
+      panelClass: 'product-category-dialog',
+      autoFocus: true,
+      disableClose: false,
+      data: {
+        mode: 'edit',
+        categoryId: category.id,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((success: boolean) => {
+      if (success) {
+        this.dialogHelper.productCategory.showUpdateSuccess().subscribe();
+        this.loadPagedData();
       }
-    );
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (!result) {
-        return;
-      }
-
-      this.startLoading();
-
-      this.productCategoriesService.update(category.id, result.data).subscribe({
-        next: () => {
-          this.loadData();
-        },
-        error: () => this.stopLoading('Greška pri izmjeni kategorije'),
-      });
     });
   }
 
-  // === Brisanje ===
-  onDelete(category: ProductCategoryListItem): void {
-    const confirmed = confirm(
-      `Da li ste sigurni da želite obrisati kategoriju "${category.name}"?`
-    );
+  onDelete(category: ListProductCategoriesQueryDto): void {
+    this.dialogHelper.productCategory.confirmDelete(category.name).subscribe(result => {
+      if (result && result.button === DialogButton.DELETE) {
+        this.performDelete(category);
+      }
+    });
+  }
 
-    if (!confirmed) {
-      return;
-    }
-
+  private performDelete(category: ListProductCategoriesQueryDto): void {
     this.startLoading();
 
-    this.productCategoriesService.delete(category.id).subscribe({
+    this.api.delete(category.id).subscribe({
       next: () => {
-        this.loadData();
+        this.dialogHelper.productCategory.showDeleteSuccess().subscribe();
+        this.loadPagedData();
       },
-      error: () => this.stopLoading('Greška pri brisanju kategorije'),
+      error: (err) => {
+        this.stopLoading();
+
+        const errorMessage = this.extractErrorMessage(err);
+
+        // Show error dialog instead of toast
+        this.dialogHelper.showError(
+          'DIALOGS.TITLES.ERROR',
+          'PRODUCT_CATEGORIES.DIALOGS.ERROR_DELETE'
+        ).subscribe();
+
+        console.error('Delete category error:', err);
+      },
     });
+  }
+
+  onToggleStatus(category: ListProductCategoriesQueryDto): void {
+    this.startLoading();
+
+    const apiAction = category.isEnabled
+      ? this.api.disable(category.id)
+      : this.api.enable(category.id);
+
+    apiAction.subscribe({
+      next: () => {
+        const status = category.isEnabled ? 'disabled' : 'enabled';
+        this.toaster.success(`Category ${status} successfully`);
+        this.loadPagedData();
+      },
+      error: (err) => {
+        this.stopLoading();
+
+        const errorMessage = this.extractErrorMessage(err);
+
+        if (err.status === 409) {
+          // Business rule conflict - show dialog for important errors
+          this.dialogHelper.showWarning(
+            'DIALOGS.TITLES.WARNING',
+            errorMessage || 'PRODUCT_CATEGORIES.DIALOGS.ERROR_TOGGLE',
+            { name: category.name }
+          ).subscribe();
+        } else {
+          // Generic error - just toast
+          this.toaster.error(errorMessage || 'Failed to change category status');
+        }
+
+        console.error('Toggle status error:', err);
+        this.loadPagedData();
+      },
+    });
+  }
+
+  /**
+   * Extract user-friendly error message from HTTP error response
+   */
+  private extractErrorMessage(err: any): string | null {
+    if (err?.error) {
+      if (typeof err.error === 'string') {
+        return err.error;
+      }
+
+      if (err.error.message) {
+        return err.error.message;
+      }
+
+      if (err.error.title) {
+        return err.error.title;
+      }
+
+      if (err.error.errors && typeof err.error.errors === 'object') {
+        const errors = Object.values(err.error.errors).flat();
+        if (errors.length > 0) {
+          return errors.join(', ');
+        }
+      }
+    }
+
+    if (err?.message) {
+      return err.message;
+    }
+
+    if (err?.statusText && err.statusText !== 'Unknown Error') {
+      return err.statusText;
+    }
+
+    return null;
   }
 }
