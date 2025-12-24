@@ -7,6 +7,7 @@ import {RegisterComponent} from './register/register.component';
 import {ForgotPasswordComponent} from './forgot-password/forgot-password.component';
 import {LogoutComponent} from './logout/logout.component';
 import {SharedModule} from '../shared/shared-module';
+import { PasswordStrengthMeterComponent } from './register/password-strength-meter/password-strength-meter.component';
 
 
 @NgModule({
@@ -15,7 +16,8 @@ import {SharedModule} from '../shared/shared-module';
     LoginComponent,
     RegisterComponent,
     ForgotPasswordComponent,
-    LogoutComponent
+    LogoutComponent,
+    PasswordStrengthMeterComponent
   ],
   imports: [
     AuthRoutingModule,

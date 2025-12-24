@@ -62,12 +62,15 @@
     />
 
     <!-- Password -->
-    <label class="field-label">Password</label>
+    <label class="field-label ">Password</label>
     <input
       type="password"
-      class="auth-input"
+      class="auth-input passlabel"
       formControlName="password"
     />
+
+    <app-password-strength-meter
+      [password]="form.get('password')?.value ?? ''"></app-password-strength-meter>
 
     <!-- Fitness center -->
     <label class="field-label">Fitness center</label>
