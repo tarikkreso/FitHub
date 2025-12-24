@@ -1,4 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
+import { FitnessCentersService } from '../../../api-services/fitness-centers/fitness-centers-api.service';
+import { ListFitnessCentersQueryDto } from '../../../api-services/fitness-centers/fitness-centers-api.model';
+import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
+import { Router } from '@angular/router';
+import { RegisterCommand } from '../../../api-services/auth/auth-api.model';
+import { BaseComponent } from '../../../core/components/base-classes/base-component';
 
 @Component({
   selector: 'app-register',
@@ -6,6 +13,74 @@ import { Component } from '@angular/core';
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })
-export class RegisterComponent {
+export class RegisterComponent extends BaseComponent {
+  private fb = inject(FormBuilder);
+  private auth = inject(AuthFacadeService);
+  private router = inject(Router);
+  private fitnessCentersService = inject(FitnessCentersService);
+
+  fitnessCenters: ListFitnessCentersQueryDto[] = [];
+  
+    ngOnInit(): void {
+      this.loadFitnessCenters();
+    }
+  
+    loadFitnessCenters(): void {
+      this.fitnessCentersService.list().subscribe({
+        next: (data) => {
+          this.fitnessCenters = data.items;
+        },
+        error: (err) => {
+          console.error('Error loading fitness centers');
+          console.error('Status:', err.status);
+          console.error('Message:', err.message);
+          console.error('Error body:', err.error);
+        }
+      });
+    }
+
+    form = this.fb.group({
+    firstName: ['', Validators.required],
+    lastName: ['', Validators.required],
+    gender: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+    fitnessCenter: [null, Validators.required],
+    });
+
+  onSubmit(): void {
+    if (this.form.invalid || this.isLoading) return;
+
+    this.startLoading();
+
+    const payload:any = {
+      dto : {
+        name: this.form.value.firstName ?? '',
+        surname: this.form.value.lastName ?? '',
+        gender: this.form.value.gender == "Male" ? true : false,
+        email: this.form.value.email ?? '',
+        password: this.form.value.password ?? '',
+        centerID: Number(this.form.value.fitnessCenter) ?? 0,
+        phoneNumber: '001230000', 
+        roleID: 1,
+        captchaToken: 'ss' // Dodati kasnije !!
+      }
+    }
+
+    this.auth.register(payload).subscribe({
+      next: () => {
+        this.router.navigate(['/auth/login']);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage =
+          err?.error?.message ?? 'Registration failed. Please try again.';
+        },
+      complete: () => {
+        this.stopLoading();
+      }
+    });
+    
+  }
 
 }

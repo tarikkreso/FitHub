@@ -7,6 +7,7 @@
 export interface LoginCommand {
   email: string;
   password: string;
+  fitnessCenterId: number;
   fingerprint?: string | null;
 }
 
@@ -56,4 +57,17 @@ export interface RefreshTokenCommandDto {
  */
 export interface LogoutCommand {
   refreshToken: string;
+}
+
+
+export interface RegisterCommand {
+  name: string;
+  surname: string;
+  gender: boolean;
+  email: string;
+  password: string;
+  centerID: number;
+  captchaToken: string;
+  roleID: number;
+  phoneNumber: string;
 }

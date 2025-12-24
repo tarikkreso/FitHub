@@ -11,6 +11,7 @@ import {
   LogoutCommand,
   RefreshTokenCommand,
   RefreshTokenCommandDto,
+  RegisterCommand,
 } from '../../../api-services/auth/auth-api.model';
 
 import { AuthStorageService } from './auth-storage.service';
@@ -68,6 +69,10 @@ export class AuthFacadeService {
       }),
       map(() => void 0)
     );
+  }
+
+  register(payload: RegisterCommand) {
+    return this.api.register(payload);
   }
 
   /**

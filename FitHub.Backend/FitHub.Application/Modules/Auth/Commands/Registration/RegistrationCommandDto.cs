@@ -10,11 +10,11 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
     {
         public string Name { get; set; } = null!;
         public string Surname { get; set; } = null!;
-        public int CenterID { get; set; }              
-        public bool Gender { get; set; }              
+        public bool Gender { get; set; } = true;             
         public string Email { get; set; } = null!;
-        public string Password { get; set; } = null!; 
-        public string PhoneNumber { get; set; } = null!;
+        public string Password { get; set; } = null!;
+        public int CenterID { get; set; }
+        public string? PhoneNumber { get; set; }
         public string? Address { get; set; }
         public int RoleID { get; set; }
 
