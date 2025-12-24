@@ -61,7 +61,20 @@ public partial class Program
             //Captcha
             builder.Services.AddHttpClient<ICaptchaService, CaptchaService>();
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAngular",
+                    policy => policy
+                        .AllowAnyOrigin()
+                        .AllowAnyHeader()
+                        .AllowAnyMethod());
+            });
+
+           
+
+
             var app = builder.Build();
+            app.UseCors("AllowAngular");
 
             // ---------------------------------------------------------
             // 4. Middleware pipeline

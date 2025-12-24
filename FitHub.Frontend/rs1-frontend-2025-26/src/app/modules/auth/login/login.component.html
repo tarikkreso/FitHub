@@ -1,21 +1,20 @@
-<!-- src/app/pages/auth/login/login.component.html -->
+<!-- src/app/pages/auth/login/login.component.html 
 <div class="auth-container">
   <div class="auth-background">
-    <!-- Decorative elements -->
+
     <div class="bg-shape shape-1"></div>
     <div class="bg-shape shape-2"></div>
     <div class="bg-shape shape-3"></div>
   </div>
 
   <div class="auth-content">
-    <!-- Logo & Brand -->
+  
     <div class="auth-brand">
       <mat-icon class="brand-icon">storefront</mat-icon>
-      <h1 class="brand-name">FIT Market</h1>
-      <p class="brand-tagline">Dobrodošli nazad</p>
+      <div class="logo"><img src="assets/images/logo.svg" alt="fithub logo"></div>
+      <h1 class="brand-name">FitHub</h1>
     </div>
 
-    <!-- Login Card -->
     <mat-card class="auth-card mat-elevation-z8">
       <mat-card-header>
         <mat-card-title>{{ 'AUTH.LOGIN.TITLE' | translate }}</mat-card-title>
@@ -23,14 +22,14 @@
       </mat-card-header>
 
       <mat-card-content>
-        <!-- Error message -->
+        
         <div *ngIf="errorMessage" class="error-message" @fadeIn>
           <mat-icon>error_outline</mat-icon>
           <span>{{ errorMessage }}</span>
         </div>
 
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
-          <!-- Email -->
+         
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>{{ 'AUTH.LOGIN.EMAIL_LABEL' | translate }}</mat-label>
             <input
@@ -49,7 +48,7 @@
             </mat-error>
           </mat-form-field>
 
-          <!-- Password -->
+        
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>{{ 'AUTH.LOGIN.PASSWORD_LABEL' | translate }}</mat-label>
             <input
@@ -74,7 +73,6 @@
             </mat-error>
           </mat-form-field>
 
-          <!-- Remember Me & Forgot Password -->
           <div class="form-row">
             <mat-checkbox formControlName="rememberMe" color="primary">
               {{ 'AUTH.LOGIN.REMEMBER_ME' | translate }}
@@ -82,7 +80,7 @@
             <a href="#" class="forgot-link">Zaboravili ste lozinku?</a>
           </div>
 
-          <!-- Submit Button -->
+        
           <div class="actions">
             <button
               mat-raised-button
@@ -106,12 +104,12 @@
             </button>
           </div>
 
-          <!-- Divider -->
+         
           <div class="divider">
             <span>ili</span>
           </div>
 
-          <!-- Register Link -->
+        
           <div class="register-prompt">
             <span>Nemate nalog?</span>
             <a routerLink="/auth/register" class="register-link">Registrujte se</a>
@@ -120,12 +118,91 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Footer -->
-    <div class="auth-footer">
-      <a routerLink="/" class="back-link">
-        <mat-icon>arrow_back</mat-icon>
-        Nazad na početnu
-      </a>
-    </div>
+ Footer -->
+
+
+<div class="login-form-wrapper">
+
+  <!-- Title -->
+  <h1 class="login-title">
+    {{ 'AUTH.LOGIN.TITLE' | translate }}
+  </h1>
+
+  <p class="login-subtitle">
+    Don’t have an account?
+    <a routerLink="/auth/register">Register</a>
+  </p>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="error-message">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
   </div>
+
+  <!-- FORM -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+    <!-- Email -->
+    <label class="field-label">Email</label>
+    <input
+      type="email"
+      class="auth-input"
+      formControlName="email"
+      placeholder=""
+      autocomplete="email"
+    />
+
+    <!-- Password -->
+    <label class="field-label">Password</label>
+    <input
+      type="password"
+      class="auth-input"
+      formControlName="password"
+      autocomplete="current-password"
+    />
+
+    <!-- Fitness center -->
+    <label class="field-label">Fitness center</label>
+    <div class="select-wrapper">
+      <select
+        class="auth-input"
+        formControlName="fitnessCenters"
+      >
+        <option value="" disabled selected>
+          Odaberite fitness centar
+        </option>
+
+        <option
+          *ngFor="let center of fitnessCenters"
+          [value]="center.id"
+        >
+          {{ center.name }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Social login -->
+    <div class="social-login">
+      <span>Or sign in with</span>
+      <div class="social-icons">
+        <div class="social-icon google">G</div>
+        <div class="social-icon facebook">f</div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <button
+      type="submit"
+      class="login-button"
+      [disabled]="form.invalid || isLoading"
+    >
+      Sign in
+    </button>
+
+  </form>
 </div>
+
+
+    
+
+ 

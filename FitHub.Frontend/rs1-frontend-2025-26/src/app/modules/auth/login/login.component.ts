@@ -5,6 +5,8 @@ import { BaseComponent } from '../../../core/components/base-classes/base-compon
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
 import { LoginCommand } from '../../../api-services/auth/auth-api.model';
 import { CurrentUserService } from '../../../core/services/auth/current-user.service';
+import { FitnessCentersService } from '../../../api-services/fitness-centers/fitness-centers-api.service';
+import { ListFitnessCentersQueryDto } from '../../../api-services/fitness-centers/fitness-centers-api.model';
 
 @Component({
   selector: 'app-login',
@@ -17,11 +19,35 @@ export class LoginComponent extends BaseComponent {
   private auth = inject(AuthFacadeService);
   private router = inject(Router);
   private currentUser = inject(CurrentUserService);
+  private fitnessCentersService = inject(FitnessCentersService);
   hidePassword = true;
+
+  fitnessCenters: ListFitnessCentersQueryDto[] = [];
+
+  ngOnInit(): void {
+    this.loadFitnessCenters();
+  }
+
+  loadFitnessCenters(): void {
+    this.fitnessCentersService.list().subscribe({
+      next: (data) => {
+        this.fitnessCenters = data.items;
+      },
+      error: (err) => {
+        console.error('Error loading fitness centers');
+        console.error('Status:', err.status);
+        console.error('Message:', err.message);
+        console.error('Error body:', err.error);
+      }
+    });
+  }
+
+  
 
   form = this.fb.group({
     email: ['admin@market.local', [Validators.required, Validators.email]],
     password: ['Admin123!', [Validators.required]],
+    fitnessCenters: [null, Validators.required],
     rememberMe: [false],
   });
 
@@ -33,6 +59,7 @@ export class LoginComponent extends BaseComponent {
     const payload: LoginCommand = {
       email: this.form.value.email ?? '',
       password: this.form.value.password ?? '',
+      fitnessCenterId: Number(this.form.value.fitnessCenters ?? 0),
       fingerprint: null,
     };
 

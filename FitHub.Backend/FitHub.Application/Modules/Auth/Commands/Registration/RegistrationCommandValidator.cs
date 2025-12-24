@@ -31,7 +31,6 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
                 .Matches(@"[\W_]").WithMessage("Lozinka mora sadržavati barem jedan specijalni karakter.");
 
             RuleFor(x => x.PhoneNumber)
-                .NotEmpty().WithMessage("Broj telefona je obavezan.")
                 .Matches(@"^\+?\d{9,15}$").WithMessage("Broj telefona nije validan.");
 
             RuleFor(x => x.CenterID)

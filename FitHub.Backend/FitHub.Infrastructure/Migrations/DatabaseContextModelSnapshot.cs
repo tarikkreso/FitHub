@@ -1031,28 +1031,19 @@ namespace FitHub.Infrastructure.Migrations
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.UsersFitnessPlanTypes", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("UsersFitnessPlanTypesID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UsersFitnessPlanTypesID"));
 
                     b.Property<int>("FitnessPlanTypeID")
                         .HasColumnType("int");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("ModifiedAtUtc")
-                        .HasColumnType("datetime2");
-
                     b.Property<int>("UserID")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("UsersFitnessPlanTypesID");
 
                     b.HasIndex("FitnessPlanTypeID");
 
@@ -1080,6 +1071,9 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<int>("DurationinMinutes")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()

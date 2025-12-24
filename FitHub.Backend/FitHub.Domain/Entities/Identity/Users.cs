@@ -21,7 +21,7 @@ namespace FitHub.Domain.Entities.Identity
         public float? Weight { get; set; }
         public float? Height { get; set; }
         public string? Address { get; set; }
-        public required string PhoneNumber { get; set; }
+        public string? PhoneNumber { get; set; }
         public int? FitnessPlanTypeID { get; set; }
         public FitnessPlanTypes FitnessPlanType { get; set; }
         public int RoleID { get; set; }
