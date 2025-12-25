@@ -46,12 +46,16 @@ export class RegisterComponent extends BaseComponent {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
     fitnessCenter: [null, Validators.required],
+    isTrainer: [false],
     });
 
   onSubmit(): void {
     if (this.form.invalid || this.isLoading) return;
 
     this.startLoading();
+
+    const isTrainer = this.form.value.isTrainer ?? false;
+    const roleID = isTrainer ? 3 : 1;
 
     const payload:any = {
       dto : {
@@ -62,7 +66,7 @@ export class RegisterComponent extends BaseComponent {
         password: this.form.value.password ?? '',
         centerID: Number(this.form.value.fitnessCenter) ?? 0,
         phoneNumber: '001230000', 
-        roleID: 1,
+        roleID: roleID,
         captchaToken: 'ss' // Dodati kasnije !!
       }
     }
