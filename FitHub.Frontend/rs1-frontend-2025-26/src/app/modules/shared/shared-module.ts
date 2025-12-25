@@ -9,6 +9,8 @@ import {DialogHelperService} from './services/dialog-helper.service';
 import { FitLoadingBarComponent } from './components/fit-loading-bar/fit-loading-bar.component';
 import { FitTableSkeletonComponent } from './components/fit-table-skeleton/fit-table-skeleton.component';
 import { FithubFooterComponent } from './components/fithub-footer/fithub-footer/fithub-footer.component';
+import { FithubNavbarComponent } from './components/fithub-navbar/fithub-navbar/fithub-navbar.component';
+import { RouterModule } from '@angular/router';
 
 
 
@@ -19,12 +21,14 @@ import { FithubFooterComponent } from './components/fithub-footer/fithub-footer/
     FitLoadingBarComponent,
     FitTableSkeletonComponent,
     FithubFooterComponent,
+    FithubNavbarComponent
   ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
     TranslatePipe,
+    RouterModule,
     ...materialModules
   ],
   providers: [
@@ -39,7 +43,9 @@ import { FithubFooterComponent } from './components/fithub-footer/fithub-footer/
     FitLoadingBarComponent,
     FitTableSkeletonComponent,
     FithubFooterComponent,
-    materialModules
+    FithubNavbarComponent,
+    RouterModule,
+    ...materialModules
   ]
 })
 export class SharedModule { }

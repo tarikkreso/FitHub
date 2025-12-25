@@ -1,0 +1,35 @@
+<header class="navbar">
+  <div class="container">
+
+    <div class="nav-left">
+      <a routerLink="/" class="logo">
+        <img src="logo.svg" alt="FitHub">
+      </a>
+
+      <nav class="nav-menu">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          Home
+        </a>
+        <a routerLink="/programs" routerLinkActive="active">Programs</a>
+        <a routerLink="/about" routerLinkActive="active">About us</a>
+      </nav>
+    </div>
+
+    <div class="nav-right">
+
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search">
+      </div>
+
+      <button class="btn-register" routerLink="/auth/register">
+        Register
+      </button>
+
+      <button class="cart-btn">
+        <i class="fas fa-shopping-bag"></i>
+      </button>
+
+    </div>
+  </div>
+</header>

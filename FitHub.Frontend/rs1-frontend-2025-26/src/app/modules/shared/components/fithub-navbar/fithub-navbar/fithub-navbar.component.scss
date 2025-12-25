@@ -1,0 +1,130 @@
+$orange: #ff8235;
+$nav-bg: rgba(20, 20, 20, 0.7); // Poluprozirna tamna boja
+
+.navbar {
+  position: absolute; // Postavlja navbar preko hero sekcije
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%; // Širina kao na slici
+  max-width: 1200px;
+  z-index: 1000;
+  
+  // Stakleni efekt i zaobljeni rubovi
+  background: $nav-bg;
+  backdrop-filter: blur(10px); // Zamagljuje pozadinu iza navbara
+  padding: 10px 24px;
+  border-radius: 50px; // Jako zaobljeni rubovi cijelog bara
+  border: 1px solid rgba(255, 255, 255, 0.05);
+
+  .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.logo {
+  img {
+    height: 32px;
+    display: block;
+  }
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+
+  a {
+    color: #bcbcbc;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 400;
+    transition: 0.3s;
+
+    &:hover {
+      color: #fff;
+    }
+
+    &.active {
+      color: #fff;
+      font-weight: 500;
+    }
+  }
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  color: #fff;
+  cursor: pointer;
+
+  i {
+    font-size: 16px;
+    opacity: 0.8;
+  }
+
+  input {
+    display: none; // Na slici se vidi samo ikona lupe, input se obično otvara na klik
+  }
+}
+
+.btn-register {
+  background: $orange;
+  color: #fff;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 8px; // Manje zaobljeni rubovi za gumb nego za bar
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+
+  &:hover {
+    background: lighten($orange, 5%);
+    transform: translateY(-1px);
+  }
+}
+
+.cart-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 22px; // Ikona torbe je nešto veća
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  opacity: 0.9;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+// Responzivnost
+@media (max-width: 900px) {
+  .navbar {
+    width: 95%;
+    top: 10px;
+  }
+  
+  .nav-menu {
+    display: none; // Sakrij meni na mobitelu (obično ide u burger)
+  }
+}
