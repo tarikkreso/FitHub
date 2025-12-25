@@ -34,110 +34,81 @@
   <div class="hero-fade"></div>
 </section>
 
-
-  <section class="features-section">
-    <div class="section-header">
-      <h2 class="section-title">Zašto odabrati FIT Market?</h2>
-      <p class="section-subtitle">
-        Sve funkcionalnosti koje su vam potrebne za uspješno vođenje biznisa
+<section class="chatbot-section">
+  <div class="chatbot-container">
+    
+    <div class="chatbot-header">
+      <h2 class="chatbot-title">Get Your Fit</h2>
+      <p class="chatbot-subtitle">
+        Set your goals and let our AI chatbot guide you to the perfect 
+        fitness plan tailored just for you.
       </p>
     </div>
 
-    <div class="features-grid">
-      <div class="feature-card mat-elevation-z2">
-        <div class="feature-icon">
-          <mat-icon>category</mat-icon>
-        </div>
-        <h3>Upravljanje kategorijama</h3>
-        <p>
-          Organizujte proizvode u logične kategorije i podkategorije. Brza pretraga i filtriranje.
-        </p>
+    <div class="chatbot-content">
+      
+      <div class="chatbot-visual">
+        <img src="/images/findyourfit.jpg" alt="Fitness Training">
       </div>
 
-      <div class="feature-card mat-elevation-z2">
-        <div class="feature-icon">
-          <mat-icon>inventory</mat-icon>
+      <div class="chatbot-wrapper">
+        <div>
+          <div class="placeholder-bot" style="width: 300px;"></div> 
         </div>
-        <h3>Kontrola zaliha</h3>
-        <p>Praćenje stanja zaliha u realnom vremenu. Automatska obavještenja za niske zalihe.</p>
       </div>
 
-      <div class="feature-card mat-elevation-z2">
-        <div class="feature-icon">
-          <mat-icon>analytics</mat-icon>
-        </div>
-        <h3>Analitika i izvještaji</h3>
-        <p>
-          Detaljni izvještaji o prodaji, trendovima i performansama. Donosite informisane odluke.
-        </p>
-      </div>
-
-      <div class="feature-card mat-elevation-z2">
-        <div class="feature-icon">
-          <mat-icon>speed</mat-icon>
-        </div>
-        <h3>Brz i responsivan</h3>
-        <p>
-          Optimizovana platforma koja radi brzo na svim uređajima. Pristupite bilo gdje, bilo kada.
-        </p>
-      </div>
-
-      <div class="feature-card mat-elevation-z2">
-        <div class="feature-icon">
-          <mat-icon>security</mat-icon>
-        </div>
-        <h3>Sigurnost podataka</h3>
-        <p>Vaši podaci su zaštićeni najnovijim sigurnosnim protokolima. Redovne backup kopije.</p>
-      </div>
-
-      <div class="feature-card mat-elevation-z2">
-        <div class="feature-icon">
-          <mat-icon>support_agent</mat-icon>
-        </div>
-        <h3>24/7 podrška</h3>
-        <p>Naš tim je uvijek tu da vam pomogne. Brzi odgovori i profesionalna podrška.</p>
-      </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Stats Section -->
-  <section class="stats-section">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <mat-icon class="stat-icon">groups</mat-icon>
-        <div class="stat-number">500+</div>
-        <div class="stat-label">Aktivnih korisnika</div>
-      </div>
-
-      <div class="stat-card">
-        <mat-icon class="stat-icon">shopping_cart</mat-icon>
-        <div class="stat-number">10,000+</div>
-        <div class="stat-label">Proizvoda u sistemu</div>
-      </div>
-
-      <div class="stat-card">
-        <mat-icon class="stat-icon">schedule</mat-icon>
-        <div class="stat-number">99.9%</div>
-        <div class="stat-label">Uptime garancija</div>
-      </div>
-
-      <div class="stat-card">
-        <mat-icon class="stat-icon">star</mat-icon>
-        <div class="stat-number">4.9/5</div>
-        <div class="stat-label">Prosječna ocjena</div>
-      </div>
+<section class="plans-section">
+  <div class="plans-container">
+    
+    <div class="plans-header">
+      <h2 class="plans-title">Perfect Plans For Your Fitness Goals</h2>
+      <p class="plans-subtitle">
+        Pick your plan and start seeing results faster - your strongest self is just a workout away.
+      </p>
     </div>
-  </section>
 
-  <!-- CTA Section -->
-  <section class="cta-section">
-    <div class="cta-content">
-      <h2>Spremni da počnete?</h2>
-      <p>Pridružite se stotinama zadovoljnih korisnika koji su već unaprijedili svoje poslovanje</p>
-      <button mat-raised-button color="primary" class="cta-large-button" routerLink="/auth/login">
-        <mat-icon>login</mat-icon>
-        Prijavite se sada
-      </button>
+    <div class="plans-grid-wrapper">
+      <app-fitness-plan-card *ngFor="let plan of fitnessPlans | slice:0:5" 
+    [fitnessPlan]="plan"></app-fitness-plan-card>
     </div>
-  </section>
-</div>
+
+    <div class="plans-footer">
+      <a href="#" class="discover-link">
+        DISCOVER MORE <span>→</span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<section class="results-section">
+  <div class="results-container">
+    
+    <div class="results-text">
+      <h2 class="results-title">
+        Real People,<br>
+        <span>Real Results</span>
+      </h2>
+      
+      <p class="results-subtitle">
+        Join thousands who have achieved their fitness goals with FitHub workout plans.
+      </p>
+      
+      <button class="btn-primary" routerLink="/auth/login">Join now →</button>
+    </div>
+
+    <div class="results-visual">
+      <img src="/images/dumbbells.jpg" alt="Dumbbells" class="dumbbells-img">
+    </div>
+
+  </div>
+</section>
+
+<app-fithub-footer></app-fithub-footer>
+
+
+ 
