@@ -11,6 +11,7 @@ import { FitTableSkeletonComponent } from './components/fit-table-skeleton/fit-t
 import { FithubFooterComponent } from './components/fithub-footer/fithub-footer/fithub-footer.component';
 import { FithubNavbarComponent } from './components/fithub-navbar/fithub-navbar/fithub-navbar.component';
 import { RouterModule } from '@angular/router';
+import { FitnessPlanCardComponent } from './components/fitness-plan-card/fitness-plan-card/fitness-plan-card.component';
 
 
 
@@ -21,7 +22,8 @@ import { RouterModule } from '@angular/router';
     FitLoadingBarComponent,
     FitTableSkeletonComponent,
     FithubFooterComponent,
-    FithubNavbarComponent
+    FithubNavbarComponent,
+    FitnessPlanCardComponent
   ],
   imports: [
     CommonModule,
@@ -45,6 +47,7 @@ import { RouterModule } from '@angular/router';
     FithubFooterComponent,
     FithubNavbarComponent,
     RouterModule,
+    FitnessPlanCardComponent,
     ...materialModules
   ]
 })

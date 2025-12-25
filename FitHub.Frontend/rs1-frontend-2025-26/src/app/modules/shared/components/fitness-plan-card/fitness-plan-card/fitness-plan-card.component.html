@@ -1,0 +1,36 @@
+<div class="plan-card">
+  <div class="card-image-wrapper">
+    <img [src]="'assets/images/plan-' + fitnessPlan.PlanID + '.jpg'" [alt]="fitnessPlan.Title" class="plan-image">
+    <button class="wishlist-btn">
+      <i class="far fa-heart"></i>
+    </button>
+  </div>
+
+  <div class="card-content">
+    <h3 class="plan-title">{{ fitnessPlan.title }}</h3>
+
+    <div class="plan-stats">
+      <div class="stat-item">
+        <i class="far fa-clock"></i>
+        <span>{{ fitnessPlan.dailyDurationInMinutes }}min / day · {{ fitnessPlan.durationInWeeks }} weeks</span>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-bolt"></i>
+        <span>{{ fitnessPlan.difficulty }}</span>
+      </div>
+      <div class="stat-item">
+        <i class="far fa-star"></i>
+        <span>{{ fitnessPlan.averageRating }} ({{ fitnessPlan.reviewsNumber }} reviews)</span>
+      </div>
+    </div>
+
+    <p class="plan-description">{{ fitnessPlan.description }}</p>
+
+    <div class="plan-price">€{{ fitnessPlan.price }}</div>
+
+    <button class="add-to-cart-btn">
+      Add to Cart
+      <i class="fas fa-shopping-bag"></i>
+    </button>
+  </div>
+</div>
