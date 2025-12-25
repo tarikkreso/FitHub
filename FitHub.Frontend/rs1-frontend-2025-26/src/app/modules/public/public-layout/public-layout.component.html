@@ -1,47 +1,40 @@
 <!-- src/app/pages/landing/landing.component.html -->
 <div class="landing-page">
+
+  
+  <app-fithub-navbar></app-fithub-navbar>
+ 
   <!-- Hero Section -->
-  <section class="hero-section">
-    <div class="hero-content">
-      <div class="hero-text">
-        <div class="logo-container">
-          <mat-icon class="logo-icon">storefront</mat-icon>
-          <h1 class="brand-name">FIT Market</h1>
-        </div>
-        <h2 class="hero-title">Moderna platforma za upravljanje marketom</h2>
-        <p class="hero-description">
-          Pojednostavite vaše poslovanje sa našim intuitivnim sistemom za upravljanje proizvodima,
-          kategorijama i zalihama. Sve što vam treba na jednom mjestu.
-        </p>
-        <div class="hero-actions">
-          <button mat-raised-button color="primary" class="cta-button" routerLink="/auth/login">
-            <mat-icon>rocket_launch</mat-icon>
-            Započni sada
-          </button>
-          <button mat-stroked-button class="secondary-button">
-            <mat-icon>play_circle</mat-icon>
-            Pogledaj demo
-          </button>
-        </div>
-      </div>
-      <div class="hero-image">
-        <div class="floating-card card-1">
-          <mat-icon>inventory_2</mat-icon>
-          <span>1,250+ Proizvoda</span>
-        </div>
-        <div class="floating-card card-2">
-          <mat-icon>trending_up</mat-icon>
-          <span>95% Zadovoljstvo</span>
-        </div>
-        <div class="floating-card card-3">
-          <mat-icon>speed</mat-icon>
-          <span>Brzo & Efikasno</span>
-        </div>
+  <section class="hero">
+  <div class="hero-container">
+
+    <div class="hero-text">
+      <h1 class="hero-title">
+        No Limits,<br>
+        <span>Just Results</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        From beginner to advanced, experience workouts designed to help you achieve
+        peak performance and exceed your fitness goals.
+      </p>
+
+      <div class="hero-buttons">
+        <button class="btn-primary" routerLink="/auth/login">Join now →</button>
+        <button class="btn-secondary">Learn more</button>
       </div>
     </div>
-  </section>
 
-  <!-- Features Section -->
+    <div class="hero-image">
+      <img src="images/runner.png" alt="Runner">
+    </div>
+
+  </div>
+
+  <div class="hero-fade"></div>
+</section>
+
+
   <section class="features-section">
     <div class="section-header">
       <h2 class="section-title">Zašto odabrati FIT Market?</h2>
