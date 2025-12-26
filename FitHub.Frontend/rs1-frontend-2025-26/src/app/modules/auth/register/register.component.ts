@@ -21,6 +21,13 @@ export class RegisterComponent extends BaseComponent {
 
   fitnessCenters: ListFitnessCentersQueryDto[] = [];
   
+  captchaToken: string|null = null;
+
+  resolved(token: string | null) {
+    this.captchaToken = token;
+    console.log('Captcha token:', token);
+  }
+  
     ngOnInit(): void {
       this.loadFitnessCenters();
     }
@@ -57,34 +64,36 @@ export class RegisterComponent extends BaseComponent {
     const isTrainer = this.form.value.isTrainer ?? false;
     const roleID = isTrainer ? 3 : 1;
 
-    const payload:any = {
-      dto : {
-        name: this.form.value.firstName ?? '',
-        surname: this.form.value.lastName ?? '',
-        gender: this.form.value.gender == "Male" ? true : false,
-        email: this.form.value.email ?? '',
-        password: this.form.value.password ?? '',
-        centerID: Number(this.form.value.fitnessCenter) ?? 0,
-        phoneNumber: '001230000', 
-        roleID: roleID,
-        captchaToken: 'ss' // Dodati kasnije !!
+    if(this.captchaToken) {
+        const payload:any = {
+          dto : {
+            name: this.form.value.firstName ?? '',
+            surname: this.form.value.lastName ?? '',
+            gender: this.form.value.gender == "Male" ? true : false,
+            email: this.form.value.email ?? '',
+            password: this.form.value.password ?? '',
+            centerID: Number(this.form.value.fitnessCenter) ?? 0,
+            phoneNumber: '001230000', 
+            roleID: roleID,
+            captchaToken: this.captchaToken
+          }
       }
-    }
-
-    this.auth.register(payload).subscribe({
-      next: () => {
-        this.router.navigate(['/auth/login']);
-      },
-      error: (err) => {
-        this.isLoading = false;
-        this.errorMessage =
-          err?.error?.message ?? 'Registration failed. Please try again.';
-        },
-      complete: () => {
-        this.stopLoading();
-      }
-    });
     
+
+      this.auth.register(payload).subscribe({
+        next: () => {
+          this.router.navigate(['/auth/login']);
+        },
+        error: (err) => {
+          this.isLoading = false;
+          this.errorMessage =
+            err?.error?.message ?? 'Registration failed. Please try again.';
+          },
+        complete: () => {
+          this.stopLoading();
+        }
+      });
+    }
   }
 
 }

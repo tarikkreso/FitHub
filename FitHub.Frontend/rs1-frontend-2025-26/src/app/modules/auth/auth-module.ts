@@ -8,6 +8,7 @@ import {ForgotPasswordComponent} from './forgot-password/forgot-password.compone
 import {LogoutComponent} from './logout/logout.component';
 import {SharedModule} from '../shared/shared-module';
 import { PasswordStrengthMeterComponent } from './register/password-strength-meter/password-strength-meter.component';
+import { RecaptchaModule } from 'ng-recaptcha';
 
 
 @NgModule({
@@ -21,7 +22,8 @@ import { PasswordStrengthMeterComponent } from './register/password-strength-met
   ],
   imports: [
     AuthRoutingModule,
-    SharedModule
+    SharedModule,
+    RecaptchaModule
   ]
 })
 export class AuthModule { }

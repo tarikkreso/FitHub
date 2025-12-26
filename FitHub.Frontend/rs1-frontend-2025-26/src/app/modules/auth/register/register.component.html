@@ -1,107 +1,67 @@
 <div class="login-form-wrapper">
-
-  <!-- Title -->
   <h1 class="login-title">Sign up</h1>
-
   <p class="login-subtitle">
-    Already have an account?
-    <a routerLink="/auth/login">Log in</a>
+    Already have an account? <a routerLink="/auth/login">Log in</a>
   </p>
 
-  <!-- Error -->
   <div *ngIf="errorMessage" class="error-message">
     <mat-icon>error_outline</mat-icon>
     <span>{{ errorMessage }}</span>
   </div>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
-
-    <!-- First + Last name -->
-    <div class="row">
-      <div>
+    <div class="form-grid">
+      
+      <div class="form-group">
         <label class="field-label">First Name</label>
-        <input
-          type="text"
-          class="auth-input"
-          formControlName="firstName"
-        />
+        <input type="text" class="auth-input" formControlName="firstName" />
       </div>
 
-      <div>
+      <div class="form-group">
         <label class="field-label">Last Name</label>
-        <input
-          type="text"
-          class="auth-input"
-          formControlName="lastName"
-        />
+        <input type="text" class="auth-input" formControlName="lastName" />
       </div>
-    </div>
 
-    <!-- Gender -->
-    <label class="field-label">Gender</label>
-    <div class="select-wrapper">
-    <select
-        class="auth-input"
-        formControlName="gender"
-    >
-        <option value="" disabled selected>
-        Select gender
-        </option>
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
-    </select>
-    </div>
+      <div class="form-group">
+        <label class="field-label">Email</label>
+        <input type="email" class="auth-input" formControlName="email" />
+      </div>
 
+      <div class="form-group">
+        <label class="field-label">Gender</label>
+        <div class="select-wrapper">
+          <select class="auth-input" formControlName="gender">
+            <option value="" disabled selected>Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+      </div>
 
-    <!-- Email -->
-    <label class="field-label">Email</label>
-    <input
-      type="email"
-      class="auth-input"
-      formControlName="email"
-    />
+      <div class="form-group full-column">
+        <label class="field-label">Fitness center</label>
+        <div class="select-wrapper">
+          <select class="auth-input" formControlName="fitnessCenter">
+            <option value="" disabled selected>Choose fitness center</option>
+            <option *ngFor="let center of fitnessCenters" [value]="center.id">
+              {{ center.name }}
+            </option>
+          </select>
+        </div>
+      </div>
 
-    <!-- Password -->
-    <label class="field-label ">Password</label>
-    <input
-      type="password"
-      class="auth-input passlabel"
-      formControlName="password"
-    />
-
-    <app-password-strength-meter
-      [password]="form.get('password')?.value ?? ''"></app-password-strength-meter>
-
-    <!-- Fitness center -->
-    <label class="field-label">Fitness center</label>
-    <div class="select-wrapper">
-      <select class="auth-input" formControlName="fitnessCenter">
-        <option value="" disabled selected>
-          Choose fitness center
-        </option>
-
-        <option
-          *ngFor="let center of fitnessCenters"
-          [value]="center.id"
-        >
-          {{ center.name }}
-        </option>
-      </select>
+      <div class="form-group full-column">
+        <label class="field-label passlabel">Password</label>
+        <input type="password" class="auth-input" formControlName="password" />
+        <app-password-strength-meter [password]="form.get('password')?.value ?? ''"></app-password-strength-meter>
+      </div>
     </div>
 
     <div class="form-check">
-    <input
-      type="checkbox"
-      id="isTrainer"
-      class="form-check-input"
-      formControlName="isTrainer"
-    />
-    <label for="isTrainer" class="form-check-label">
-      I am a trainer
-    </label>
-   </div>
+      <input type="checkbox" id="isTrainer" class="form-check-input" formControlName="isTrainer" />
+      <label for="isTrainer" class="form-check-label">I am a trainer</label>
+    </div>
 
-    <!-- Social -->
     <div class="social-login">
       <span>Or sign up with</span>
       <div class="social-icons">
@@ -110,14 +70,12 @@
       </div>
     </div>
 
-    <!-- Submit -->
-    <button
-      type="submit"
-      class="login-button"
-      [disabled]="form.invalid || isLoading"
-    >
+    <div class="captcha-container">
+      <re-captcha (resolved)="resolved($any($event))"></re-captcha>
+    </div>
+
+    <button type="submit" class="login-button" [disabled]="form.invalid || isLoading">
       Sign up
     </button>
-
   </form>
 </div>
