@@ -12,12 +12,14 @@ import {TranslateLoader, TranslateModule} from '@ngx-translate/core';
 import {CustomTranslateLoader} from './core/services/custom-translate-loader';
 import {materialModules} from './modules/shared/material-modules';
 import {SharedModule} from './modules/shared/shared-module';
+import { RECAPTCHA_SETTINGS, RecaptchaModule, RecaptchaSettings } from 'ng-recaptcha';
 
 @NgModule({
   declarations: [
     AppComponent
   ],
   imports: [
+    RecaptchaModule,
     BrowserModule,
     AppRoutingModule,
     TranslateModule.forRoot({
@@ -31,6 +33,10 @@ import {SharedModule} from './modules/shared/shared-module';
     materialModules,
   ],
   providers: [
+    {
+      provide: RECAPTCHA_SETTINGS,
+      useValue: { siteKey: '6LehBTcsAAAAADyEOgNjsjRuE6bgtileinGp0eY9' } as RecaptchaSettings,
+    },
     provideAnimations(),
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection(),

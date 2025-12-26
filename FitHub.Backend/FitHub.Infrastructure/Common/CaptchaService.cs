@@ -23,12 +23,15 @@ namespace FitHub.Infrastructure.Common
         public async Task<bool> VerifyAsync(string token)
         {
             var captchaEnabled = _configuration.GetValue<bool>("Captcha:Enabled");
-            if(!captchaEnabled)
+            if (!captchaEnabled)
             {
                 return true;
             }
 
+            if (string.IsNullOrEmpty(token)) return false; 
+
             var secretKey = _configuration["Captcha:SecretKey"];
+
             var response = await _httpClient.PostAsync(
                 $"https://www.google.com/recaptcha/api/siteverify?secret={secretKey}&response={token}",
                 null);
@@ -39,16 +42,16 @@ namespace FitHub.Infrastructure.Common
             }
 
             var json = await response.Content.ReadAsStringAsync();
-            var result = JsonSerializer.Deserialize<RecaptchaResponse>(json);
-            return result?.success == true && (result.score >= 0.5 || result.score==0);
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var result = JsonSerializer.Deserialize<RecaptchaResponse>(json, options);
+
+            return result?.Success == true; 
         }
 
         private class RecaptchaResponse
         {
-            public bool success { get; set; }
-            public double score { get; set; }
-            public string action { get; set; }
-            public string hostname { get; set; }
+            public bool Success { get; set; }
         }
     }
 }

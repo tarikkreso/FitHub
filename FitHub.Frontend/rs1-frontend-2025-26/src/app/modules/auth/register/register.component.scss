@@ -26,6 +26,46 @@ $error-red: #ff4d4f;
   padding: 20px;
 }
 
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; // Dva jednaka stupca
+  gap: 0 16px; // Razmak između stupaca, nula između redova jer koristimo margin na inputu
+  width: 100%;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Elementi koji trebaju zauzeti cijelu širinu (oba stupca) */
+.full-column {
+  grid-column: span 2;
+}
+
+/* Popravka za select strelicu ako je potrebno */
+.select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+/* Checkbox stilizacija */
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 15px;
+  color: $text-muted;
+  font-size: 14px;
+
+  input {
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+    accent-color: $accent-orange;
+  }
+}
+
 
 /* ===============================
    BACKGROUND OVERLAY
@@ -247,4 +287,15 @@ form {
 
 .row > div {
   flex: 1;
+}
+
+
+.captcha-container {
+  margin: 20px 0;
+  display: flex;
+  justify-content: center;
+  
+  iframe {
+    border-radius: 8px;
+  }
 }
