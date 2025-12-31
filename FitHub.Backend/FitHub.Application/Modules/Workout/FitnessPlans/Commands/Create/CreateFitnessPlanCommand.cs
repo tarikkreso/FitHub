@@ -31,5 +31,7 @@ namespace FitHub.Application.Modules.Workout.FitnessPlans.Commands.Create
 
         [Required]
         public int UserID { get; set; }
+        [Required]
+        public DateTime CreatedAtUtc { get; set; }
     }
 }

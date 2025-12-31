@@ -1,0 +1,160 @@
+.programs-page {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 2rem;
+  padding: 2rem 3rem;
+  color: #fff;
+  background: #0f0f0f;
+  min-height: 100vh;
+  padding-top: 7rem;
+}
+
+/* ===== Left Sidebar ===== */
+.filters-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.search-box input {
+  width: 90%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #1a1a1a;
+  color: #fff;
+
+  &::placeholder {
+    color: #888;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #ff7a2f;
+  }
+}
+
+.filters-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+
+/* ===== Main Content ===== */
+.catalog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.page-title {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+
+/* ===== Toolbar ===== */
+.catalog-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.order-box {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+
+  select {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 6px;
+
+    &:focus {
+      outline: none;
+      border-color: #ff7a2f;
+    }
+  }
+}
+
+.results-count {
+  color: #bfbfbf;
+}
+
+
+/* ===== Grid ===== */
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+
+  app-fitness-plan-card {
+    display: block;
+  }
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem;
+  color: #bbb;
+}
+
+
+/* ===== Pagination ===== */
+.pagination-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  margin-top: 1rem;
+  color: #ccc;
+
+  .nav-btn {
+    background: #1d1d1d;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    &:not(:disabled):hover {
+      background: #ff7a2f;
+      border-color: #ff7a2f;
+    }
+  }
+}
+
+
+/* ===== Responsive ===== */
+
+@media (max-width: 1200px) {
+  .plans-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .programs-page {
+    grid-template-columns: 1fr;
+  }
+
+  .filters-panel {
+    order: 2;
+  }
+
+  .plans-grid {
+    grid-template-columns: 1fr;
+  }
+}

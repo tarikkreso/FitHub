@@ -31,7 +31,8 @@ public class CreateFitnessPlanCommandHandler(IAppDbContext ctx) : IRequestHandle
             CenterID = request.CenterID,
             FitnessPlanTypeID = request.FitnessPlanTypeID,
             UserID = request.UserID,
-            IsDeleted = false
+            IsDeleted = false,
+            CreatedAtUtc = request.CreatedAtUtc
         };
 
         ctx.FitnessPlans.Add(entity);

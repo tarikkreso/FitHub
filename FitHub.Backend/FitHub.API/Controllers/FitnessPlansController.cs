@@ -1,7 +1,6 @@
 using FitHub.Application.Modules.Training.FitnessPlans.Commands.Delete;
 using FitHub.Application.Modules.Workout.FitnessPlans.Commands.Create;
 using FitHub.Application.Modules.Workout.FitnessPlans.Commands.Update;
-using FitHub.Application.Modules.Workout.FitnessPlans.Queries.GetByFitnessCenterId;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.GetById;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
 using MediatR;
@@ -33,15 +32,6 @@ namespace FitHub.API.Controllers
         [HttpGet]
         public async Task<ActionResult<PageResult<ListFitnessPlansQueryDto>>> GetFitnessPlans([FromQuery] ListFitnessPlansQuery query, CancellationToken ct)
         {
-            var result = await sender.Send(query, ct);
-            return Ok(result);
-        }
-
-        [AllowAnonymous]
-        [HttpGet("by-center/{id}")]
-        public async Task<ActionResult<PageResult<GetFitnessPlansByFitnessCenterIdQueryDto>>> GetFitnessPlansByFitnessCenter(int id, CancellationToken ct)
-        {
-            var query = new GetFitnessPlansByFitnessCenterIdQuery { FitnessCenterId = id};
             var result = await sender.Send(query, ct);
             return Ok(result);
         }

@@ -4,6 +4,14 @@ import { PageResult } from "../../core/models/paging/page-result";
 export class ListFitnessPlansRequest extends BasePagedQuery {
   search?: string | null;
   centerID?: number | null;
+  fitnessPlanTypeID?: number | null;
+  difficulty?: string | null;
+
+  minPrice?: number | null;
+  maxPrice?: number | null;
+
+  createdFrom?: string | null; // ISO date
+  createdTo?: string | null;
 }
 
 export interface ListFitnessPlansQueryDto {

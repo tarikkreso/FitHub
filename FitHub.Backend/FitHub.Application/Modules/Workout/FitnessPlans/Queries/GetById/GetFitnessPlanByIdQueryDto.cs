@@ -14,4 +14,5 @@ public sealed class GetFitnessPlanByIdQueryDto
     public int CenterID { get; init; }
     public int FitnessPlanTypeID { get; init; }
     public int UserID { get; init; }
+    public DateTime CreatedAtUtc { get; set; }
 }

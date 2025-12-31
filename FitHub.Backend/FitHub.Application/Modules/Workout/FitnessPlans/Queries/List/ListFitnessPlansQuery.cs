@@ -7,4 +7,10 @@ public sealed class ListFitnessPlansQuery : BasePagedQuery<ListFitnessPlansQuery
 {
     public string? Search { get; set; }
     public int? CenterID { get; set; }
+    public int? FitnessPlanTypeID { get; set; }
+    public string? Difficulty { get; set; }
+    public float? MinPrice { get; set; }
+    public float? MaxPrice { get; set; }
+    public DateTime? CreatedFrom { get; set; }
+    public DateTime? CreatedTo { get; set; }
 }
