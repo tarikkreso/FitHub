@@ -2,6 +2,7 @@ namespace FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
 
 public sealed class ListFitnessPlansQueryDto
 {
+    
     public int PlanID { get; init; }
     public string Title { get; init; } = null!;
     public string? Description { get; init; }

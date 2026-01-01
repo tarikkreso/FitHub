@@ -53,6 +53,21 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx) : IRequestHa
             query = query.Where(x => x.CreatedAtUtc <= request.CreatedTo.Value);
         }
 
+        if(!string.IsNullOrWhiteSpace(request.OrderBy))
+        {
+            query = request.OrderBy switch
+            {
+                "price_asc" => query.OrderBy(fp => fp.Price),
+                "price_desc" => query.OrderByDescending(fp => fp.Price),
+                "date_asc" => query.OrderBy(fp => fp.CreatedAtUtc),
+                "date_desc" => query.OrderByDescending(fp => fp.CreatedAtUtc),
+                _ => query.OrderBy(fp => fp.Title)   // relevance fallback
+            };
+        } else
+        {
+            query=query.OrderBy(fp => fp.PlanID);
+        }
+
         var dtoQuery = query
             .Select(x => new ListFitnessPlansQueryDto
             {
@@ -69,8 +84,7 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx) : IRequestHa
                 FitnessPlanTypeID = x.FitnessPlanTypeID,
                 UserID = x.UserID,
                 CreatedAtUtc = x.CreatedAtUtc
-            })
-            .OrderBy(x => x.PlanID);
+            });
 
         return await PageResult<ListFitnessPlansQueryDto>.FromQueryableAsync(dtoQuery, request.Paging, ct);
     }

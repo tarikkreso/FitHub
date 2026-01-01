@@ -12,6 +12,8 @@ export class ListFitnessPlansRequest extends BasePagedQuery {
 
   createdFrom?: string | null; // ISO date
   createdTo?: string | null;
+
+  orderBy?: string | null;
 }
 
 export interface ListFitnessPlansQueryDto {

@@ -13,4 +13,5 @@ public sealed class ListFitnessPlansQuery : BasePagedQuery<ListFitnessPlansQuery
     public float? MaxPrice { get; set; }
     public DateTime? CreatedFrom { get; set; }
     public DateTime? CreatedTo { get; set; }
+    public string? OrderBy { get; set; }
 }

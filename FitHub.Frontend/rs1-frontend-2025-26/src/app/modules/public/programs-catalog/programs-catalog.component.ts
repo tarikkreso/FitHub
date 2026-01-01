@@ -10,6 +10,7 @@ import { FilterGroupComponent } from '../../shared/components/filter-group/filte
   styleUrl: './programs-catalog.component.scss',
 })
 export class ProgramsCatalogComponent implements OnInit {
+  orderBy = 'relevance';
   fitnessPlansService = inject(FitnessPlansService);
   filterConfigs: FilterGroup[] = [
     {
@@ -47,13 +48,20 @@ export class ProgramsCatalogComponent implements OnInit {
   filteredWorkouts: any[] = [];
 
   searchQuery = '';
+  page=1;
 
   ngOnInit(): void {
     this.loadWorkouts();
   }
 
   loadWorkouts() {
-    this.fitnessPlansService.list().subscribe({
+    this.fitnessPlansService.list({
+      orderBy: this.orderBy,
+      paging: {
+       page: this.page,
+      pageSize: 12
+  }
+    }).subscribe({
       next: plans => {
         this.allWorkouts = plans.items;
         console.log('Loaded plans:', this.allWorkouts);
@@ -93,4 +101,11 @@ export class ProgramsCatalogComponent implements OnInit {
     this.searchQuery = event.target.value.toLowerCase();
     this.applyFilters();
   }
+
+  onOrderChange(e: Event) {
+  const target = e.target as HTMLSelectElement;
+  this.orderBy = target.value;
+  console.log('ORDER BY = ', this.orderBy);
+  this.loadWorkouts();
+}
 }

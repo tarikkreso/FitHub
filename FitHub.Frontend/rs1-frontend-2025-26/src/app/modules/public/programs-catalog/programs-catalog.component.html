@@ -38,12 +38,12 @@
 
       <div class="order-box">
         <label>Order by</label>
-        <select>
+        <select (change)="onOrderChange($event)">
           <option value="relevance">Relevance</option>
-          <option value="price-asc">Price — Low to High</option>
-          <option value="price-desc">Price — High to Low</option>
-          <option value="date-desc">Newest</option>
-          <option value="date-asc">Oldest</option>
+          <option value="price_asc">Price — Low to High</option>
+          <option value="price_desc">Price — High to Low</option>
+          <option value="date_desc">Newest</option>
+          <option value="date_asc">Oldest</option>
         </select>
       </div>
 
