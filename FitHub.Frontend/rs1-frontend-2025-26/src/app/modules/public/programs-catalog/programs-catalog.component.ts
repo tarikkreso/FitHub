@@ -30,6 +30,16 @@ export class ProgramsCatalogComponent implements OnInit {
         { label: 'Perfect Fit Gym & Fitness', value: 2, checked: false }
       ],
       type: 'checkbox'
+    },
+     {
+      title: 'Price Range',
+      icon: 'fa-solid fa-tag',
+      options: [
+        { label: '$0 - $50', value: '0-50', checked: false },
+        { label: '$51 - $100', value: '51-100', checked: false },
+        { label: '$101 - $150', value: '101-150', checked: false }
+      ],
+      type: 'checkbox'
     }
   ];
 
@@ -54,9 +64,9 @@ export class ProgramsCatalogComponent implements OnInit {
   }
 
   applyFilters() {
-  const difficultyFilters = this.filterConfigs[0].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
-   
+   const difficultyFilters = this.filterConfigs[0].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
    const activeCentres = this.filterConfigs[1].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
+   const priceFilters = this.filterConfigs[2].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
 
     this.filteredWorkouts = this.allWorkouts.filter(workout => {
       const difficultyMatch =
@@ -68,7 +78,14 @@ export class ProgramsCatalogComponent implements OnInit {
         this.searchQuery === '' ||
         workout.title.toLowerCase().includes(this.searchQuery.toLowerCase());
 
-      return centreMatch && searchMatch && difficultyMatch;
+      const priceMatch =
+        priceFilters.length === 0 ||
+        priceFilters.some(range => {
+          const [min, max] = String(range).split('-').map(Number);
+          return workout.price >= min && workout.price <= max;
+        });
+
+      return centreMatch && searchMatch && difficultyMatch && priceMatch;
     });
   }
 
