@@ -404,6 +404,17 @@ $text-muted: #d1d1d1;
 .plans-grid-wrapper {
   width: 100%;
   margin-bottom: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
   
   .cards-placeholder {
     padding: 100px 0;
