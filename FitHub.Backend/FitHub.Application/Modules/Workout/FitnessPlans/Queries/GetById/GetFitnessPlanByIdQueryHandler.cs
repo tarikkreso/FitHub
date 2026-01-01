@@ -24,7 +24,8 @@ public sealed class GetFitnessPlanByIdQueryHandler(IAppDbContext ctx) : IRequest
                 AverageRating = x.AverageRating,
                 CenterID = x.CenterID,
                 FitnessPlanTypeID = x.FitnessPlanTypeID,
-                UserID = x.UserID
+                UserID = x.UserID,
+                CreatedAtUtc = x.CreatedAtUtc
             })
             .FirstOrDefaultAsync(ct);
 

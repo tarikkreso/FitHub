@@ -1,0 +1,111 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
+import { FilterGroup, FilterOption } from '../../shared/models/filter.model';
+import { FilterGroupComponent } from '../../shared/components/filter-group/filter-group.component';
+
+@Component({
+  selector: 'app-programs-catalog',
+  standalone: false,
+  templateUrl: './programs-catalog.component.html',
+  styleUrl: './programs-catalog.component.scss',
+})
+export class ProgramsCatalogComponent implements OnInit {
+  orderBy = 'relevance';
+  fitnessPlansService = inject(FitnessPlansService);
+  filterConfigs: FilterGroup[] = [
+    {
+      title: 'Difficulty',
+      icon: 'fa-solid fa-bolt',
+      options: [
+        { label: 'Beginner', value: 'Beginner', checked: false },
+        { label: 'Intermediate', value: 'Intermediate', checked: false },
+        { label: 'Advanced', value: 'Advanced', checked: false }
+      ],
+      type: 'checkbox'
+    },
+    {
+      title: 'Fitness Centre',
+      icon: 'fa-solid fa-building',
+      options: [
+        { label: 'Arena fitness centar', value: 1, checked: false },
+        { label: 'Perfect Fit Gym & Fitness', value: 2, checked: false }
+      ],
+      type: 'checkbox'
+    },
+     {
+      title: 'Price Range',
+      icon: 'fa-solid fa-tag',
+      options: [
+        { label: '$0 - $50', value: '0-50', checked: false },
+        { label: '$51 - $100', value: '51-100', checked: false },
+        { label: '$101 - $150', value: '101-150', checked: false }
+      ],
+      type: 'checkbox'
+    }
+  ];
+
+  allWorkouts: any[] = [];
+  filteredWorkouts: any[] = [];
+
+  searchQuery = '';
+  page=1;
+
+  ngOnInit(): void {
+    this.loadWorkouts();
+  }
+
+  loadWorkouts() {
+    this.fitnessPlansService.list({
+      orderBy: this.orderBy,
+      paging: {
+       page: this.page,
+      pageSize: 12
+  }
+    }).subscribe({
+      next: plans => {
+        this.allWorkouts = plans.items;
+        console.log('Loaded plans:', this.allWorkouts);
+        this.applyFilters();
+      },
+      error: err => console.error('Error loading plans', err)
+    });
+  }
+
+  applyFilters() {
+   const difficultyFilters = this.filterConfigs[0].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
+   const activeCentres = this.filterConfigs[1].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
+   const priceFilters = this.filterConfigs[2].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
+
+    this.filteredWorkouts = this.allWorkouts.filter(workout => {
+      const difficultyMatch =
+        difficultyFilters.length === 0 || difficultyFilters.includes(workout.difficulty);
+      const centreMatch =
+        activeCentres.length === 0 || activeCentres.includes(workout.centerID);
+
+      const searchMatch =
+        this.searchQuery === '' ||
+        workout.title.toLowerCase().includes(this.searchQuery.toLowerCase());
+
+      const priceMatch =
+        priceFilters.length === 0 ||
+        priceFilters.some(range => {
+          const [min, max] = String(range).split('-').map(Number);
+          return workout.price >= min && workout.price <= max;
+        });
+
+      return centreMatch && searchMatch && difficultyMatch && priceMatch;
+    });
+  }
+
+  onSearch(event: any) {
+    this.searchQuery = event.target.value.toLowerCase();
+    this.applyFilters();
+  }
+
+  onOrderChange(e: Event) {
+  const target = e.target as HTMLSelectElement;
+  this.orderBy = target.value;
+  console.log('ORDER BY = ', this.orderBy);
+  this.loadWorkouts();
+}
+}

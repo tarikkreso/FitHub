@@ -22,6 +22,52 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx) : IRequestHa
             query = query.Where(x => x.CenterID == request.CenterID.Value);
         }
 
+        if (request.FitnessPlanTypeID.HasValue)
+        {
+            query = query.Where(x => x.FitnessPlanTypeID == request.FitnessPlanTypeID.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Difficulty))
+        {
+            var difficulty = request.Difficulty.Trim().ToLowerInvariant();
+            query = query.Where(x => x.Difficulty.ToLower() == difficulty);
+        }
+
+        if (request.MinPrice.HasValue)
+        {
+            query = query.Where(x => x.Price >= request.MinPrice.Value);
+        }
+
+        if (request.MaxPrice.HasValue)
+        {
+            query = query.Where(x => x.Price <= request.MaxPrice.Value);
+        }
+
+        if (request.CreatedFrom.HasValue)
+        {
+            query = query.Where(x => x.CreatedAtUtc >= request.CreatedFrom.Value);
+        }
+
+        if (request.CreatedTo.HasValue)
+        {
+            query = query.Where(x => x.CreatedAtUtc <= request.CreatedTo.Value);
+        }
+
+        if(!string.IsNullOrWhiteSpace(request.OrderBy))
+        {
+            query = request.OrderBy switch
+            {
+                "price_asc" => query.OrderBy(fp => fp.Price),
+                "price_desc" => query.OrderByDescending(fp => fp.Price),
+                "date_asc" => query.OrderBy(fp => fp.CreatedAtUtc),
+                "date_desc" => query.OrderByDescending(fp => fp.CreatedAtUtc),
+                _ => query.OrderBy(fp => fp.Title)   // relevance fallback
+            };
+        } else
+        {
+            query=query.OrderBy(fp => fp.PlanID);
+        }
+
         var dtoQuery = query
             .Select(x => new ListFitnessPlansQueryDto
             {
@@ -36,9 +82,9 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx) : IRequestHa
                 AverageRating = x.AverageRating,
                 CenterID = x.CenterID,
                 FitnessPlanTypeID = x.FitnessPlanTypeID,
-                UserID = x.UserID
-            })
-            .OrderBy(x => x.PlanID);
+                UserID = x.UserID,
+                CreatedAtUtc = x.CreatedAtUtc
+            });
 
         return await PageResult<ListFitnessPlansQueryDto>.FromQueryableAsync(dtoQuery, request.Paging, ct);
     }

@@ -1,0 +1,81 @@
+<app-fithub-navbar></app-fithub-navbar>
+
+<div class="programs-page">
+
+  <!-- ===== Left sidebar (Filters) ===== -->
+  <aside class="filters-panel">
+
+    <!-- Search -->
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Search..."
+        (input)="onSearch($event)"
+        [value]="searchQuery"
+      />
+    </div>
+
+    <!-- Filter groups -->
+    <div class="filters-list">
+      <app-filter-group
+        *ngFor="let group of filterConfigs"
+        [group]="group"
+        (changed)="applyFilters()">
+      </app-filter-group>
+    </div>
+
+  </aside>
+
+
+  <!-- ===== Main content area ===== -->
+  <main class="catalog-content">
+
+    <!-- Page title -->
+    <h1 class="page-title">Workout Programs</h1>
+
+    <!-- Top bar: ordering + results count -->
+    <div class="catalog-toolbar">
+
+      <div class="order-box">
+        <label>Order by</label>
+        <select (change)="onOrderChange($event)">
+          <option value="relevance">Relevance</option>
+          <option value="price_asc">Price — Low to High</option>
+          <option value="price_desc">Price — High to Low</option>
+          <option value="date_desc">Newest</option>
+          <option value="date_asc">Oldest</option>
+        </select>
+      </div>
+
+      <div class="results-count">
+        {{ filteredWorkouts?.length || 0 }} results
+      </div>
+
+    </div>
+
+
+    <!-- ===== Grid of plans ===== -->
+    <section class="plans-grid">
+
+      <!-- Empty state -->
+      <div *ngIf="filteredWorkouts?.length === 0" class="empty-state">
+        No workout programs match your filters.
+      </div>
+
+      <!-- Cards -->
+      <app-fitness-plan-card
+        *ngFor="let plan of filteredWorkouts"
+        [fitnessPlan]="plan">
+      </app-fitness-plan-card>
+
+    </section>
+
+
+    <!-- ===== Pagination (placeholder) ===== -->
+    
+
+  </main>
+
+</div>
+
+<app-fithub-footer></app-fithub-footer>

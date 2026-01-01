@@ -28,6 +28,7 @@ namespace FitHub.API.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<PageResult<ListFitnessPlansQueryDto>>> GetFitnessPlans([FromQuery] ListFitnessPlansQuery query, CancellationToken ct)
         {
