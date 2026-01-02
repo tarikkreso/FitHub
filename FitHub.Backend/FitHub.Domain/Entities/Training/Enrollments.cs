@@ -17,5 +17,12 @@ namespace FitHub.Domain.Entities.Training
         public required int CenterID { get; set; }
         public required FitnessCenters Center { get; set; }
         public required bool IsDeleted { get; set; }
+        public int? CompletedDays { get; set; }
+        public int? CurrentDay { get; set; }
+        public int? TotalDays { get; set; }
+        public bool? IsPaused { get; set; }
+        public DateTime? LastActivityAt { get; set; }
+
+
     }
 }
