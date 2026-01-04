@@ -19,7 +19,18 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
                     CreatedAtUtc = x.CreatedAt,
                     CenterID = x.CenterID,
                     Total = x.Total,
-                    Status = x.Status
+                    Status = x.Status,
+                    OrderItems=x.Items.Where(i=>i.IsDeleted==false).Select(
+                        i=>new GetOrderItemByIdQueryDto
+                        {
+                            OrderID = i.OrderID,
+                            FitnessPlanID=i.FitnessPlanID,
+                            Quantity=i.Quantity,
+                            UnitPrice=i.UnitPrice,
+                            SubTotal=i.SubTotal,
+                            Discount=i.Discount??0,
+                            Total=i.Total
+                        }).ToList()
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 

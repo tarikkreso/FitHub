@@ -659,6 +659,15 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<float>("SubTotal")
+                        .HasColumnType("real");
+
+                    b.Property<float>("Total")
+                        .HasColumnType("real");
+
+                    b.Property<float>("UnitPrice")
+                        .HasColumnType("real");
+
                     b.HasKey("OrderItemID");
 
                     b.HasIndex("FitnessPlanID");
@@ -684,6 +693,9 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("PaidAtUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1355,7 +1367,7 @@ namespace FitHub.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Store.Orders", "Order")
-                        .WithMany()
+                        .WithMany("Items")
                         .HasForeignKey("OrderID")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1605,6 +1617,11 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("RefreshTokens");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Orders", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

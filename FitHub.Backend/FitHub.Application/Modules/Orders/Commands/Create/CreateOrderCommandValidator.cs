@@ -16,7 +16,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
 
             RuleFor(x => x.UserID).GreaterThan(0).MustAsync(UserExists).WithMessage("User does not exist");
             RuleFor(x => x.CenterID).GreaterThan(0).MustAsync(CenterExists).WithMessage("Center does not exist");
-            RuleFor(x => x.Total).GreaterThanOrEqualTo(0);
+            RuleFor(x=>x.OrderItems).NotEmpty().WithMessage("Order must have at least one item");
         }
 
         private async Task<bool> UserExists(int userId, CancellationToken cancellationToken)

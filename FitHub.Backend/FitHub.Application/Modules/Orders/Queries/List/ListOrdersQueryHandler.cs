@@ -36,7 +36,19 @@ namespace FitHub.Application.Modules.Orders.Queries.List
                     UserID = x.UserID,
                     CenterID = x.CenterID,
                     Total = x.Total,
-                    Status = x.Status
+                    Status = x.Status,
+                    OrderItems = x.Items.Where(i => !i.IsDeleted).Select(
+                        x => new GetOrderItemsQueryDto
+                        {
+                            OrderID = x.OrderID,
+                            FitnessPlanID=x.FitnessPlanID,
+                            UnitPrice=x.UnitPrice,
+                            Quantity=x.Quantity,
+                            Discount=x.Discount??0,
+                            SubTotal=x.SubTotal,
+                            Total=x.Total
+
+                        }).ToList()
                 });
 
             return await PageResult<ListOrdersQueryDto>.FromQueryableAsync(projectedQuery, request.Paging, ct);

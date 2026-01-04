@@ -18,6 +18,11 @@ namespace FitHub.Application.Modules.Orders.Commands.Delete
 
             entity.IsDeleted = true;
 
+            foreach (var item in entity.Items)
+            {
+                item.IsDeleted = true;
+            }
+
             await ctx.SaveChangesAsync(cancellationToken);
         }
     }
