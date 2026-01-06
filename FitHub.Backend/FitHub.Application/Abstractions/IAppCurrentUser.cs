@@ -18,20 +18,20 @@ public interface IAppCurrentUser
     /// <summary>
     /// Indicates whether the user is logged in.
     /// </summary>
-    bool IsAuthenticated { get; }
+    //bool IsAuthenticated { get; }
 
-    /// <summary>
-    /// Indicates whether the user is an administrator.
-    /// </summary>
-    bool IsAdmin { get; }
+    ///// <summary>
+    ///// Indicates whether the user is an administrator.
+    ///// </summary>
+    //bool IsAdmin { get; }
 
-    /// <summary>
-    /// Indicates whether the user is a manager.
-    /// </summary>
-    bool IsManager { get; }
+    ///// <summary>
+    ///// Indicates whether the user is a manager.
+    ///// </summary>
+    //bool IsManager { get; }
 
-    /// <summary>
-    /// Indicates whether the user is a regular employee.
-    /// </summary>
-    bool IsEmployee { get; }
+    ///// <summary>
+    ///// Indicates whether the user is a regular employee.
+    ///// </summary>
+    //bool IsEmployee { get; }
 }

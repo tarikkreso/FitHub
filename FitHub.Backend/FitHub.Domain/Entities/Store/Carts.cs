@@ -13,5 +13,8 @@ namespace FitHub.Domain.Entities.Store
         public int CenterID { get; set; }
         public FitnessCenters Center { get; set; }
         public required bool IsDeleted { get; set; }
+        public decimal SubTotal { get; set; }
+        public ICollection<CartItems> Items { get; set; } = new List<CartItems> { };
+
     }
 }

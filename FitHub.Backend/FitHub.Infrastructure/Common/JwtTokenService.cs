@@ -32,7 +32,7 @@ public sealed class JwtTokenService : IJwtTokenService
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.UserID.ToString()),
-            new(ClaimTypes.NameIdentifier,   user.UserID.ToString()),
+            new(ClaimTypes.NameIdentifier,   user.Name.ToString()),
             new(ClaimTypes.Email,            user.Email),
             //new("is_admin",    user.IsAdmin.ToString().ToLowerInvariant()),
             //new("is_manager",  user.IsManager.ToString().ToLowerInvariant()),

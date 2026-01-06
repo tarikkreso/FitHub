@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace FitHub.Application.Modules.Cart.Queries.GetMyCart
 {
-    internal class GetMyCartQuery
+    public class GetMyCartQuery : IRequest<GetMyCartQueryDto>
     {
+
     }
 }
