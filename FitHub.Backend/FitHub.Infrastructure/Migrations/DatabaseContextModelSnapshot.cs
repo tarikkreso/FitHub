@@ -595,6 +595,10 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
@@ -623,6 +627,10 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<decimal>("SubTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("UserID")
                         .HasColumnType("int");
@@ -1323,9 +1331,9 @@ namespace FitHub.Infrastructure.Migrations
             modelBuilder.Entity("FitHub.Domain.Entities.Store.CartItems", b =>
                 {
                     b.HasOne("FitHub.Domain.Entities.Store.Carts", "Cart")
-                        .WithMany()
+                        .WithMany("Items")
                         .HasForeignKey("CartID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
@@ -1617,6 +1625,11 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("RefreshTokens");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Carts", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.Orders", b =>

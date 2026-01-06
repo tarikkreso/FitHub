@@ -1,6 +1,7 @@
 ﻿using FitHub.Domain.Common;
 using FitHub.Domain.Entities.Audit;
 using FitHub.Domain.Entities.Blog;
+using FitHub.Domain.Entities.Store;
 using FitHub.Infrastructure.Database.Seeders;
 using System.Linq.Expressions;
 
@@ -61,6 +62,12 @@ public partial class DatabaseContext
        .WithMany()
        .HasForeignKey(a => a.UserID)
        .OnDelete(DeleteBehavior.NoAction);
+
+        modelBuilder.Entity<CartItems>()
+            .HasOne(ci => ci.Cart)
+            .WithMany(c => c.Items)
+            .HasForeignKey(ci => ci.CartID)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<AuditLog>()
             .HasOne(a => a.FitnessCenter)
