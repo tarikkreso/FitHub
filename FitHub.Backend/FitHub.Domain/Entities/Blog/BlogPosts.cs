@@ -6,7 +6,7 @@ namespace FitHub.Domain.Entities.Blog
     public class BlogPosts
     {
         [Key]
-        public required int BlogPostID { get; set; } // PRIMARY KEY
+        public int BlogPostID { get; set; } // PRIMARY KEY (identity)
         public required int UserID { get; set; }
         public required Users User { get; set; }
         public required string Title { get; set; }
