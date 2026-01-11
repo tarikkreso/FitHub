@@ -102,19 +102,47 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Poluprozirna tamna boja
 }
 
 .cart-btn {
-  background: transparent;
+  position: relative; /* OBAVEZNO: da bi se krug pozicionirao u odnosu na gumb */
+  background: none;
   border: none;
-  color: #fff;
-  font-size: 22px; // Ikona torbe je nešto veća
   cursor: pointer;
+  font-size: 1.5rem;
+  color: #fff; /* ili tvoja boja ikone */
+  padding: 8px; 
   display: flex;
   align-items: center;
-  padding: 0;
-  opacity: 0.9;
+  justify-content: center;
 
   &:hover {
-    opacity: 1;
+    opacity: 0.8;
   }
+}
+
+.badge {
+  position: absolute;
+  top: 0;       /* Podesi visinu */
+  right: 0;     /* Podesi desnu stranu */
+  
+  background-color: #ef4444; /* Crvena boja (Tailwind red-500) ili #f97316 (narandžasta) */
+  color: white;
+  font-size: 0.75rem; /* 12px */
+  font-weight: bold;
+  
+  /* Da bude savršen krug */
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  
+  /* Centriranje broja unutar kruga */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  /* Mali estetski dodatak - border da se odvoji od ikone */
+  border: 2px solid #121212; /* Boja pozadine headera */
+  
+  /* Transformacija da stoji tačno na ćošku */
+  transform: translate(25%, -25%);
 }
 
 // Responzivnost
