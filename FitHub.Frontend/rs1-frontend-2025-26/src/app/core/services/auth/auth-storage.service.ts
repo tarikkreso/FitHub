@@ -24,6 +24,7 @@ export class AuthStorageService {
     localStorage.setItem(this.ACCESS_TOKEN_KEY, response.accessToken);
     localStorage.setItem(this.REFRESH_TOKEN_KEY, response.refreshToken);
     localStorage.setItem(this.ACCESS_EXPIRES_KEY, response.expiresAtUtc);
+     console.log('💾 Storage: Tokens saved. RefreshToken:', response.refreshToken?.substring(0, 20) + '...');
   }
 
   /**

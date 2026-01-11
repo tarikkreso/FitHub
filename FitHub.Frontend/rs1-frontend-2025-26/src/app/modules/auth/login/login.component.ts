@@ -67,6 +67,7 @@ export class LoginComponent extends BaseComponent {
       next: () => {
         this.stopLoading();
         const target = this.currentUser.getDefaultRoute();
+       
         this.router.navigate([target]);
       },
       error: (err) => {

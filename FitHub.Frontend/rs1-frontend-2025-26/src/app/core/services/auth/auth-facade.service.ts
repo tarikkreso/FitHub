@@ -35,6 +35,7 @@ export class AuthFacadeService {
   private storage = inject(AuthStorageService);
   private router = inject(Router);
 
+
   // === REACTIVE STATE: current user ===
 
   private _currentUser = signal<CurrentUserDto | null>(null);
@@ -66,6 +67,7 @@ export class AuthFacadeService {
       tap((response: LoginCommandDto) => {
         this.storage.saveLogin(response);           // access + refresh + expiries
         this.decodeAndSetUser(response.accessToken); // popuni _currentUser
+        this.api.setLoggedIn(true);
       }),
       map(() => void 0)
     );
@@ -94,6 +96,7 @@ export class AuthFacadeService {
     const payload: LogoutCommand = { refreshToken };
 
     // 3) pokušaj server-side logout, ignoriši greške
+    this.api.setLoggedIn(false);
     return this.api.logout(payload).pipe(catchError(() => of(void 0)));
   }
 
@@ -115,7 +118,7 @@ export class AuthFacadeService {
    */
   redirectToLogin(): void {
     this.clearUserState();
-    this.router.navigate(['/login']);
+    this.router.navigate(['auth/login']);
   }
 
   // =========================================================

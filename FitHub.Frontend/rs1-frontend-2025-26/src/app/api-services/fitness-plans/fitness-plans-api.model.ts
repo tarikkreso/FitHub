@@ -33,3 +33,21 @@ export interface ListFitnessPlansQueryDto {
 }
 
 export type ListFitnessPlansResponse = PageResult<ListFitnessPlansQueryDto>;
+
+export interface GetFitnessPlanByIdQueryDto {
+  planID: number,
+  title: string,
+  description: string,
+  difficulty: string,
+  price: number,
+  dailyDurationInMinute: number,
+  durationInWeeks: number,
+  reviewsNumber: number,
+  averageRating: number,
+  centerID: number,
+  fitnessPlanTypeID: number,
+  userID: number,
+  createdAtUtc: string
+}
+
+

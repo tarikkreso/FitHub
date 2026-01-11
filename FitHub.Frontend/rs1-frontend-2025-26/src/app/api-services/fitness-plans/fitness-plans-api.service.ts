@@ -27,5 +27,9 @@ export class FitnessPlansService {
         params,
       });
     }
+
+    getByID(planID: number): Observable<ListFitnessPlansQueryDto> {
+      return this.http.get<ListFitnessPlansQueryDto>(`${this.baseUrl}/${planID}`);
+    }
   
 }

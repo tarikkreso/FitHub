@@ -1,8 +1,8 @@
 export interface CurrentUserDto {
   userId: number;
   email: string;
-  isAdmin: boolean;
-  isManager: boolean;
-  isEmployee: boolean;
+  isAdmin: boolean | 'false';
+  isManager: boolean | 'false';
+  isEmployee: boolean | 'false';
   tokenVersion: number;
 }

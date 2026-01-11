@@ -22,13 +22,28 @@
         <input type="text" placeholder="Search">
       </div>
 
-      <button class="btn-register" routerLink="/auth/register">
-        Register
-      </button>
+      <ng-container *ngIf="isAuthenticated()">
 
-      <button class="cart-btn">
-        <i class="fas fa-shopping-bag"></i>
-      </button>
+        <button class="cart-btn" routerLink="/client/cart">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="badge" *ngIf="(cartCount$ | async) as count">
+            {{ count }}
+          </span>
+        </button>
+        <!---
+        <button class="profile-btn" routerLink="/profile">
+          <i class="fas fa-user-circle"></i>
+        </button>
+      -->
+      </ng-container>
+
+      <ng-container *ngIf="!isAuthenticated()">
+        <button class="btn-register" routerLink="/auth/register">
+          Register
+        </button>
+      </ng-container>
+
+
 
     </div>
   </div>
