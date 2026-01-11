@@ -54,7 +54,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
  * Check if URL is an auth endpoint that should not be intercepted.
  */
 function isAuthEndpoint(url: string): boolean {
-    return url.includes('/Auth/');
+    return url.includes('api/Auth/');
 }
 
 /**
@@ -70,7 +70,7 @@ function handle401Error(
     // No refresh token → redirect to login
     if (!refreshToken) {
         auth.redirectToLogin();
-        return throwError(() => new Error('No refresh token'));
+       return throwError(() => new Error('No refresh token'));
     }
 
     // If refresh already in progress → wait for result

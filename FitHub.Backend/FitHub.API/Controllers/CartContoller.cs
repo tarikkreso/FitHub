@@ -23,7 +23,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<PageResult<GetMyCartQueryDto>>> GetMyCart([FromQuery] GetMyCartQuery query, CancellationToken ct)
+        public async Task<ActionResult<GetMyCartQueryDto>> GetMyCart([FromQuery] GetMyCartQuery query, CancellationToken ct)
         {
             var result = await sender.Send(query, ct);
             return Ok(result);

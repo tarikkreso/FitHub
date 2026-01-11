@@ -1,7 +1,63 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AdminLayoutComponent } from '../admin/admin-layout/admin-layout.component';
+import { AdminSettingsComponent } from '../admin/admin-settings/admin-settings.component';
+import { ProductCategoriesComponent } from '../admin/catalogs/product-categories/product-categories.component';
+import { ProductsAddComponent } from '../admin/catalogs/products/products-add/products-add.component';
+import { ProductsEditComponent } from '../admin/catalogs/products/products-edit/products-edit.component';
+import { ProductsComponent } from '../admin/catalogs/products/products.component';
+import { AdminOrdersComponent } from '../admin/orders/admin-orders.component';
+import { CartPageComponent } from './cart/cart.component';
+import { ClientLayoutComponent } from './client-layout/client-layout.component';
+import { LandingPageComponent } from '../public/landing-page/landing-page.component';
 
-const routes: Routes = [];
+const routes: Routes = [
+  {
+      path: '',
+      component: ClientLayoutComponent,
+      children: [
+        {
+          path: 'home',
+          component: LandingPageComponent,
+        },
+        {
+          path: 'cart',
+          component: CartPageComponent,
+        },
+        {
+          path: 'products/:id/edit',
+          component: ProductsEditComponent,
+        },
+  
+        // PRODUCT CATEGORIES
+        {
+          path: 'product-categories',
+          component: ProductCategoriesComponent,
+        },
+  
+        {
+          path: 'orders',
+          component: AdminOrdersComponent,
+        },
+  
+        {
+          path: 'settings',
+          component: AdminSettingsComponent,
+        },
+  
+        {
+          path: 'cart',
+          component: CartPageComponent,
+        },
+        // default client route → /admin/products
+        {
+          path: '',
+          redirectTo: 'home',
+          pathMatch: 'full',
+        },
+      ],
+    },
+];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
