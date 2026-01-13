@@ -6,6 +6,8 @@ import { ClientLayoutComponent } from './client-layout/client-layout.component';
 import { PublicRoutingModule } from '../public/public-routing-module';
 import { FitnessPlanCardComponent } from '../shared/components/fitness-plan-card/fitness-plan-card/fitness-plan-card.component';
 import { materialModules } from '../shared/material-modules';
+import { CheckoutPageComponent } from './checkout/checkout.component';
+import { OrderSuccessPageComponent } from './order-success-page/order-success-page.component';
 
 
 @NgModule({
@@ -15,8 +17,9 @@ import { materialModules } from '../shared/material-modules';
   imports: [
     SharedModule,
     ClientRoutingModule,
-    ClientRoutingModule,
     FitnessPlanCardComponent,
+    CheckoutPageComponent,
+    OrderSuccessPageComponent,
     ...materialModules
   ]
 })

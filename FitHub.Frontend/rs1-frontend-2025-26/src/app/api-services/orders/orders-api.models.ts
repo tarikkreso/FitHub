@@ -190,8 +190,13 @@ export interface CreateOrderCommandItem {
  * Corresponds to: CreateOrderCommand.cs
  */
 export interface CreateOrderCommand {
-  note?: string | null;
-  items?: CreateOrderCommandItem[];
+  firstName: string;
+  lastName: string;
+  email: string;
+  address: string;
+  city: string;
+  zipCode: string;
+  country: string;
 }
 
 /**

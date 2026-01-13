@@ -15,6 +15,7 @@ namespace FitHub.Application.Modules.Cart.Queries.GetMyCart
         public required bool IsDeleted { get; set; }
         public decimal SubTotal { get; set; }
         public List<GetMyCartItemQueryDto> CartItems { get; set; } = [];
+
     }
 
     public class GetMyCartItemQueryDto
@@ -24,5 +25,7 @@ namespace FitHub.Application.Modules.Cart.Queries.GetMyCart
 
         public decimal Price { get; set; }
         public int Quantity { get; set; }
+        public bool IsSavedForLater { get; set; }
     }
 }
+   

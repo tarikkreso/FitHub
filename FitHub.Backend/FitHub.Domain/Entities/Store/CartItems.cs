@@ -14,5 +14,6 @@ namespace FitHub.Domain.Entities.Store
         public decimal Price { get; set; }
         public int Quantity { get; set; }
         public required bool IsDeleted { get; set; }
+        public bool IsSavedForLater { get; set; } = false;
     }
 }

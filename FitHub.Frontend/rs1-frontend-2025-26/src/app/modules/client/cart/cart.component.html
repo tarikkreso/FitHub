@@ -12,7 +12,9 @@
       <div *ngFor="let item of cartItems">
     <app-cart-item 
       [item]="item" 
-      (remove)="remove(item)"> 
+      [isSaved]="false"
+      (remove)="remove(item)"
+      (saveForLater)="saveForLater(item)">
     </app-cart-item>
    </div>
 
@@ -44,12 +46,23 @@
         <span>€{{ subtotal }}</span>
       </div>
 
-      <button class="checkout-btn">
+      <button class="checkout-btn" [routerLink]="['/client/checkout']" [disabled]="cartItems.length === 0">
         Proceed to Checkout →
       </button>
 
     </div>
 
   </div>
+
+  <h3 *ngIf="savedItems.length > 0" style="margin-top: 2rem;">Saved for Later</h3>
+
+<div *ngFor="let item of savedItems">
+  <app-cart-item 
+      [item]="item" 
+      [isSaved]="true" 
+      (remove)="remove(item)"
+      (moveToCart)="moveToCart(item)">
+  </app-cart-item>
+</div>
 
 </div>

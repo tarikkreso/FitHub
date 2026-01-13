@@ -11,43 +11,26 @@ namespace FitHub.Application.Modules.Orders.Commands.Update
     {
         public async Task Handle(UpdateOrderCommand request, CancellationToken cancellationToken)
         {
-            var entity = await ctx.Orders.FirstOrDefaultAsync(x=>x.OrderID == request.OrderID && !x.IsDeleted, cancellationToken);
+            var order = await ctx.Orders
+                 .FirstOrDefaultAsync(x => x.OrderID == request.OrderID && !x.IsDeleted, cancellationToken);
 
-            if(entity is null)
+            if (order == null)
             {
-                throw new MarketNotFoundException($"Order with ID {request.OrderID} not found.");
+                throw new KeyNotFoundException($"Narudžba sa ID-em {request.OrderID} nije pronađena.");
             }
 
-            if (request.Total.HasValue)
-            {
-                entity.Total = request.Total.Value;
-            }
             if (!string.IsNullOrEmpty(request.Status))
             {
-                entity.Status = request.Status;
-            }
-            if (request.UserID.HasValue)
-            {
-                entity.UserID = request.UserID.Value;
+                order.Status = request.Status;
             }
 
-            entity.Total = 0;
+            if (!string.IsNullOrEmpty(request.FirstName)) order.FirstName = request.FirstName;
+            if (!string.IsNullOrEmpty(request.LastName)) order.LastName = request.LastName;
+            if (!string.IsNullOrEmpty(request.Address)) order.Address = request.Address;
+            if (!string.IsNullOrEmpty(request.City)) order.City = request.City;
+            if (!string.IsNullOrEmpty(request.ZipCode)) order.ZipCode = request.ZipCode;
+            if (!string.IsNullOrEmpty(request.Country)) order.Country = request.Country;
 
-            foreach (var item in request.OrderItems)
-            {
-                var orderItem = entity.Items.First(x => x.OrderItemID == item.OrderItemID);
-
-                orderItem.Quantity = item.Quantity ?? orderItem.Quantity;
-
-                var product = await ctx.FitnessPlans
-                    .FirstAsync(p => p.PlanID == orderItem.FitnessPlanID, cancellationToken);
-
-                orderItem.SubTotal = product.Price * orderItem.Quantity;
-                orderItem.Discount = 0;
-                orderItem.Total = orderItem.SubTotal - orderItem.Discount ?? orderItem.Total;
-
-                entity.Total += orderItem.Total;
-            }
             await ctx.SaveChangesAsync(cancellationToken);
         }
 

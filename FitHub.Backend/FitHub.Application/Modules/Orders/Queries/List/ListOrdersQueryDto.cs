@@ -9,22 +9,23 @@ namespace FitHub.Application.Modules.Orders.Queries.List
     public class ListOrdersQueryDto 
     {
         public int OrderID { get; set; }
-        public int UserID { get; set; }
-        public DateTime CreatedAtUtc { get; set; }
+        public DateTime CreatedAt { get; set; } 
         public int CenterID { get; set; }
-        public float Total { get; set; }
-        public string? Status { get; set; }
-        public List<GetOrderItemsQueryDto> OrderItems { get; set; }
+
+        public decimal TotalAmount { get; set; } 
+        public string Status { get; set; }
+
+        public List<ListOrderItemDto> OrderItems { get; set; } = new();
     }
 
-    public class GetOrderItemsQueryDto
+    public class ListOrderItemDto
     {
-        public int OrderID { get; set; }
+        public int OrderItemID { get; set; } 
         public int FitnessPlanID { get; set; }
-        public float UnitPrice { get; set; }
+        public string PlanTitle { get; set; } 
+
+        public decimal UnitPrice { get; set; }
         public int Quantity { get; set; }
-        public float SubTotal { get; set; }
-        public float Discount { get; set; }
-        public float Total { get; set; }
+        public decimal TotalLineAmount { get; set; }
     }
 }

@@ -6,11 +6,12 @@ import { CartApiService } from '../../../api-services/cart/cart-api.service';
 import { CartItemViewModel, GetMyCartItemQueryDto, GetMyCartQueryDto } from '../../../api-services/cart/cart-api.models';
 import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
 import { CartItemComponent } from '../../shared/components/cart-item/cart-item.component';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-cart-page',
   standalone: true,
-  imports: [CommonModule, CartItemComponent],
+  imports: [CommonModule, CartItemComponent,RouterLink],
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.scss'
 })
@@ -19,6 +20,7 @@ export class CartPageComponent implements OnInit {
   private cartService = inject(CartApiService);
 
   cartItems: CartItemViewModel[] = [];
+  savedItems: CartItemViewModel[] = [];
   isLoading = true;
 
   ngOnInit(): void {
@@ -31,9 +33,18 @@ export class CartPageComponent implements OnInit {
     this.cartService.loadCart().subscribe({
       next: (response) => {
         if (response && response.cartItems.length > 0) {
-          this.loadFitnessPlanDetails(response.cartItems);
+          const activeRaw = response.cartItems.filter(x => !x.isSavedForLater);
+          const savedRaw = response.cartItems.filter(x => x.isSavedForLater);
+          this.loadFitnessPlanDetails(activeRaw, 'cart');
+          this.loadFitnessPlanDetails(savedRaw, 'saved');
+          
+          if (activeRaw.length === 0) {
+             this.cartItems = [];
+             this.isLoading = false; 
+          }
         } else {
           this.cartItems = [];
+          this.savedItems = [];
           this.isLoading = false;
         }
       },
@@ -44,14 +55,15 @@ export class CartPageComponent implements OnInit {
     });
   }
 
-  private loadFitnessPlanDetails(items: GetMyCartItemQueryDto[]): void {
+
+
+  private loadFitnessPlanDetails(items: GetMyCartItemQueryDto[], target: 'cart' | 'saved'): void {
     if (items.length === 0) {
-      this.cartItems = [];
-      this.isLoading = false;
+      if (target === 'cart') this.cartItems = [];
+      if (target === 'saved') this.savedItems = [];
       return;
     }
 
-    // ✅ Kreiraj observables za sve planove odjednom
     const planRequests = items.map(item =>
       this.fitnessPlansService.getByID(item.fitnessPlanID).pipe(
         map(plan => ({
@@ -59,25 +71,60 @@ export class CartPageComponent implements OnInit {
           fitnessPlanID: item.fitnessPlanID,
           price: item.price,
           quantity: item.quantity,
-          title: plan.title
+          title: plan.title,
+          isSavedForLater: item.isSavedForLater
         })),
         catchError(err => {
           console.error('Error loading plan:', item.fitnessPlanID, err);
-          return of(null); // Vrati null ako fail
+          return of(null); 
         })
       )
     );
 
-    // ✅ Čekaj da se SVI završe
-    forkJoin(planRequests).subscribe({
+   forkJoin(planRequests).subscribe({
       next: (results) => {
-        // Filter out null values (failed requests)
-        this.cartItems = results.filter(item => item !== null) as CartItemViewModel[];
-        this.isLoading = false;
-        console.log('✅ Loaded cart items:', this.cartItems);
+        const validItems = results.filter(item => item !== null) as CartItemViewModel[];
+        
+        // Smjesti rezultate u odgovarajuću listu
+        if (target === 'cart') {
+          this.cartItems = validItems;
+          this.isLoading = false; // Loading gasimo kad se učita glavna korpa
+        } else {
+          this.savedItems = validItems;
+        }
+        
+        console.log(`✅ Loaded ${target} items:`, validItems);
       },
       error: (err) => {
         console.error('❌ Failed to load plan details:', err);
+        if (target === 'cart') this.isLoading = false;
+      }
+    });
+  }
+
+  saveForLater(item: CartItemViewModel): void {
+    this.isLoading = true; 
+    this.cartService.saveForLater(item.cartItemID).subscribe({
+      next: () => {
+        console.log('✅ Item saved for later');
+        this.loadCart(); 
+      },
+      error: (err) => {
+        console.error('❌ Error saving for later', err);
+        this.isLoading = false;
+      }
+    });
+  }
+
+  moveToCart(item: CartItemViewModel): void {
+    this.isLoading = true;
+    this.cartService.moveBackToCart(item.cartItemID).subscribe({
+      next: () => {
+        console.log('✅ Item moved back to cart');
+        this.loadCart(); 
+      },
+      error: (err) => {
+        console.error('❌ Error moving back to cart', err);
         this.isLoading = false;
       }
     });

@@ -18,7 +18,7 @@ import { buildHttpParams } from '../../core/models/build-http-params';
   providedIn: 'root'
 })
 export class OrdersApiService {
-  private readonly baseUrl = `${environment.apiUrl}/Orders`;
+  private readonly baseUrl = `${environment.apiUrl}/api/Orders`;
   private http = inject(HttpClient);
 
   /**
@@ -60,8 +60,8 @@ export class OrdersApiService {
    * Create a new order.
    * @returns ID of the newly created order
    */
-  create(payload: CreateOrderCommand): Observable<number> {
-    return this.http.post<number>(this.baseUrl, payload);
+  create(payload: CreateOrderCommand): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(this.baseUrl, payload);
   }
 
   /**

@@ -1,0 +1,82 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
+import { CartApiService } from '../../../api-services/cart/cart-api.service';
+import { CartItemViewModel } from '../../../api-services/cart/cart-api.models';
+import { CreateOrderCommand } from '../../../api-services/orders/orders-api.models';
+import { ToasterService } from '../../../core/services/toaster.service';
+import { DialogHelperService } from '../../shared/services/dialog-helper.service';
+
+@Component({
+  selector: 'app-checkout',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './checkout.component.html',
+  styleUrl: './checkout.component.scss'
+})
+export class CheckoutPageComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private orderService = inject(OrdersApiService);
+  private cartService = inject(CartApiService);
+  private router = inject(Router);
+  private toaster = inject(ToasterService);
+  private route = inject(ActivatedRoute);
+
+  checkoutForm!: FormGroup;
+  isSubmitting = false;
+  
+  cartItems: CartItemViewModel[] = []; 
+  
+  totalAmount = 0;
+
+  ngOnInit(): void {
+    this.checkoutForm = this.fb.group({
+      firstName: ['', [Validators.required, Validators.minLength(2)]],
+      lastName: ['', [Validators.required, Validators.minLength(2)]],
+      email: ['', [Validators.required, Validators.email]],
+      address: ['', [Validators.required, Validators.minLength(5)]],
+      city: ['', Validators.required],
+      zipCode: ['', Validators.required],
+      country: ['', Validators.required]
+    });
+
+    this.cartService.loadCart().subscribe(res => {
+       if(res && res.cartItems) {
+         const active = res.cartItems.filter(x => !x.isSavedForLater && !x.isDeleted);
+         this.totalAmount = active.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
+         
+         if (active.length === 0) {
+            this.toaster.error('Your cart is empty!');
+            this.router.navigate(['/cart']);
+         }
+       }
+    });
+  }
+
+  onSubmit(): void {
+    if (this.checkoutForm.invalid) {
+      this.checkoutForm.markAllAsTouched(); 
+      return;
+    }
+
+    this.isSubmitting = true;
+    const command: CreateOrderCommand = this.checkoutForm.value;
+
+    this.orderService.create(command).subscribe({
+      next: (res) => {
+        console.log('Order created! ID:', res.id);
+        
+        this.cartService.loadCart().subscribe();
+        
+        this.router.navigate(['success', res.id], { relativeTo: this.route });
+      },
+      error: (err) => {
+        console.error('Checkout error:', err);
+        alert('Došlo je do greške prilikom naručivanja.');
+        this.isSubmitting = false;
+      }
+    });
+  }
+}

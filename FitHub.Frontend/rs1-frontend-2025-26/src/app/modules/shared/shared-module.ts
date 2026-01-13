@@ -13,6 +13,7 @@ import { FithubNavbarComponent } from './components/fithub-navbar/fithub-navbar/
 import { RouterModule } from '@angular/router';
 import { FitnessPlanCardComponent } from './components/fitness-plan-card/fitness-plan-card/fitness-plan-card.component';
 import { FilterGroupComponent } from './components/filter-group/filter-group.component';
+import { SavedForLaterItemComponent } from './components/saved-for-later-item/saved-for-later-item.component';
 
 
 
@@ -24,7 +25,8 @@ import { FilterGroupComponent } from './components/filter-group/filter-group.com
     FitTableSkeletonComponent,
     FithubFooterComponent,
     FithubNavbarComponent,
-    FilterGroupComponent
+    FilterGroupComponent,
+    SavedForLaterItemComponent
   ],
   imports: [
     CommonModule,
