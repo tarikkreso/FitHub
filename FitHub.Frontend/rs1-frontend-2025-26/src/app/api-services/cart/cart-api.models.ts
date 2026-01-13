@@ -34,12 +34,14 @@ export interface GetMyCartQueryDto {
   cartItems:GetMyCartItemQueryDto[];
 }
 
+
 export interface GetMyCartItemQueryDto {
     cartItemID:number;
     fitnessPlanID:number;
     price:number;
     quantity:number;
     isDeleted: boolean;
+    isSavedForLater: boolean | 'false';
 }
 
 export interface CartItemViewModel {
@@ -76,5 +78,13 @@ export interface AddToCartCommandDto {
 }
 
 export interface RemoveFromCartCommand {
+    cartItemID: number;
+}
+
+export interface SaveForLaterCommand {
+    cartItemID: number;
+}
+
+export interface MoveBackToCartCommand {
     cartItemID: number;
 }

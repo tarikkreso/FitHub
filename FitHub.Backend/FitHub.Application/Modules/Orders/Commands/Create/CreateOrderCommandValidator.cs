@@ -8,25 +8,35 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
 {
     public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderCommand>
     {
-        private readonly IAppDbContext _ctx;
 
-        public CreateOrderCommandValidator(IAppDbContext ctx)
+        public CreateOrderCommandValidator()
         {
-            _ctx = ctx;
+            RuleFor(x => x.FirstName)
+                .NotEmpty().WithMessage("Ime je obavezno.")
+                .MaximumLength(50).WithMessage("Ime ne može biti duže od 50 karaktera.");
 
-            RuleFor(x => x.UserID).GreaterThan(0).MustAsync(UserExists).WithMessage("User does not exist");
-            RuleFor(x => x.CenterID).GreaterThan(0).MustAsync(CenterExists).WithMessage("Center does not exist");
-            RuleFor(x=>x.OrderItems).NotEmpty().WithMessage("Order must have at least one item");
+            RuleFor(x => x.LastName)
+                .NotEmpty().WithMessage("Prezime je obavezno.")
+                .MaximumLength(50).WithMessage("Prezime ne može biti duže od 50 karaktera.");
+
+            RuleFor(x => x.Email)
+                .NotEmpty().WithMessage("Email je obavezan.")
+                .EmailAddress().WithMessage("Unesite ispravan format email adrese.");
+
+            RuleFor(x => x.Address)
+                .NotEmpty().WithMessage("Adresa je obavezna.")
+                .MaximumLength(100).WithMessage("Adresa je preduga.");
+
+            RuleFor(x => x.City)
+                .NotEmpty().WithMessage("Grad je obavezan.");
+
+            RuleFor(x => x.ZipCode)
+                .NotEmpty().WithMessage("Poštanski broj je obavezan.");
+
+            RuleFor(x => x.Country)
+                .NotEmpty().WithMessage("Država je obavezna.");
         }
 
-        private async Task<bool> UserExists(int userId, CancellationToken cancellationToken)
-        {
-            return await _ctx.Users.AnyAsync(u => u.UserID == userId && !u.IsDeleted, cancellationToken);
-        }
-
-        private async Task<bool> CenterExists(int centerID, CancellationToken cancellationToken)
-        {
-            return await _ctx.FitnessCenters.AnyAsync(c => c.CenterID == centerID && !c.IsDeleted, cancellationToken);
-        }
+      
     }
 }

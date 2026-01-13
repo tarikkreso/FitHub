@@ -24,7 +24,8 @@ namespace FitHub.Application.Modules.Cart.Queries.GetMyCart
                         CartItemID = i.CartItemID,
                         FitnessPlanID = i.FitnessPlanID,
                         Price=i.Price,
-                        Quantity=i.Quantity
+                        Quantity=i.Quantity,
+                        IsSavedForLater = i.IsSavedForLater
 
                     }).ToList()
                 })

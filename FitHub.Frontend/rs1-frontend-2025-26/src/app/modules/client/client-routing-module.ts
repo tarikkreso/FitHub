@@ -10,6 +10,9 @@ import { AdminOrdersComponent } from '../admin/orders/admin-orders.component';
 import { CartPageComponent } from './cart/cart.component';
 import { ClientLayoutComponent } from './client-layout/client-layout.component';
 import { LandingPageComponent } from '../public/landing-page/landing-page.component';
+import { CheckoutPageComponent } from './checkout/checkout.component';
+import { myAuthGuard } from '../../core/guards/my-auth-guard';
+import { OrderSuccessPageComponent } from './order-success-page/order-success-page.component';
 
 const routes: Routes = [
   {
@@ -48,6 +51,16 @@ const routes: Routes = [
         {
           path: 'cart',
           component: CartPageComponent,
+        },
+        {
+          path: 'checkout',
+          component: CheckoutPageComponent,
+          canActivate: [myAuthGuard]
+        },
+        { 
+          path: 'checkout/success/:id', // :id je parametar koji primamo
+          component: OrderSuccessPageComponent,
+          canActivate: [myAuthGuard]
         },
         // default client route → /admin/products
         {

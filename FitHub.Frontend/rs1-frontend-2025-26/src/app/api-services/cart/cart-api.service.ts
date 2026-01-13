@@ -22,13 +22,24 @@ export class CartApiService {
   private cartItems$ = new BehaviorSubject<GetMyCartItemQueryDto[]>([]);
 
   getCartItems() {
-    return this.cartItems$.asObservable();
+    return this.cartItems$.asObservable().pipe(
+      map(items => items.filter(item => !item.isDeleted && !item.isSavedForLater))
+    );
   }
 
   getCartItemsCount(): Observable<number> {
     return this.cartItems$.asObservable().pipe(
       // 1. Prvo filtriramo (koristimo map, ne tap!)
-      map(items => items.filter(item => !item.isDeleted)), 
+      map(items => items.filter(item => !item.isDeleted && !item.isSavedForLater)), 
+      // 2. Zatim uzimamo dužinu filtrirane liste
+      map(filteredItems => filteredItems.length)
+    );
+  }
+
+  getSavedForLaterCount(): Observable<number> {
+    return this.cartItems$.asObservable().pipe(
+      // 1. Prvo filtriramo (koristimo map, ne tap!)
+      map(items => items.filter(item => !item.isDeleted && item.isSavedForLater)), 
       // 2. Zatim uzimamo dužinu filtrirane liste
       map(filteredItems => filteredItems.length)
     );
@@ -39,12 +50,19 @@ export class CartApiService {
 
   return this.http.get<GetMyCartResponse>(this.baseUrl, { params }).pipe(
     tap(cart => {
-      if (cart.cartItems && cart.cartItems.length > 0) {
+      if (cart.cartItems && cart.cartItems.length > 0 ) {
         this.cartItems$.next(cart.cartItems); 
       } else {
         this.cartItems$.next([]);  
       }
     })
+  );
+}
+
+
+getSavedForLaterItems(): Observable<GetMyCartItemQueryDto[]> {
+  return this.cartItems$.asObservable().pipe(
+    map(items => items.filter(item => !item.isDeleted && item.isSavedForLater))
   );
 }
 
@@ -61,6 +79,18 @@ export class CartApiService {
 
   deleteFromCart(cartItemId: number): Observable<void> {
     return this.http.put<void>(`${this.baseUrl}/${cartItemId}`, null).pipe(
+      tap(() => this.loadCart().subscribe())
+    );
+  }
+
+  saveForLater(cartItemId: number): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/save-for-later/${cartItemId}`, null).pipe(
+      tap(() => this.loadCart().subscribe())
+    );
+  }
+
+  moveBackToCart(cartItemId: number): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/move-back-to-cart/${cartItemId}`, null).pipe(
       tap(() => this.loadCart().subscribe())
     );
   }

@@ -1,54 +1,64 @@
 ﻿using FitHub.Application.Modules.Users.Queries.List;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
+using FitHub.Domain.Entities.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace FitHub.Application.Modules.Orders.Queries.List
 {
-    public sealed class ListOrdersQueryHandler(IAppDbContext ctx) : IRequestHandler<ListOrdersQuery, PageResult<ListOrdersQueryDto>>
+    public sealed class ListOrdersQueryHandler(IAppDbContext ctx, IAppCurrentUser user) : IRequestHandler<ListOrdersQuery, PageResult<ListOrdersQueryDto>>
     {
         public async Task<PageResult<ListOrdersQueryDto>> Handle(ListOrdersQuery request, CancellationToken ct)
         {
-            var q = ctx.Orders.AsNoTracking();
+            var query = ctx.Orders
+                 .Include(o => o.Center)
+                 .Include(o => o.Items)
+                 .ThenInclude(i => i.FitnessPlan)
+                 .AsQueryable();
 
-            if (request.UserID is not null)
+            query = query.Where(x => !x.IsDeleted);
+
+            query = query.Where(x => x.UserID == user.UserId);
+
+            if (request.CenterID.HasValue)
             {
-                q = q.Where(x => x.UserID==request.UserID);
+                query = query.Where(x => x.CenterID == request.CenterID);
             }
-            if(!string.IsNullOrWhiteSpace(request.Status))
+
+            if (!string.IsNullOrEmpty(request.Status))
             {
-                q = q.Where(x => x.Status.Contains(request.Status));
+                query = query.Where(x => x.Status == request.Status);
             }
-            if(request.CenterID is not null)
+
+            if (request.FromDate.HasValue)
             {
-                q = q.Where(x => x.CenterID == request.CenterID);
+                query = query.Where(x => x.CreatedAt >= request.FromDate.Value);
             }
 
 
-            var projectedQuery = q.Where(x => x.IsDeleted == false).OrderBy(x => x.OrderID)
+
+            var projectedQuery = query
+                .OrderByDescending(x => x.CreatedAt)
                 .Select(x => new ListOrdersQueryDto
                 {
                     OrderID = x.OrderID,
-                    CreatedAtUtc = x.CreatedAt,
-                    UserID = x.UserID,
+                    CreatedAt = x.CreatedAt,
                     CenterID = x.CenterID,
-                    Total = x.Total,
+                    TotalAmount = x.TotalAmount,
                     Status = x.Status,
-                    OrderItems = x.Items.Where(i => !i.IsDeleted).Select(
-                        x => new GetOrderItemsQueryDto
-                        {
-                            OrderID = x.OrderID,
-                            FitnessPlanID=x.FitnessPlanID,
-                            UnitPrice=x.UnitPrice,
-                            Quantity=x.Quantity,
-                            Discount=x.Discount??0,
-                            SubTotal=x.SubTotal,
-                            Total=x.Total
-
-                        }).ToList()
+                    OrderItems = x.Items.Select(i => new ListOrderItemDto
+                    {
+                        OrderItemID = i.OrderItemID,
+                        FitnessPlanID = i.FitnessPlanID,
+                        PlanTitle = i.FitnessPlan.Title,
+                        UnitPrice = i.Price,
+                        Quantity = i.Quantity,
+                        TotalLineAmount = i.Price * i.Quantity
+                    }).ToList()
                 });
 
             return await PageResult<ListOrdersQueryDto>.FromQueryableAsync(projectedQuery, request.Paging, ct);

@@ -6,7 +6,12 @@ using System.Threading.Tasks;
 
 namespace FitHub.Application.Modules.Orders.Commands.Delete
 {
-    internal class DeleteOrderCommandValidator
+    public class DeleteOrderCommandValidator : AbstractValidator<DeleteOrderCommand>
     {
+        public DeleteOrderCommandValidator()
+        {
+            RuleFor(x => x.OrderID)
+                    .GreaterThan(0).WithMessage("OrderID mora biti veći od 0.");
+        }
     }
 }

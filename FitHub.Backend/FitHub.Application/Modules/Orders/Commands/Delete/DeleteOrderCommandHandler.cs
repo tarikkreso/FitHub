@@ -10,18 +10,20 @@ namespace FitHub.Application.Modules.Orders.Commands.Delete
     {
         public async Task Handle(DeleteOrderCommand request, CancellationToken cancellationToken)
         {
-            var entity = await ctx.Orders
-                .FirstOrDefaultAsync(o => o.OrderID == request.OrderID && !o.IsDeleted, cancellationToken);
+            var order = await ctx.Orders
+                .FirstOrDefaultAsync(x => x.OrderID == request.OrderID, cancellationToken);
 
-            if (entity is null)
-                throw new MarketNotFoundException($"Order with ID {request.OrderID} not found.");
-
-            entity.IsDeleted = true;
-
-            foreach (var item in entity.Items)
+            if (order == null)
             {
-                item.IsDeleted = true;
+                throw new KeyNotFoundException($"Narudžba sa ID-em {request.OrderID} ne postoji.");
             }
+
+            if (order.IsDeleted)
+            {
+                throw new Exception("Ova narudžba je već obrisana.");
+            }
+
+            order.IsDeleted = true;
 
             await ctx.SaveChangesAsync(cancellationToken);
         }
