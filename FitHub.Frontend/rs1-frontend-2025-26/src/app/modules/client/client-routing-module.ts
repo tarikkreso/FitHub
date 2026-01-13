@@ -53,15 +53,18 @@ const routes: Routes = [
           component: CartPageComponent,
         },
         {
-          path: 'checkout',
-          component: CheckoutPageComponent,
-          canActivate: [myAuthGuard]
-        },
-        { 
-          path: 'checkout/success/:id', // :id je parametar koji primamo
-          component: OrderSuccessPageComponent,
-          canActivate: [myAuthGuard]
-        },
+              path: 'checkout',
+              component: CheckoutPageComponent,
+              canActivate: [myAuthGuard],
+              
+            }, 
+
+            {
+              path: 'checkout/success/:id', 
+              loadComponent: () => import('./order-success-page/order-success-page.component')
+                .then(m => m.OrderSuccessPageComponent)
+            },
+                  
         // default client route → /admin/products
         {
           path: '',

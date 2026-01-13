@@ -1,11 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
 import { CartItemViewModel } from '../../../api-services/cart/cart-api.models';
 import { CreateOrderCommand } from '../../../api-services/orders/orders-api.models';
+import { ToasterService } from '../../../core/services/toaster.service';
+import { DialogHelperService } from '../../shared/services/dialog-helper.service';
 
 @Component({
   selector: 'app-checkout',
@@ -19,6 +21,8 @@ export class CheckoutPageComponent implements OnInit {
   private orderService = inject(OrdersApiService);
   private cartService = inject(CartApiService);
   private router = inject(Router);
+  private toaster = inject(ToasterService);
+  private route = inject(ActivatedRoute);
 
   checkoutForm!: FormGroup;
   isSubmitting = false;
@@ -44,6 +48,7 @@ export class CheckoutPageComponent implements OnInit {
          this.totalAmount = active.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
          
          if (active.length === 0) {
+            this.toaster.error('Your cart is empty!');
             this.router.navigate(['/cart']);
          }
        }
@@ -65,8 +70,7 @@ export class CheckoutPageComponent implements OnInit {
         
         this.cartService.loadCart().subscribe();
         
-        alert('Narudžba uspješna! ID: ' + res.id);
-        this.router.navigate(['/checkout/success/',res.id]); 
+        this.router.navigate(['success', res.id], { relativeTo: this.route });
       },
       error: (err) => {
         console.error('Checkout error:', err);
