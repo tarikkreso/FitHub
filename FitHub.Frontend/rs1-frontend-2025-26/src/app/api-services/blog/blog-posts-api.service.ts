@@ -15,7 +15,7 @@ import { buildHttpParams } from '../../core/models/build-http-params';
   providedIn: 'root'
 })
 export class BlogPostsApiService {
-  private readonly baseUrl = `${environment.apiUrl}/BlogPosts`;
+  private readonly baseUrl = `${environment.apiUrl}/api/BlogPosts`;
   private http = inject(HttpClient);
 
   /**

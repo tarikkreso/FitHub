@@ -14,7 +14,7 @@ import { buildHttpParams } from '../../core/models/build-http-params';
   providedIn: 'root'
 })
 export class ReactionsApiService {
-  private readonly baseUrl = `${environment.apiUrl}/Reactions`;
+  private readonly baseUrl = `${environment.apiUrl}/api/Reactions`;
   private http = inject(HttpClient);
 
   /**
