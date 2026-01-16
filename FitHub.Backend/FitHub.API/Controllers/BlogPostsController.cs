@@ -3,6 +3,7 @@ using FitHub.Application.Modules.Blog.BlogPosts.Commands.Delete;
 using FitHub.Application.Modules.Blog.BlogPosts.Commands.Update;
 using FitHub.Application.Modules.Blog.BlogPosts.Queries.GetById;
 using FitHub.Application.Modules.Blog.BlogPosts.Queries.List;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FitHub.API.Controllers;
 
@@ -17,6 +18,7 @@ public sealed class BlogPostsController(ISender sender) : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id }, new { id });
     }
 
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<GetBlogPostByIdQueryDto>> GetById(int id, CancellationToken ct)
     {
@@ -24,6 +26,7 @@ public sealed class BlogPostsController(ISender sender) : ControllerBase
         return Ok(post);
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<PageResult<BlogPostListItemDto>>> List([FromQuery] ListBlogPostsQuery query, CancellationToken ct)
     {

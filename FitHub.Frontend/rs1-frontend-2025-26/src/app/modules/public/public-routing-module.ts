@@ -5,6 +5,8 @@ import { PublicLayoutComponent } from './public-layout/public-layout.component';
 import { SearchProductsComponent } from './search-products/search-products.component';
 import { ProgramsCatalogComponent } from './programs-catalog/programs-catalog.component';
 import { LandingPageComponent } from './landing-page/landing-page.component';
+import { BlogListComponent } from './blog/blog-list/blog-list.component';
+import { BlogDetailComponent } from './blog/blog-detail/blog-detail.component';
 
 const routes: Routes = [
   {
@@ -24,6 +26,16 @@ const routes: Routes = [
       // kasnije može i ovako:
       // { path: 'about', component: AboutComponent },
       // { path: 'contact', component: ContactComponent },
+      {
+        path: 'blog',
+        component: BlogListComponent,
+        pathMatch: 'full'
+      },
+      {
+        path: 'blog/:id',
+        component: BlogDetailComponent,
+        pathMatch: 'full'
+      },
 
       { path: '**', redirectTo: '' }
     ]
@@ -34,4 +46,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class PublicRoutingModule {}
+export class PublicRoutingModule { }
