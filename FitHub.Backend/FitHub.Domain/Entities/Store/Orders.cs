@@ -23,7 +23,7 @@ namespace FitHub.Domain.Entities.Store
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalAmount { get; set; }
 
-        public string Status { get; set; } = "Completed";
+        public string Status { get; set; } = "Pending";
 
         public bool IsDeleted { get; set; } = false;
         public string FirstName { get; set; }

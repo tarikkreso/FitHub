@@ -13,6 +13,7 @@ import {CustomTranslateLoader} from './core/services/custom-translate-loader';
 import {materialModules} from './modules/shared/material-modules';
 import {SharedModule} from './modules/shared/shared-module';
 import { RECAPTCHA_SETTINGS, RecaptchaModule, RecaptchaSettings } from 'ng-recaptcha';
+import {NgxStripeModule} from 'ngx-stripe';
 
 @NgModule({
   declarations: [
@@ -21,6 +22,7 @@ import { RECAPTCHA_SETTINGS, RecaptchaModule, RecaptchaSettings } from 'ng-recap
   imports: [
     RecaptchaModule,
     BrowserModule,
+    NgxStripeModule.forRoot('pk_test_51T1vPo2LCbuFvsAXVoOtTWqpcBJtnVlqhR0bIRWzGaR5v7p0QbbJW6Z5ZfuO6QRbesyg571t1lFpqukGvvCCFxFW003rPy1Jb2'),
     AppRoutingModule,
     TranslateModule.forRoot({
       loader: {

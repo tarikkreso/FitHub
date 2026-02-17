@@ -8,6 +8,9 @@ import { CartItemViewModel } from '../../../api-services/cart/cart-api.models';
 import { CreateOrderCommand } from '../../../api-services/orders/orders-api.models';
 import { ToasterService } from '../../../core/services/toaster.service';
 import { DialogHelperService } from '../../shared/services/dialog-helper.service';
+import { HttpClient } from '@angular/common/http';
+import { StripeService } from 'ngx-stripe';
+import { switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-checkout',
@@ -23,6 +26,8 @@ export class CheckoutPageComponent implements OnInit {
   private router = inject(Router);
   private toaster = inject(ToasterService);
   private route = inject(ActivatedRoute);
+  private http = inject(HttpClient);
+  private stripeService = inject(StripeService);
 
   checkoutForm!: FormGroup;
   isSubmitting = false;
@@ -57,26 +62,60 @@ export class CheckoutPageComponent implements OnInit {
 
   onSubmit(): void {
     if (this.checkoutForm.invalid) {
-      this.checkoutForm.markAllAsTouched(); 
+      this.checkoutForm.markAllAsTouched();
       return;
     }
-
+  
     this.isSubmitting = true;
     const command: CreateOrderCommand = this.checkoutForm.value;
-
+  
     this.orderService.create(command).subscribe({
-      next: (res) => {
-        console.log('Order created! ID:', res.id);
+      next: (newOrder) => {
+        console.log('Order created! ID:', newOrder.id);
         
-        this.cartService.loadCart().subscribe();
-        
-        this.router.navigate(['success', res.id], { relativeTo: this.route });
+        this.http.post<{ sessionId: string; url: string }>(
+          'https://localhost:7260/api/payment/create-checkout-session', 
+          newOrder.id 
+        ).subscribe({
+          next: (stripeResponse) => {
+            if (stripeResponse.url) {
+              window.location.href = stripeResponse.url;
+            }
+          },
+          error: (err) => {
+            console.error('Stripe error', err);
+            alert('Greška pri inicijalizaciji plaćanja.');
+            this.isSubmitting = false;
+          }
+        });
       },
       error: (err) => {
-        console.error('Checkout error:', err);
-        alert('Došlo je do greške prilikom naručivanja.');
+        console.error('Order error:', err);
+        alert('Greška pri kreiranju narudžbe.');
         this.isSubmitting = false;
       }
     });
-  }
+}
+
+initiateStripePayment(orderId: number) {
+  this.http.post<{ sessionId: string; url: string }>(
+    'https://localhost:7260/api/payment/create-checkout-session',
+    orderId 
+  ).subscribe({
+    next: (response) => {
+      if (response.url) {
+        window.location.href = response.url;
+      } else {
+         alert('Greška: Stripe nije vratio URL.');
+         this.isSubmitting = false;
+      }
+    },
+    error: (err) => {
+      console.error('Greška pri plaćanju:', err);
+      alert('Narudžba je spremljena, ali plaćanje nije uspjelo inicijalizirati.');
+      this.isSubmitting = false;
+     
+    }
+  });
+}
 }
