@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using FitHub.Domain.Entities.Identity;
 using FitHub.Infrastructure.Common;
 using FitHub.Application.Common.Interfaces;
+using Stripe;
 
 public partial class Program
 {
@@ -70,8 +71,8 @@ public partial class Program
                         .AllowAnyMethod());
             });
 
-           
 
+            StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
 
             var app = builder.Build();
             app.UseCors("AllowAngular");

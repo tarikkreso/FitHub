@@ -4,6 +4,11 @@ import {myAuthData, myAuthGuard} from './core/guards/my-auth-guard';
 
 const routes: Routes = [
   {
+    path: 'order-success/:id',
+    loadComponent: () => import('../app/modules/client/order-success-page/order-success-page.component')
+      .then(m => m.OrderSuccessPageComponent)
+  },
+  {
     path: 'admin',
     canActivate: [myAuthGuard],
     data: myAuthData({ requireAuth: true, requireAdmin: true }),

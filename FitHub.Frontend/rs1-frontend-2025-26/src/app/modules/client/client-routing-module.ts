@@ -16,6 +16,11 @@ import { OrderSuccessPageComponent } from './order-success-page/order-success-pa
 
 const routes: Routes = [
   {
+    path: 'order-success/:id',
+    loadComponent: () => import('./order-success-page/order-success-page.component')
+      .then(m => m.OrderSuccessPageComponent)
+  },
+  {
       path: '',
       component: ClientLayoutComponent,
       children: [
@@ -60,7 +65,7 @@ const routes: Routes = [
             }, 
 
             {
-              path: 'checkout/success/:id', 
+              path: 'order-success/:id', 
               loadComponent: () => import('./order-success-page/order-success-page.component')
                 .then(m => m.OrderSuccessPageComponent)
             },
