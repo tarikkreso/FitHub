@@ -14,6 +14,7 @@ import { RouterModule } from '@angular/router';
 import { FitnessPlanCardComponent } from './components/fitness-plan-card/fitness-plan-card/fitness-plan-card.component';
 import { FilterGroupComponent } from './components/filter-group/filter-group.component';
 import { SavedForLaterItemComponent } from './components/saved-for-later-item/saved-for-later-item.component';
+import { AiChatComponent } from './components/ai-chat/ai-chat.component';
 
 
 
@@ -26,7 +27,8 @@ import { SavedForLaterItemComponent } from './components/saved-for-later-item/sa
     FithubFooterComponent,
     FithubNavbarComponent,
     FilterGroupComponent,
-    SavedForLaterItemComponent
+    SavedForLaterItemComponent,
+    AiChatComponent
   ],
   imports: [
     CommonModule,
@@ -34,6 +36,7 @@ import { SavedForLaterItemComponent } from './components/saved-for-later-item/sa
     FormsModule,
     TranslatePipe,
     RouterModule,
+    FormsModule,
     FitnessPlanCardComponent,
     ...materialModules
   ],
@@ -51,6 +54,7 @@ import { SavedForLaterItemComponent } from './components/saved-for-later-item/sa
     FithubFooterComponent,
     FithubNavbarComponent,
     RouterModule,
+    AiChatComponent,
     FilterGroupComponent,
     FitnessPlanCardComponent,
     ...materialModules

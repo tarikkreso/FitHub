@@ -9,6 +9,7 @@ import { FitnessPlanCardComponent } from "../shared/components/fitness-plan-card
 import { LandingPageComponent } from './landing-page/landing-page.component';
 import { BlogListComponent } from './blog/blog-list/blog-list.component';
 import { BlogDetailComponent } from './blog/blog-detail/blog-detail.component';
+import { AiChatComponent } from '../shared/components/ai-chat/ai-chat.component';
 
 @NgModule({
   declarations: [
