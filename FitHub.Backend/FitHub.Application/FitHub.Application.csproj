@@ -21,4 +21,9 @@
     <ProjectReference Include="..\FitHub.Shared\FitHub.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Modules\AIChat\Commands\" />
+    <Folder Include="Modules\AIChat\Queries\" />
+  </ItemGroup>
+
 </Project>
