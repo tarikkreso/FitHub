@@ -29,7 +29,7 @@
 
     <div class="plan-price">€{{ fitnessPlan.price }}</div>
 
-    <button class="add-to-cart-btn" (click)="addToCart()">
+    <button class="add-to-cart-btn" (click)="addToCart(); $event.stopPropagation()">
       Add to Cart
       <i class="fas fa-shopping-bag"></i>
     </button>

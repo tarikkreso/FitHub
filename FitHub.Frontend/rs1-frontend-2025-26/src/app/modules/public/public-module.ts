@@ -10,6 +10,8 @@ import { LandingPageComponent } from './landing-page/landing-page.component';
 import { BlogListComponent } from './blog/blog-list/blog-list.component';
 import { BlogDetailComponent } from './blog/blog-detail/blog-detail.component';
 import { AiChatComponent } from '../shared/components/ai-chat/ai-chat.component';
+import { MatIconModule } from '@angular/material/icon';
+import { ProgramDetailsComponent } from './program-details/program-details.component';
 
 @NgModule({
   declarations: [
@@ -18,12 +20,14 @@ import { AiChatComponent } from '../shared/components/ai-chat/ai-chat.component'
     ProgramsCatalogComponent,
     LandingPageComponent,
     BlogListComponent,
-    BlogDetailComponent
+    BlogDetailComponent,
+    ProgramDetailsComponent
   ],
   imports: [
     SharedModule,
     PublicRoutingModule,
-    FitnessPlanCardComponent
+    FitnessPlanCardComponent,
+    MatIconModule
   ]
 })
 export class PublicModule { }

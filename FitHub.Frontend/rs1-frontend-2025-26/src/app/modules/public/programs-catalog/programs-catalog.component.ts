@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
 import { FilterGroup, FilterOption } from '../../shared/models/filter.model';
 import { FilterGroupComponent } from '../../shared/components/filter-group/filter-group.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-programs-catalog',
@@ -49,6 +50,7 @@ export class ProgramsCatalogComponent implements OnInit {
 
   searchQuery = '';
   page=1;
+  private router = inject(Router);
 
   ngOnInit(): void {
     this.loadWorkouts();
@@ -70,6 +72,11 @@ export class ProgramsCatalogComponent implements OnInit {
       error: err => console.error('Error loading plans', err)
     });
   }
+
+  openProgram(id: number) {
+  console.log(id);
+  this.router.navigate(['/program-details',id]);
+}
 
   applyFilters() {
    const difficultyFilters = this.filterConfigs[0].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);

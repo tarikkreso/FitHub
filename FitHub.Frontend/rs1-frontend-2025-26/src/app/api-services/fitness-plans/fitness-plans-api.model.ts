@@ -17,7 +17,7 @@ export class ListFitnessPlansRequest extends BasePagedQuery {
 }
 
 export interface ListFitnessPlansQueryDto {
-  planid: number;
+  planID: number;
   title: string;
   description: string|null;
   difficulty:string|null;
