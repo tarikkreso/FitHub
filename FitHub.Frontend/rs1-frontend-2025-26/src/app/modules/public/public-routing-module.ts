@@ -7,6 +7,7 @@ import { ProgramsCatalogComponent } from './programs-catalog/programs-catalog.co
 import { LandingPageComponent } from './landing-page/landing-page.component';
 import { BlogListComponent } from './blog/blog-list/blog-list.component';
 import { BlogDetailComponent } from './blog/blog-detail/blog-detail.component';
+import { ProgramDetailsComponent } from './program-details/program-details.component';
 
 const routes: Routes = [
   {
@@ -34,6 +35,11 @@ const routes: Routes = [
       {
         path: 'blog/:id',
         component: BlogDetailComponent,
+        pathMatch: 'full'
+      },
+      {
+        path: 'program-details/:id',
+        component: ProgramDetailsComponent,
         pathMatch: 'full'
       },
 

@@ -67,11 +67,11 @@
 
     <div class="plans-grid-wrapper">
       <app-fitness-plan-card *ngFor="let plan of fitnessPlans | slice:0:5" 
-    [fitnessPlan]="plan"></app-fitness-plan-card>
+    [fitnessPlan]="plan" (click)="openProgram(plan.planID)" style="cursor: pointer"></app-fitness-plan-card>
     </div>
 
     <div class="plans-footer">
-      <a href="#" class="discover-link">
+      <a href="#programs" class="discover-link">
         DISCOVER MORE <span>→</span>
       </a>
     </div>

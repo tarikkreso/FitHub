@@ -65,7 +65,8 @@
       <!-- Cards -->
       <app-fitness-plan-card
         *ngFor="let plan of filteredWorkouts"
-        [fitnessPlan]="plan">
+        [fitnessPlan]="plan"
+        (click)="openProgram(plan.planID)" style="cursor: pointer">
       </app-fitness-plan-card>
 
     </section>
