@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
 
-public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx) : IRequestHandler<ListFitnessPlansQuery, PageResult<ListFitnessPlansQueryDto>>
+public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentUser user) : IRequestHandler<ListFitnessPlansQuery, PageResult<ListFitnessPlansQueryDto>>
 {
     public async Task<PageResult<ListFitnessPlansQueryDto>> Handle(ListFitnessPlansQuery request, CancellationToken ct)
     {
@@ -17,7 +17,16 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx) : IRequestHa
             query = query.Where(x => x.Title.ToLower().Contains(s) || (x.Description != null && x.Description.ToLower().Contains(s)));
         }
 
-        if (request.CenterID.HasValue)
+        if (user != null)
+        {
+            var centerId = user.CenterId;
+            if (centerId.HasValue)
+            {
+                query = query.Where(x => x.CenterID == centerId.Value);
+            }
+        }
+
+            if (request.CenterID.HasValue)
         {
             query = query.Where(x => x.CenterID == request.CenterID.Value);
         }

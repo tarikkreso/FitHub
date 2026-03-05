@@ -16,6 +16,11 @@ public interface IAppCurrentUser
     string? Email { get; }
 
     /// <summary>
+    /// ID fitness centra kojem korisnik pripada.
+    /// </summary>
+    int? CenterId { get; }
+
+    /// <summary>
     /// Indicates whether the user is logged in.
     /// </summary>
     //bool IsAuthenticated { get; }

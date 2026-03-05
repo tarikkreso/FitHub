@@ -34,6 +34,7 @@ public sealed class JwtTokenService : IJwtTokenService
             new(JwtRegisteredClaimNames.Sub, user.UserID.ToString()),
             new(ClaimTypes.NameIdentifier,   user.Name.ToString()),
             new(ClaimTypes.Email,            user.Email),
+            new("CenterId",       user.CenterID.ToString()),
             //new("is_admin",    user.IsAdmin.ToString().ToLowerInvariant()),
             //new("is_manager",  user.IsManager.ToString().ToLowerInvariant()),
             //new("is_employee", user.IsEmployee.ToString().ToLowerInvariant()),
