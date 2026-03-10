@@ -790,7 +790,13 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<int>("FitnessPlanID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("WishListID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("WishListItemsWishListItemID")
                         .HasColumnType("int");
 
                     b.HasKey("WishListItemID");
@@ -798,6 +804,8 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasIndex("FitnessPlanID");
 
                     b.HasIndex("WishListID");
+
+                    b.HasIndex("WishListItemsWishListItemID");
 
                     b.ToTable("WishListItems");
                 });
@@ -1446,6 +1454,11 @@ namespace FitHub.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("FitHub.Domain.Entities.Store.WishListItems", null)
+                        .WithMany("Items")
+                        .HasForeignKey("WishListItemsWishListItemID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("FitnessPlan");
 
                     b.Navigation("WishList");
@@ -1650,6 +1663,11 @@ namespace FitHub.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.Orders", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.WishListItems", b =>
                 {
                     b.Navigation("Items");
                 });

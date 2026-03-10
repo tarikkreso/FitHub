@@ -9,6 +9,7 @@ import { AuthApiService } from '../../../api-services/auth/auth-api.service';
 import { AddToCartCommand } from '../../../api-services/cart/cart-api.models';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
 import { DialogHelperService } from '../../shared/services/dialog-helper.service';
+import { FavoritesService } from '../../../api-services/favorites/favorites-api.service';
 
 @Component({
   selector: 'app-program-details',
@@ -47,6 +48,7 @@ onAddToCart() {
   private router = inject(Router);
   private fitnessPlansService = inject(FitnessPlansService);
   private modal = inject(ToasterService);
+  private wishlistsService = inject(FavoritesService);
 
   placeholderImage = '/images/planphoto.jpg'; 
   mockReviews = [
@@ -54,11 +56,45 @@ onAddToCart() {
     { userName: 'Emily R.', userAvatar: 'images/review2.png', rating: 4, text: 'Vježbe su super, ali mi fali malo više kardija.' }
   ];
 
-  ngOnInit(): void {
-     const planId = Number(this.route.snapshot.paramMap.get('id'));
+   planId!: number;
 
-    if (planId) {
-      this.loadProgram(planId);
+  ngOnInit(): void {
+     this.planId = Number(this.route.snapshot.paramMap.get('id'));
+
+    if (this.planId) {
+      this.loadProgram(this.planId);
+    }
+  }
+
+  isFavorite: boolean = false;
+  
+
+  checkIfFavorite(): void {
+    this.wishlistsService.getMyWishlist().subscribe({
+      next: (wishlist) => {
+        this.isFavorite = wishlist.some(item => item.fitnessPlanID === this.planId);
+      }
+    });
+  }
+
+  toggleWishlist(): void {
+    if (this.isFavorite) {
+      this.wishlistsService.remove(this.planId).subscribe({
+        next: () => {this.isFavorite = false;
+
+         },
+        error: (err) => console.error('Error while removing plan from wishlist', err)
+      });
+    } else {
+      this.wishlistsService.add(this.planId).subscribe({
+        next: () => {this.isFavorite = true;
+          this.toaster.success("Fitness plan added to wishlist", 2);
+        },
+        error: (err) => {
+          console.error('Error while adding plan to wishlist', err);
+          this.toaster.error("Error while adding fitness plan to wishlist", err);
+        }
+      });
     }
   }
 
