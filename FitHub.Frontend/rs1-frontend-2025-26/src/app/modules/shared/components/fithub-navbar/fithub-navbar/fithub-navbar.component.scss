@@ -170,3 +170,18 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Poluprozirna tamna boja
     color: #f97316; // FitHub narandžasta boja na hover
   }
 }
+
+.wishlist-btn {
+  background: transparent;
+  border: none;
+  color: white; // Prilagodi boju ako su ti ikonice drugačije boje u defaultnom stanju
+  font-size: 1.2rem;
+  cursor: pointer;
+  margin-right: 15px; // Razmak između srca i korpe
+  transition: color 0.2s ease-in-out, transform 0.2s;
+
+  &:hover {
+    color: #f97316; // FitHub narandžasta boja
+    transform: scale(1.1); // Blago povećanje na hover
+  }
+}

@@ -13,6 +13,7 @@ import { LandingPageComponent } from '../public/landing-page/landing-page.compon
 import { CheckoutPageComponent } from './checkout/checkout.component';
 import { myAuthGuard } from '../../core/guards/my-auth-guard';
 import { OrderSuccessPageComponent } from './order-success-page/order-success-page.component';
+import { WishlistPageComponent } from './wishlist-page/wishlist-page.component';
 
 const routes: Routes = [
   {
@@ -56,6 +57,10 @@ const routes: Routes = [
         {
           path: 'cart',
           component: CartPageComponent,
+        },
+        {
+          path: 'wishlist',
+          component: WishlistPageComponent,
         },
         {
               path: 'checkout',
