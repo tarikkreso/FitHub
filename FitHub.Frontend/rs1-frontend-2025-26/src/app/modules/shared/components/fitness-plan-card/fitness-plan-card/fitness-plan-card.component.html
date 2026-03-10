@@ -2,8 +2,8 @@
   <div class="card-image-wrapper">
     <!-- <img [src]="'assets/images/plan-' + fitnessPlan.PlanID + '.jpg'" [alt]="fitnessPlan.Title" class="plan-image"> -->
      <img [src]="'/images/planphoto.jpg'" [alt]="fitnessPlan.Title" class="plan-image">
-    <button class="wishlist-btn">
-      <i class="far fa-heart"></i>
+    <button class="wishlist-btn" (click)="toggleWishlist($event)">
+      <i class="fa-heart" [ngClass]="isFavorite ? 'fas filled-heart' : 'far empty-heart'"></i>
     </button>
   </div>
 

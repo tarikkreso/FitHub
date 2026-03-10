@@ -24,7 +24,7 @@ namespace FitHub.Application.Modules.Wishlists.Commands.Remove
                 throw new KeyNotFoundException("This plan is not in your wishlist.");
             }
 
-            itemToRemove.IsDeleted = true;
+            ctx.WishListItems.Remove(itemToRemove);
             await ctx.SaveChangesAsync(cancellationToken);
         }
     }

@@ -63,16 +63,20 @@ onAddToCart() {
 
     if (this.planId) {
       this.loadProgram(this.planId);
+      this.checkIfFavorite();
     }
   }
 
-  isFavorite: boolean = false;
+  isFavorite!: boolean;
   
 
   checkIfFavorite(): void {
     this.wishlistsService.getMyWishlist().subscribe({
-      next: (wishlist) => {
-        this.isFavorite = wishlist.some(item => item.fitnessPlanID === this.planId);
+      next: (wishlist:any) => {
+        console.log(wishlist);
+        const itemsList = wishlist.items || wishlist;
+        this.isFavorite = itemsList.some((item:any) => item.fitnessPlanID === this.planId);
+      console.log("Is favorite ",this.isFavorite);
       }
     });
   }
@@ -80,15 +84,16 @@ onAddToCart() {
   toggleWishlist(): void {
     if (this.isFavorite) {
       this.wishlistsService.remove(this.planId).subscribe({
-        next: () => {this.isFavorite = false;
-
+        next: () => {
+          this.isFavorite = false;
+          this.toaster.success("Fitness plan removed from wishlist");
          },
         error: (err) => console.error('Error while removing plan from wishlist', err)
       });
     } else {
       this.wishlistsService.add(this.planId).subscribe({
         next: () => {this.isFavorite = true;
-          this.toaster.success("Fitness plan added to wishlist", 2);
+          this.toaster.success("Fitness plan added to wishlist");
         },
         error: (err) => {
           console.error('Error while adding plan to wishlist', err);
