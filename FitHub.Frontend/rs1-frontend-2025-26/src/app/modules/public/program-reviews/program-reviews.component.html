@@ -35,7 +35,7 @@
     </button>
   </div>
 
-  <div class="review-list" *if="reviews.length > 0; else noReviews">
+  <div class="review-list" *ngIf="reviews.length > 0; else noReviews">
     <div class="review-card" *ngFor="let review of reviews">
       <div class="review-avatar">
         <div class="avatar-circle">{{ review.userName.charAt(0) | uppercase }}</div>

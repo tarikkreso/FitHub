@@ -14,26 +14,16 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
             var centerId = user.CenterId;
 
             bool hasPurchased = await ctx.Orders
-                .AnyAsync(o => o.UserID == userId
-                            && !o.IsDeleted
-                            && o.Items.Any(i => i.FitnessPlanID == request.FitnessPlanID),
-                          cancellationToken);
+                                        .Where(o => o.UserID == userId && !o.IsDeleted)
+                                        .SelectMany(o => o.Items) 
+                                        .AnyAsync(i => i.FitnessPlanID == request.FitnessPlanID, cancellationToken);
 
             if (!hasPurchased)
             {
                 throw new InvalidOperationException("Ne možete ostaviti recenziju za program koji niste prethodno kupili.");
             }
 
-            bool alreadyReviewed = await ctx.Reviews
-                .AnyAsync(r => r.UserID == userId
-                            && r.FitnessPlanID == request.FitnessPlanID
-                            && !r.IsDeleted,
-                          cancellationToken);
-
-            if (alreadyReviewed)
-            {
-                throw new InvalidOperationException("Već ste ostavili recenziju za ovaj program.");
-            }
+         
 
             var review = new Domain.Entities.Training.Reviews
             {
@@ -45,7 +35,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
                 CreatedAtUTC = DateTime.UtcNow,
                 IsDeleted = false
             };
-
+            Console.WriteLine(review);
             ctx.Reviews.Add(review);
             await ctx.SaveChangesAsync(cancellationToken);
 

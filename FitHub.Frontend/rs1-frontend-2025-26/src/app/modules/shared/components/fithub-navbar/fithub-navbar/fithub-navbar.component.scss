@@ -156,3 +156,17 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Poluprozirna tamna boja
     display: none; // Sakrij meni na mobitelu (obično ide u burger)
   }
 }
+
+.logout-btn {
+  background: transparent;
+  border: none;
+  color: white; // ili koja je već boja ikonica u tvom navbaru
+  font-size: 1.2rem;
+  cursor: pointer;
+  margin-left: 1rem;
+  transition: color 0.2s;
+
+  &:hover {
+    color: #f97316; // FitHub narandžasta boja na hover
+  }
+}

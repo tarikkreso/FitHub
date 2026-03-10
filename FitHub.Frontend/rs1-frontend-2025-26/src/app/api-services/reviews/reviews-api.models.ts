@@ -42,7 +42,6 @@ export interface CreateReviewCommand {
   rating: number;
   comment?: string | null;
   fitnessPlanID: number;
-  centerID: number;
 }
 
 /**

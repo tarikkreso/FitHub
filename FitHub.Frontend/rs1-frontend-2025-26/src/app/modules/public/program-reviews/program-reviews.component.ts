@@ -34,6 +34,7 @@ export class ProgramReviewsComponent implements OnInit {
       next: (data) => this.reviews = data,
       error: (err) => console.error('Greška pri učitavanju recenzija', err)
     });
+    console.log("Reviews: ",this.reviews);
   }
 
   setRating(rating: number): void {
@@ -50,9 +51,10 @@ export class ProgramReviewsComponent implements OnInit {
     const request = {
       rating: this.newRating,
       comment: this.newComment,
-      fitnessPlanID: this.planId,
-      centerID: this.centerId
+      fitnessPlanID: this.planId
     };
+
+    console.log(request);
 
     this.reviewsService.create(request).subscribe({
       next: () => {

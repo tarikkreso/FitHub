@@ -10,7 +10,7 @@ import { CreateReviewCommand, GetReviewByIdQueryDto, GetReviewsByPlanIdQueryDto,
   providedIn: 'root'
 })
 export class ReviewsApiService {
-  private readonly baseUrl = `${environment.apiUrl}/Reviews`;
+  private readonly baseUrl = `${environment.apiUrl}/api/Reviews`;
   private http = inject(HttpClient);
 
   list(request?: ListReviewsRequest): Observable<ListReviewsResponse> {
