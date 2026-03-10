@@ -20,16 +20,26 @@
 </div>
 
       <div class="action-row">
-        <div class="price">€{{ program.price }}</div>
-        <div class="actions">
-          <button class="btn-primary" (click)="onAddToCart()">
-            Add to Cart <i class="icon-cart"></i>
-          </button>
-          <button class="wishlist-btn" (click)="toggleWishlist()" >
-  <i class="fa-heart" [ngClass]="isFavorite ? 'fas filled-heart' : 'far empty-heart'"></i>
-</button>
-        </div>
-      </div>
+  <div class="price">€{{ program.price }}</div>
+  <div class="actions">
+    
+    <button class="btn-primary" 
+            [class.in-cart]="isInCart" 
+            [disabled]="isInCart" 
+            (click)="onAddToCart()">
+      <ng-container *ngIf="!isInCart">
+        Add to Cart <i class="icon-cart"></i>
+      </ng-container>
+      <ng-container *ngIf="isInCart">
+        Already in cart
+      </ng-container>
+    </button>
+
+    <button class="wishlist-btn" (click)="toggleWishlist()">
+      <i class="fa-heart" [ngClass]="isFavorite ? 'fas filled-heart' : 'far empty-heart'"></i>
+    </button>
+  </div>
+</div>
 
       <div class="program-description" [innerHTML]="program.description"></div>
 

@@ -26,6 +26,10 @@
 
       <ng-container *ngIf="isAuthenticated()">
 
+        <button class="wishlist-btn" routerLink="/client/wishlist" title="My Wishlist">
+          <i class="far fa-heart"></i>
+        </button>
+
         <button class="cart-btn" routerLink="/client/cart">
           <i class="fas fa-shopping-bag"></i>
           <span class="badge" *ngIf="(cartCount$ | async) as count">

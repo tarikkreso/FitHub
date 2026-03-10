@@ -25,6 +25,7 @@ namespace FitHub.Domain.Entities.Training
         public required bool IsDeleted { get; set; }
         public required DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
         public DateTime? ModifiedAtUtc { get; set; }
+        public ICollection<Reviews> Reviews { get; set; } = new List<Reviews>();
 
     }
 }

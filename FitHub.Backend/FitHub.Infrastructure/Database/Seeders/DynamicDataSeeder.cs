@@ -22,7 +22,8 @@ public static class DynamicDataSeeder
         await SeedUserRoles(context);
        
         // await SeedProductCategoriesAsync(context);
-        // await SeedUsersAsync(context);
+        await SeedUsersAsync(context);
+        await SeedFitnessPlansAsync(context);
     }
 
     private static async Task SeedFitnessPlanTypes(DatabaseContext context)
@@ -144,15 +145,21 @@ public static class DynamicDataSeeder
 
         var hasher = new PasswordHasher<MarketUserEntity>();
 
-        var admin = new MarketUserEntity
+        var defaultUser = new Users
         {
-            Email = "admin@market.local",
-            PasswordHash = hasher.HashPassword(null!, "Admin123!"),
-            IsAdmin = true,
-            IsEnabled = true,
+            Email = "string@string.com",
+            PasswordHash = hasher.HashPassword(null!, "@String123"),
+            Name="String",
+            RoleID = 1,
+            CenterID=1,
+            Surname="String",
+            Gender=true,
+            IsDeleted=false,
+            Status="Active"
         };
 
-        var user = new MarketUserEntity
+        /*
+       var user = new MarketUserEntity
         {
             Email = "manager@market.local",
             PasswordHash = hasher.HashPassword(null!, "User123!"),
@@ -174,12 +181,112 @@ public static class DynamicDataSeeder
             IsEmployee = true,
             IsEnabled = true,
         };
+        */
 
         // Add MarketUserEntity instances to the model using the non-typed Set<> API to avoid confusion
         // with the domain `Users` type which is used elsewhere in the codebase.
-        context.Set<MarketUserEntity>().AddRange(admin, user, dummyForSwagger, dummyForTests);
+        context.Set<Users>().AddRange(defaultUser);
         await context.SaveChangesAsync();
 
-        Console.WriteLine("✅ Dynamic seed: demo users added (MarketUserEntity).");
+        Console.WriteLine("✅ Dynamic seed: demo users added (Users).");
+    }
+
+    private static async Task SeedFitnessPlansAsync(DatabaseContext context)
+    {
+        if (!await context.FitnessPlans.AnyAsync())
+        {
+            var plans = new List<FitnessPlans>
+            {
+                new FitnessPlans
+                {
+                    Title = "Ultimate Fat Burner",
+                    Description = "High-intensity cardio program designed to maximize calorie burn and improve cardiovascular endurance. Great for quick weight loss.",
+                    Difficulty = "Intermediate",
+                    Price = 29.99f,
+                    DailyDurationInMinutes = 45,
+                    DurationInWeeks = 4,
+                    ReviewsNumber = 0,
+                    AverageRating = 0f,
+                    CenterID = 1, // Veže se za "Arena fitness centar"
+                    FitnessPlanTypeID = 4, // "Weight Loss Program"
+                    UserID = 1, // Veže se za "String" usera kojeg si seedao
+                    IsDeleted = false,
+                    CreatedAtUtc = DateTime.UtcNow
+                },
+                new FitnessPlans
+                {
+                    Title = "Strength Foundations",
+                    Description = "Perfect for beginners. Learn the basics of weightlifting, form, and build a solid foundation of core and functional strength.",
+                    Difficulty = "Beginner",
+                    Price = 19.99f,
+                    DailyDurationInMinutes = 30,
+                    DurationInWeeks = 6,
+                    ReviewsNumber = 0,
+                    AverageRating = 0f,
+                    CenterID = 2, // Veže se za "Perfect Fit Gym"
+                    FitnessPlanTypeID = 2, // "Strength Training"
+                    UserID = 1,
+                    IsDeleted = false,
+                    CreatedAtUtc = DateTime.UtcNow
+                },
+                new FitnessPlans
+                {
+                    Title = "Advanced Muscle Mass",
+                    Description = "Hypertrophy focused program for experienced lifters. Split routines targeting every muscle group for maximum muscle gain.",
+                    Difficulty = "Advanced",
+                    Price = 49.99f,
+                    DailyDurationInMinutes = 60,
+                    DurationInWeeks = 8,
+                    ReviewsNumber = 0,
+                    AverageRating = 0f,
+                    CenterID = 1,
+                    FitnessPlanTypeID = 5, // "Muscle Gain Program"
+                    UserID = 1,
+                    IsDeleted = false,
+                    CreatedAtUtc = DateTime.UtcNow
+                },
+                new FitnessPlans
+                {
+                    Title = "Morning Mobility & Yoga",
+                    Description = "Start your day right. This program focuses on dynamic stretching, mobility work, and yoga flows to improve overall flexibility.",
+                    Difficulty = "Beginner",
+                    Price = 15.00f,
+                    DailyDurationInMinutes = 20,
+                    DurationInWeeks = 4,
+                    ReviewsNumber = 0,
+                    AverageRating = 0f,
+                    CenterID = 2,
+                    FitnessPlanTypeID = 3, // "Flexibility & Mobility"
+                    UserID = 1,
+                    IsDeleted = false,
+                    CreatedAtUtc = DateTime.UtcNow
+                },
+                new FitnessPlans
+                {
+                    Title = "Marathon Prep Protocol",
+                    Description = "Intensive long-distance running preparation. Includes sprint intervals, tempo runs, and recovery techniques.",
+                    Difficulty = "Advanced",
+                    Price = 39.99f,
+                    DailyDurationInMinutes = 60,
+                    DurationInWeeks = 12,
+                    ReviewsNumber = 0,
+                    AverageRating = 0f,
+                    CenterID = 1,
+                    FitnessPlanTypeID = 1, // "Cardio Endurance"
+                    UserID = 1,
+                    IsDeleted = false,
+                    CreatedAtUtc = DateTime.UtcNow
+                }
+            };
+
+            context.FitnessPlans.AddRange(plans);
+            await context.SaveChangesAsync();
+
+            Console.WriteLine($"✅ Dynamic seed: {plans.Count} fitness plans added.");
+        }
+        else
+        {
+            Console.WriteLine("ℹ️ Dynamic seed: fitness plans already present, skipping.");
+        }
     }
 }

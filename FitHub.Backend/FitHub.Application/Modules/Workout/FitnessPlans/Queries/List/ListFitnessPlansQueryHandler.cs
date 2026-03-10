@@ -26,7 +26,7 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentU
             }
         }
 
-            if (request.CenterID.HasValue)
+        if (request.CenterID.HasValue)
         {
             query = query.Where(x => x.CenterID == request.CenterID.Value);
         }
@@ -62,7 +62,7 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentU
             query = query.Where(x => x.CreatedAtUtc <= request.CreatedTo.Value);
         }
 
-        if(!string.IsNullOrWhiteSpace(request.OrderBy))
+        if (!string.IsNullOrWhiteSpace(request.OrderBy))
         {
             query = request.OrderBy switch
             {
@@ -70,11 +70,12 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentU
                 "price_desc" => query.OrderByDescending(fp => fp.Price),
                 "date_asc" => query.OrderBy(fp => fp.CreatedAtUtc),
                 "date_desc" => query.OrderByDescending(fp => fp.CreatedAtUtc),
-                _ => query.OrderBy(fp => fp.Title)   // relevance fallback
+                _ => query.OrderBy(fp => fp.Title)   
             };
-        } else
+        }
+        else
         {
-            query=query.OrderBy(fp => fp.PlanID);
+            query = query.OrderBy(fp => fp.PlanID);
         }
 
         var dtoQuery = query
@@ -87,8 +88,8 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentU
                 Price = x.Price,
                 DailyDurationInMinutes = x.DailyDurationInMinutes,
                 DurationInWeeks = x.DurationInWeeks,
-                ReviewsNumber = x.ReviewsNumber,
-                AverageRating = x.AverageRating,
+                ReviewsNumber = x.Reviews.Count(r => !r.IsDeleted),
+                AverageRating = x.Reviews.Where(r => !r.IsDeleted).Average(r => (float?)r.Rating),
                 CenterID = x.CenterID,
                 FitnessPlanTypeID = x.FitnessPlanTypeID,
                 UserID = x.UserID,

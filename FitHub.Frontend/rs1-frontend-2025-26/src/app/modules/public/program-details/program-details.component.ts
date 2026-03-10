@@ -19,26 +19,6 @@ import { FavoritesService } from '../../../api-services/favorites/favorites-api.
 })
 export class ProgramDetailsComponent implements OnInit {
  
-onAddToCart() {
-   if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/auth/login']);
-      return;
-    }
-  const payload:AddToCartCommand = {
-    fitnessPlanID: this.program!.planID,
-    quantity: 1
-  }
-   this.cartService.addToCart(payload).subscribe({
-          next: (cartItemId) => {
-            console.log('✅ Fitness plan added to cart with item ID:', cartItemId);
-            this.modal.success('Fitness plan added to cart!');
-            },
-          error: (error) => {
-            console.error('❌ Error adding fitness plan to cart:', error);
-            this.modal.error('Failed to add fitness plan to cart.');
-          }
-        });
-}
   program: ListFitnessPlansQueryDto | null = null;
   private authService=inject(AuthFacadeService);
   relatedPrograms: ListFitnessPlansQueryDto[] = [];
@@ -64,11 +44,22 @@ onAddToCart() {
     if (this.planId) {
       this.loadProgram(this.planId);
       this.checkIfFavorite();
+      this.checkIfInCart();
     }
   }
 
   isFavorite!: boolean;
-  
+  isInCart: boolean = false;
+
+  checkIfInCart(): void {
+    this.cartService.loadCart().subscribe({
+      next: (response: any) => {
+        const cartItems = response?.cartItems || [];
+        this.isInCart = cartItems.some((item: any) => item.fitnessPlanID === this.planId);
+      },
+      error: (err) => console.error('Error checking cart status:', err)
+    });
+  }
 
   checkIfFavorite(): void {
     this.wishlistsService.getMyWishlist().subscribe({
@@ -119,5 +110,34 @@ onAddToCart() {
   getStars(rating: number | null): number[] {
     if (!rating) return [];
     return Array(Math.floor(rating)).fill(0);
+  }
+
+  onAddToCart() {
+    if (!this.authService.isAuthenticated()) {
+      this.router.navigate(['/auth/login']);
+      return;
+    }
+
+    if (this.isInCart) {
+      this.modal.info('This fitness plan is already in your cart.');
+      return;
+    }
+
+    const payload: AddToCartCommand = {
+      fitnessPlanID: this.program!.planID,
+      quantity: 1
+    };
+
+    this.cartService.addToCart(payload).subscribe({
+      next: (cartItemId) => {
+        console.log('✅ Fitness plan added to cart with item ID:', cartItemId);
+        this.modal.success('Fitness plan added to cart!');
+        this.isInCart = true; 
+      },
+      error: (error) => {
+        console.error('❌ Error adding fitness plan to cart:', error);
+        this.modal.error('Failed to add fitness plan to cart.');
+      }
+    });
   }
 }

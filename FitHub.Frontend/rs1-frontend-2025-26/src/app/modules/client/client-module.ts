@@ -8,6 +8,8 @@ import { FitnessPlanCardComponent } from '../shared/components/fitness-plan-card
 import { materialModules } from '../shared/material-modules';
 import { CheckoutPageComponent } from './checkout/checkout.component';
 import { OrderSuccessPageComponent } from './order-success-page/order-success-page.component';
+import { WishlistItemComponent } from './wishlist-item/wishlist-item.component';
+import { WishlistPageComponent } from './wishlist-page/wishlist-page.component';
 
 
 @NgModule({

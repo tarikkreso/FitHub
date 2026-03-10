@@ -29,9 +29,19 @@
 
     <div class="plan-price">€{{ fitnessPlan.price }}</div>
 
-    <button class="add-to-cart-btn" (click)="addToCart(); $event.stopPropagation()">
-      Add to Cart
-      <i class="fas fa-shopping-bag"></i>
+    <button class="add-to-cart-btn" 
+            [class.in-cart]="isInCart" 
+            [disabled]="isInCart" 
+            (click)="addToCart(); $event.stopPropagation()">
+      
+      <ng-container *ngIf="!isInCart">
+        Add to Cart <i class="fas fa-shopping-bag"></i>
+      </ng-container>
+      
+      <ng-container *ngIf="isInCart">
+        Already in cart <i class="fas fa-check"></i>
+      </ng-container>
+
     </button>
   </div>
 </div>
