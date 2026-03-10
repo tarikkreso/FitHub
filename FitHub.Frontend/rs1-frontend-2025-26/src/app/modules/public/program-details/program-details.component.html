@@ -22,7 +22,7 @@
       <div class="action-row">
         <div class="price">€{{ program.price }}</div>
         <div class="actions">
-          <button class="btn-primary">
+          <button class="btn-primary" (click)="onAddToCart()">
             Add to Cart <i class="icon-cart"></i>
           </button>
           <button class="btn-icon-outline">
@@ -39,34 +39,11 @@
         <i class="icon-email"></i>
       </div>
 
-      <div class="reviews-section">
-        <h2>Reviews</h2>
-        <div class="reviews-header">
-          <span class="rating-large"><i class="icon-star outline"></i> {{ program.averageRating || 0 }}</span>
-          <span class="reviews-total">Based on {{ program.reviewsNumber || 0 }} reviews</span>
-        </div>
-
-        <div class="add-review-box">
-          <input type="text" placeholder="Sign in to write a review" readonly />
-        </div>
-
-        <div class="review-list">
-          <div class="review-card" *ngFor="let review of mockReviews">
-            <div class="review-avatar">
-              <img [src]="review.userAvatar" [alt]="review.userName">
-              <span class="review-name">{{ review.userName }}</span>
-            </div>
-            <div class="review-content">
-              <div class="review-stars">
-                <i class="icon-star solid" *ngFor="let star of getStars(review.rating)"></i>
-              </div>
-              <p class="review-text">{{ review.text }}</p>
-            </div>
-          </div>
-        </div>
-
-        <button class="btn-load-more">Load more</button>
-      </div>
+     <app-program-reviews 
+        *ngIf="program" 
+        [planId]="program.planID" 
+        [centerId]="program.centerId">
+    </app-program-reviews>
     </div>
 
     <aside class="sidebar">

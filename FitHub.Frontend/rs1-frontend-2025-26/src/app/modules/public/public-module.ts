@@ -12,6 +12,8 @@ import { BlogDetailComponent } from './blog/blog-detail/blog-detail.component';
 import { AiChatComponent } from '../shared/components/ai-chat/ai-chat.component';
 import { MatIconModule } from '@angular/material/icon';
 import { ProgramDetailsComponent } from './program-details/program-details.component';
+import { ProgramReviewsComponent } from './program-reviews/program-reviews.component';
+import { UpperCasePipe } from '@angular/common';
 
 @NgModule({
   declarations: [
@@ -21,13 +23,15 @@ import { ProgramDetailsComponent } from './program-details/program-details.compo
     LandingPageComponent,
     BlogListComponent,
     BlogDetailComponent,
-    ProgramDetailsComponent
+    ProgramDetailsComponent,
+    ProgramReviewsComponent
   ],
   imports: [
     SharedModule,
     PublicRoutingModule,
     FitnessPlanCardComponent,
-    MatIconModule
+    MatIconModule,
+    UpperCasePipe
   ]
 })
 export class PublicModule { }

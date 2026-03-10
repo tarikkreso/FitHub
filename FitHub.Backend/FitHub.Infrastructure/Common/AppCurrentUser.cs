@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using FitHub.Application.Abstractions;
+using FitHub.Domain.Entities.Identity;
 
 namespace FitHub.Infrastructure.Common;
 
@@ -19,6 +20,15 @@ public sealed class AppCurrentUser(IHttpContextAccessor httpContextAccessor)
 
     public string? Email =>
         _user?.FindFirstValue(ClaimTypes.Email);
+
+    public int? CenterId
+    {
+        get
+        {
+            var value = _user?.FindFirst("CenterId")?.Value;
+            return int.TryParse(value, out int id) ? id : null;
+        }
+    }
 
     //public bool IsAuthenticated =>
     //    _user?.Identity?.IsAuthenticated ?? false;
