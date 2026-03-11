@@ -7,7 +7,9 @@ using Microsoft.AspNetCore.Identity;
 using FitHub.Domain.Entities.Identity;
 using FitHub.Infrastructure.Common;
 using FitHub.Application.Common.Interfaces;
+using Microsoft.Extensions.ML;
 using Stripe;
+using FitHub.Application.Modules.MachineLearning.Models;
 
 public partial class Program
 {
@@ -46,7 +48,8 @@ public partial class Program
             // Optional: remove default providers to have only Serilog
             builder.Logging.ClearProviders();
 
-            
+            builder.Services.AddPredictionEnginePool<FitnessPlanRating, FitnessPlanPrediction>();
+   // .FromFile(modelName: "FitnessRecommender", filePath: "FitnessRecommender.zip", watchForChanges: true);
 
             // Registracija PasswordHashera za Users entitet
             builder.Services.AddScoped<IPasswordHasher<Users>, PasswordHasher<Users>>();
