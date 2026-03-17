@@ -24,6 +24,7 @@ public static class DynamicDataSeeder
         // await SeedProductCategoriesAsync(context);
         await SeedUsersAsync(context);
         await SeedFitnessPlansAsync(context);
+        await SeedReviewsAsync(context);
     }
 
     private static async Task SeedFitnessPlanTypes(DatabaseContext context)
@@ -138,146 +139,125 @@ public static class DynamicDataSeeder
     /// </summary>
     private static async Task SeedUsersAsync(DatabaseContext context)
     {
-        // Keep original MarketUserEntity seeding if needed (commented out) or adapt to your domain Users.
-
         if (await context.Users.AnyAsync())
             return;
 
         var hasher = new PasswordHasher<MarketUserEntity>();
 
-        var defaultUser = new Users
+        var users = new List<Users>
         {
-            Email = "string@string.com",
-            PasswordHash = hasher.HashPassword(null!, "@String123"),
-            Name="String",
-            RoleID = 1,
-            CenterID=1,
-            Surname="String",
-            Gender=true,
-            IsDeleted=false,
-            Status="Active"
+            new Users { Email = "string@string.com", PasswordHash = hasher.HashPassword(null!, "@String123"), Name="String", Surname="String", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
+            new Users { Email = "marko@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Marko", Surname="Marić", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
+            new Users { Email = "ana@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Ana", Surname="Anić", RoleID = 1, CenterID=2, Gender=false, IsDeleted=false, Status="Active" },
+            new Users { Email = "ivan@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Ivan", Surname="Ivanić", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
+            new Users { Email = "jasmina@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Jasmina", Surname="Jasić", RoleID = 1, CenterID=2, Gender=false, IsDeleted=false, Status="Active" }
         };
 
-        /*
-       var user = new MarketUserEntity
-        {
-            Email = "manager@market.local",
-            PasswordHash = hasher.HashPassword(null!, "User123!"),
-            IsManager = true,
-            IsEnabled = true,
-        };
-
-        var dummyForSwagger = new MarketUserEntity
-        {
-            Email = "string",
-            PasswordHash = hasher.HashPassword(null!, "string"),
-            IsEmployee = true,
-            IsEnabled = true,
-        };
-        var dummyForTests = new MarketUserEntity
-        {
-            Email = "test",
-            PasswordHash = hasher.HashPassword(null!, "test123"),
-            IsEmployee = true,
-            IsEnabled = true,
-        };
-        */
-
-        // Add MarketUserEntity instances to the model using the non-typed Set<> API to avoid confusion
-        // with the domain `Users` type which is used elsewhere in the codebase.
-        context.Set<Users>().AddRange(defaultUser);
+        context.Set<Users>().AddRange(users);
         await context.SaveChangesAsync();
 
-        Console.WriteLine("✅ Dynamic seed: demo users added (Users).");
+        Console.WriteLine($"✅ Dynamic seed: {users.Count} demo users added.");
     }
 
+    private static async Task SeedReviewsAsync(DatabaseContext context)
+    {
+        if (await context.Reviews.AnyAsync())
+        {
+            Console.WriteLine("ℹ️ Dynamic seed: reviews already present, skipping.");
+            return;
+        }
+
+        var users = await context.Users.Select(u => u.UserID).ToListAsync();
+
+        var plans = await context.FitnessPlans
+            .Select(p => new { p.PlanID, p.CenterID })
+            .ToListAsync();
+
+        if (!users.Any() || !plans.Any()) return;
+
+        var reviews = new List<Reviews>();
+        var random = new Random();
+
+        foreach (var userId in users)
+        {
+            var userPlans = plans.OrderBy(x => random.Next()).Take(8).ToList();
+
+            foreach (var plan in userPlans)
+            {
+                int rating = random.Next(3, 6);
+
+                reviews.Add(new Reviews
+                {
+                    UserID = userId,
+                    FitnessPlanID = plan.PlanID,
+                    CenterID = plan.CenterID,
+                    Rating = rating,
+                    Comment = $"Ovo je automatski generisana recenzija sa ocjenom {rating}.",
+                    CreatedAtUTC = DateTime.UtcNow,
+                    IsDeleted = false
+                });
+            }
+        }
+
+        context.Reviews.AddRange(reviews);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {reviews.Count} reviews added for ML training.");
+    }
     private static async Task SeedFitnessPlansAsync(DatabaseContext context)
     {
         if (!await context.FitnessPlans.AnyAsync())
         {
             var plans = new List<FitnessPlans>
-            {
-                new FitnessPlans
-                {
-                    Title = "Ultimate Fat Burner",
-                    Description = "High-intensity cardio program designed to maximize calorie burn and improve cardiovascular endurance. Great for quick weight loss.",
-                    Difficulty = "Intermediate",
-                    Price = 29.99f,
-                    DailyDurationInMinutes = 45,
-                    DurationInWeeks = 4,
-                    ReviewsNumber = 0,
-                    AverageRating = 0f,
-                    CenterID = 1, // Veže se za "Arena fitness centar"
-                    FitnessPlanTypeID = 4, // "Weight Loss Program"
-                    UserID = 1, // Veže se za "String" usera kojeg si seedao
-                    IsDeleted = false,
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new FitnessPlans
-                {
-                    Title = "Strength Foundations",
-                    Description = "Perfect for beginners. Learn the basics of weightlifting, form, and build a solid foundation of core and functional strength.",
-                    Difficulty = "Beginner",
-                    Price = 19.99f,
-                    DailyDurationInMinutes = 30,
-                    DurationInWeeks = 6,
-                    ReviewsNumber = 0,
-                    AverageRating = 0f,
-                    CenterID = 2, // Veže se za "Perfect Fit Gym"
-                    FitnessPlanTypeID = 2, // "Strength Training"
-                    UserID = 1,
-                    IsDeleted = false,
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new FitnessPlans
-                {
-                    Title = "Advanced Muscle Mass",
-                    Description = "Hypertrophy focused program for experienced lifters. Split routines targeting every muscle group for maximum muscle gain.",
-                    Difficulty = "Advanced",
-                    Price = 49.99f,
-                    DailyDurationInMinutes = 60,
-                    DurationInWeeks = 8,
-                    ReviewsNumber = 0,
-                    AverageRating = 0f,
-                    CenterID = 1,
-                    FitnessPlanTypeID = 5, // "Muscle Gain Program"
-                    UserID = 1,
-                    IsDeleted = false,
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new FitnessPlans
-                {
-                    Title = "Morning Mobility & Yoga",
-                    Description = "Start your day right. This program focuses on dynamic stretching, mobility work, and yoga flows to improve overall flexibility.",
-                    Difficulty = "Beginner",
-                    Price = 15.00f,
-                    DailyDurationInMinutes = 20,
-                    DurationInWeeks = 4,
-                    ReviewsNumber = 0,
-                    AverageRating = 0f,
-                    CenterID = 2,
-                    FitnessPlanTypeID = 3, // "Flexibility & Mobility"
-                    UserID = 1,
-                    IsDeleted = false,
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new FitnessPlans
-                {
-                    Title = "Marathon Prep Protocol",
-                    Description = "Intensive long-distance running preparation. Includes sprint intervals, tempo runs, and recovery techniques.",
-                    Difficulty = "Advanced",
-                    Price = 39.99f,
-                    DailyDurationInMinutes = 60,
-                    DurationInWeeks = 12,
-                    ReviewsNumber = 0,
-                    AverageRating = 0f,
-                    CenterID = 1,
-                    FitnessPlanTypeID = 1, // "Cardio Endurance"
-                    UserID = 1,
-                    IsDeleted = false,
-                    CreatedAtUtc = DateTime.UtcNow
-                }
-            };
+        {
+            // ==========================================================
+            // CENTER 1: Arena fitness centar (CenterID = 1)
+            // ==========================================================
+            new FitnessPlans { Title = "Ultimate Fat Burner", Description = "High-intensity cardio program designed to maximize calorie burn.", Difficulty = "Intermediate", Price = 29.99f, DailyDurationInMinutes = 45, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 4, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Advanced Muscle Mass", Description = "Hypertrophy focused program for experienced lifters.", Difficulty = "Advanced", Price = 49.99f, DailyDurationInMinutes = 60, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 5, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Marathon Prep Protocol", Description = "Intensive long-distance running preparation.", Difficulty = "Advanced", Price = 39.99f, DailyDurationInMinutes = 60, DurationInWeeks = 12, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 1, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "HIIT Cardio Blast", Description = "Short but intense intervals to skyrocket your metabolism.", Difficulty = "Intermediate", Price = 19.99f, DailyDurationInMinutes = 20, DurationInWeeks = 6, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 1, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Powerlifting Basics", Description = "Learn the big three: Squat, Bench, and Deadlift.", Difficulty = "Beginner", Price = 34.99f, DailyDurationInMinutes = 90, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 2, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Core Crusher", Description = "Build a solid foundation and visible abs in just weeks.", Difficulty = "Intermediate", Price = 14.99f, DailyDurationInMinutes = 15, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 2, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Yoga for Lifters", Description = "Increase your mobility and prevent injuries with targeted yoga.", Difficulty = "Beginner", Price = 24.99f, DailyDurationInMinutes = 30, DurationInWeeks = 6, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 3, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "30-Day Shred", Description = "A daily challenge to shed maximum weight in one month.", Difficulty = "Advanced", Price = 44.99f, DailyDurationInMinutes = 40, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 4, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Bulking Season", Description = "Eat big, lift big. A complete guide to gaining size.", Difficulty = "Intermediate", Price = 39.99f, DailyDurationInMinutes = 75, DurationInWeeks = 12, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 5, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Swimming Endurance", Description = "Pool-based workouts to build lung capacity and stamina.", Difficulty = "Intermediate", Price = 19.99f, DailyDurationInMinutes = 45, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 1, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Calisthenics Mastery", Description = "Master your bodyweight with pullups, dips, and muscle-ups.", Difficulty = "Advanced", Price = 29.99f, DailyDurationInMinutes = 60, DurationInWeeks = 10, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 2, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Posture Correction", Description = "Fix rounded shoulders and anterior pelvic tilt.", Difficulty = "Beginner", Price = 15.00f, DailyDurationInMinutes = 20, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 3, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Kettlebell Inferno", Description = "Dynamic kettlebell flows for fat loss and power.", Difficulty = "Intermediate", Price = 24.99f, DailyDurationInMinutes = 35, DurationInWeeks = 6, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 4, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Glute Builder", Description = "Targeted exercises for lower body strength and aesthetics.", Difficulty = "Intermediate", Price = 29.99f, DailyDurationInMinutes = 50, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 5, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Couch to 5K", Description = "The ultimate beginner running program.", Difficulty = "Beginner", Price = 9.99f, DailyDurationInMinutes = 30, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 1, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Olympic Weightlifting", Description = "Snatch and Clean & Jerk techniques for athletes.", Difficulty = "Advanced", Price = 59.99f, DailyDurationInMinutes = 90, DurationInWeeks = 12, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 2, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Active Recovery", Description = "Light movements to perform on your rest days.", Difficulty = "Beginner", Price = 12.99f, DailyDurationInMinutes = 20, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 3, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Low Impact Fat Loss", Description = "Joint-friendly exercises for sustainable weight loss.", Difficulty = "Beginner", Price = 19.99f, DailyDurationInMinutes = 40, DurationInWeeks = 6, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 4, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Lean Muscle Protocol", Description = "Gain muscle without the extra fat.", Difficulty = "Intermediate", Price = 34.99f, DailyDurationInMinutes = 60, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 5, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Iron Man Training", Description = "Swim, bike, and run. Prepare for the ultimate triathlon.", Difficulty = "Advanced", Price = 69.99f, DailyDurationInMinutes = 120, DurationInWeeks = 16, ReviewsNumber = 0, AverageRating = 0f, CenterID = 1, FitnessPlanTypeID = 1, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+
+            // ==========================================================
+            // CENTER 2: Perfect Fit Gym & Fitness (CenterID = 2)
+            // ==========================================================
+            new FitnessPlans { Title = "Strength Foundations", Description = "Learn the basics of weightlifting and form.", Difficulty = "Beginner", Price = 19.99f, DailyDurationInMinutes = 30, DurationInWeeks = 6, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 2, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Morning Mobility & Yoga", Description = "Dynamic stretching and yoga flows for flexibility.", Difficulty = "Beginner", Price = 15.00f, DailyDurationInMinutes = 20, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 3, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Sprint Interval Training", Description = "Explosive sprints to build speed and stamina.", Difficulty = "Advanced", Price = 24.99f, DailyDurationInMinutes = 25, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 1, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Upper Body Sculpt", Description = "Focus on chest, back, and arms definition.", Difficulty = "Intermediate", Price = 22.99f, DailyDurationInMinutes = 45, DurationInWeeks = 6, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 2, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Pilates Reformer At Home", Description = "Core stability and control using just a mat.", Difficulty = "Intermediate", Price = 29.99f, DailyDurationInMinutes = 40, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 3, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Keto Weight Loss", Description = "Workout routines designed to pair with a ketogenic diet.", Difficulty = "Intermediate", Price = 34.99f, DailyDurationInMinutes = 50, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 4, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Dumbbell Only Gains", Description = "Build mass at home using only a pair of dumbbells.", Difficulty = "Intermediate", Price = 19.99f, DailyDurationInMinutes = 45, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 5, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Rowing Endurance", Description = "Ergometer workouts for full-body cardiovascular health.", Difficulty = "Intermediate", Price = 14.99f, DailyDurationInMinutes = 30, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 1, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Functional Fitness", Description = "Train your body for daily activities and overall wellness.", Difficulty = "Beginner", Price = 18.99f, DailyDurationInMinutes = 35, DurationInWeeks = 6, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 2, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Stretching for Desk Workers", Description = "Relieve tension from sitting all day.", Difficulty = "Beginner", Price = 9.99f, DailyDurationInMinutes = 15, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 3, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Summer Slimdown", Description = "Get beach-ready with this high-paced fat burning routine.", Difficulty = "Intermediate", Price = 29.99f, DailyDurationInMinutes = 45, DurationInWeeks = 6, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 4, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Bodybuilder Split", Description = "Classic Bro-Split (Chest/Back/Legs/Arms/Shoulders).", Difficulty = "Advanced", Price = 39.99f, DailyDurationInMinutes = 60, DurationInWeeks = 12, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 5, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Trail Running Prep", Description = "Prepare your ankles and lungs for off-road running.", Difficulty = "Intermediate", Price = 24.99f, DailyDurationInMinutes = 50, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 1, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Strongman Basics", Description = "Heavy carries, holds, and odd-object lifting.", Difficulty = "Advanced", Price = 44.99f, DailyDurationInMinutes = 75, DurationInWeeks = 8, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 2, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Gymnastics Rings", Description = "Build incredible core strength with ring exercises.", Difficulty = "Advanced", Price = 34.99f, DailyDurationInMinutes = 45, DurationInWeeks = 10, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 3, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Extreme Weight Cut", Description = "Short-term aggressive protocol for combat sports weigh-ins.", Difficulty = "Advanced", Price = 49.99f, DailyDurationInMinutes = 90, DurationInWeeks = 2, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 4, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Arm Size Builder", Description = "Specialized block to add inches to your biceps and triceps.", Difficulty = "Intermediate", Price = 19.99f, DailyDurationInMinutes = 40, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 5, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Jump Rope Mastery", Description = "Cardio conditioning utilizing only a jump rope.", Difficulty = "Beginner", Price = 12.99f, DailyDurationInMinutes = 20, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 1, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "TRX Suspension Training", Description = "Full body workouts using TRX straps.", Difficulty = "Intermediate", Price = 29.99f, DailyDurationInMinutes = 45, DurationInWeeks = 6, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 2, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow },
+            new FitnessPlans { Title = "Deep Tissue Release", Description = "Foam rolling and myofascial release techniques.", Difficulty = "Beginner", Price = 14.99f, DailyDurationInMinutes = 20, DurationInWeeks = 4, ReviewsNumber = 0, AverageRating = 0f, CenterID = 2, FitnessPlanTypeID = 3, UserID = 1, IsDeleted = false, CreatedAtUtc = DateTime.UtcNow }
+        };
 
             context.FitnessPlans.AddRange(plans);
             await context.SaveChangesAsync();

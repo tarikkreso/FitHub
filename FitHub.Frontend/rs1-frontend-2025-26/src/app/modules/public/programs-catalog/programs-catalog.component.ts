@@ -3,6 +3,8 @@ import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness
 import { FilterGroup, FilterOption } from '../../shared/models/filter.model';
 import { FilterGroupComponent } from '../../shared/components/filter-group/filter-group.component';
 import { Router } from '@angular/router';
+import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
+import { ListFitnessPlansQueryDto } from '../../../api-services/fitness-plans/fitness-plans-api.model';
 
 @Component({
   selector: 'app-programs-catalog',
@@ -13,6 +15,10 @@ import { Router } from '@angular/router';
 export class ProgramsCatalogComponent implements OnInit {
   orderBy = 'relevance';
   fitnessPlansService = inject(FitnessPlansService);
+  private authService = inject(AuthFacadeService);
+
+  recommendedPlans: ListFitnessPlansQueryDto[] = [];
+  isLoadingRecommendations = false;
   filterConfigs: FilterGroup[] = [
     {
       title: 'Difficulty',
@@ -53,6 +59,9 @@ export class ProgramsCatalogComponent implements OnInit {
   private router = inject(Router);
 
   ngOnInit(): void {
+    if (this.authService.isAuthenticated()) {
+      this.loadRecommendations();
+    }
     this.loadWorkouts();
   }
 
@@ -70,6 +79,21 @@ export class ProgramsCatalogComponent implements OnInit {
         this.applyFilters();
       },
       error: err => console.error('Error loading plans', err)
+    });
+  }
+
+  loadRecommendations(): void {
+    this.isLoadingRecommendations = true;
+    this.fitnessPlansService.getRecommendations().subscribe({
+      next: (plans) => {
+        this.recommendedPlans = plans;
+        this.isLoadingRecommendations = false;
+        console.log('AI Preporuke učitane:', plans);
+      },
+      error: (err) => {
+        console.error('Greška pri učitavanju preporuka', err);
+        this.isLoadingRecommendations = false;
+      }
     });
   }
 

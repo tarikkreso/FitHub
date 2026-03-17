@@ -3,6 +3,7 @@ using FitHub.Application.Modules.Workout.FitnessPlans.Commands.Create;
 using FitHub.Application.Modules.Workout.FitnessPlans.Commands.Update;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.GetById;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
+using FitHub.Application.Modules.Workout.FitnessPlans.Queries.Recommendations;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -50,6 +51,16 @@ namespace FitHub.API.Controllers
         {
             await sender.Send(new DeleteFitnessPlanCommand { Id = id }, ct);
             return NoContent();
+        }
+
+        [HttpGet("recommendations")]
+        [Authorize] 
+        public async Task<ActionResult<List<ListFitnessPlansQueryDto>>> GetRecommendations(CancellationToken ct)
+        {
+            var query = new GetRecommendedPlansQuery { Count = 4 };
+            var result = await sender.Send(query, ct);
+
+            return Ok(result);
         }
     }
 }
