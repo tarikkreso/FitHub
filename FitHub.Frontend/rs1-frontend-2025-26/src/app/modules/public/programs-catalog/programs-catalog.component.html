@@ -53,6 +53,24 @@
 
     </div>
 
+    <div class="recommendations-section" *ngIf="recommendedPlans.length > 0">
+  
+  <div class="section-header">
+    <h2><i class="fas fa-magic" style="color: #f97316;"></i> Recommended for You</h2>
+    <p>Based on your wishlist, reviews, and programs you might like.</p>
+  </div>
+
+  <div class="plans-grid">
+    <app-fitness-plan-card 
+      *ngFor="let plan of recommendedPlans" 
+      [fitnessPlan]="plan"
+      (click)="openProgram(plan.planID)" style="cursor: pointer">
+    </app-fitness-plan-card>
+  </div>
+  
+  <hr class="divider">
+</div>
+
 
     <!-- ===== Grid of plans ===== -->
     <section class="plans-grid">

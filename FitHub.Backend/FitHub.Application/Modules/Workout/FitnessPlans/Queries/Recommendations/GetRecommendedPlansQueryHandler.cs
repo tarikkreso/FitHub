@@ -12,7 +12,8 @@ namespace FitHub.Application.Modules.Workout.FitnessPlans.Queries.Recommendation
     public sealed class GetRecommendedPlansQueryHandler(
         IAppDbContext ctx,
         IAppCurrentUser user,
-        PredictionEnginePool<FitnessPlanRating, FitnessPlanPrediction> predictionEngine) 
+        PredictionEnginePool<FitnessPlanRating, FitnessPlanPrediction> predictionEngine
+        ) 
         : IRequestHandler<GetRecommendedPlansQuery, List<ListFitnessPlansQueryDto>>
     {
         public async Task<List<ListFitnessPlansQueryDto>> Handle(GetRecommendedPlansQuery request, CancellationToken ct)

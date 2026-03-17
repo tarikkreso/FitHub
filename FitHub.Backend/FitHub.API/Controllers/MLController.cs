@@ -11,6 +11,7 @@ namespace FitHub.API.Controllers
     public class MLTrainingController(DatabaseContext ctx) : ControllerBase
     {
         [HttpPost("train")]
+        [AllowAnonymous]
         public async Task<IActionResult> TrainModel()
         {
             var ratings = await ctx.Reviews
@@ -30,17 +31,23 @@ namespace FitHub.API.Controllers
 
             IDataView trainingData = mlContext.Data.LoadFromEnumerable(ratings);
 
+            var dataProcessingPipeline = mlContext.Transforms.Conversion.MapValueToKey(
+                    outputColumnName: "UserIdEncoded", inputColumnName: nameof(FitnessPlanRating.UserId))
+                .Append(mlContext.Transforms.Conversion.MapValueToKey(
+                    outputColumnName: "PlanIdEncoded", inputColumnName: nameof(FitnessPlanRating.PlanId)));
+
             var options = new Microsoft.ML.Trainers.MatrixFactorizationTrainer.Options
             {
-                MatrixColumnIndexColumnName = nameof(FitnessPlanRating.UserId),
-                MatrixRowIndexColumnName = nameof(FitnessPlanRating.PlanId),
+                MatrixColumnIndexColumnName = "UserIdEncoded", 
+                MatrixRowIndexColumnName = "PlanIdEncoded",    
                 LabelColumnName = nameof(FitnessPlanRating.Label),
                 NumberOfIterations = 20,
                 ApproximationRank = 100
             };
 
-            var trainerEstimator = mlContext.Recommendation().Trainers.MatrixFactorization(options);
-            ITransformer model = trainerEstimator.Fit(trainingData);
+            var trainingPipeLine = dataProcessingPipeline.Append(mlContext.Recommendation().Trainers.MatrixFactorization(options));
+
+            ITransformer model = trainingPipeLine.Fit(trainingData);
 
             mlContext.Model.Save(model, trainingData.Schema, "FitnessRecommender.zip");
 

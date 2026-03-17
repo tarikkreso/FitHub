@@ -24,6 +24,7 @@ public static class DynamicDataSeeder
         // await SeedProductCategoriesAsync(context);
         await SeedUsersAsync(context);
         await SeedFitnessPlansAsync(context);
+        await SeedReviewsAsync(context);
     }
 
     private static async Task SeedFitnessPlanTypes(DatabaseContext context)
@@ -138,59 +139,71 @@ public static class DynamicDataSeeder
     /// </summary>
     private static async Task SeedUsersAsync(DatabaseContext context)
     {
-        // Keep original MarketUserEntity seeding if needed (commented out) or adapt to your domain Users.
-
         if (await context.Users.AnyAsync())
             return;
 
         var hasher = new PasswordHasher<MarketUserEntity>();
 
-        var defaultUser = new Users
+        var users = new List<Users>
         {
-            Email = "string@string.com",
-            PasswordHash = hasher.HashPassword(null!, "@String123"),
-            Name="String",
-            RoleID = 1,
-            CenterID=1,
-            Surname="String",
-            Gender=true,
-            IsDeleted=false,
-            Status="Active"
+            new Users { Email = "string@string.com", PasswordHash = hasher.HashPassword(null!, "@String123"), Name="String", Surname="String", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
+            new Users { Email = "marko@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Marko", Surname="Marić", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
+            new Users { Email = "ana@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Ana", Surname="Anić", RoleID = 1, CenterID=2, Gender=false, IsDeleted=false, Status="Active" },
+            new Users { Email = "ivan@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Ivan", Surname="Ivanić", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
+            new Users { Email = "jasmina@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Jasmina", Surname="Jasić", RoleID = 1, CenterID=2, Gender=false, IsDeleted=false, Status="Active" }
         };
 
-        /*
-       var user = new MarketUserEntity
-        {
-            Email = "manager@market.local",
-            PasswordHash = hasher.HashPassword(null!, "User123!"),
-            IsManager = true,
-            IsEnabled = true,
-        };
-
-        var dummyForSwagger = new MarketUserEntity
-        {
-            Email = "string",
-            PasswordHash = hasher.HashPassword(null!, "string"),
-            IsEmployee = true,
-            IsEnabled = true,
-        };
-        var dummyForTests = new MarketUserEntity
-        {
-            Email = "test",
-            PasswordHash = hasher.HashPassword(null!, "test123"),
-            IsEmployee = true,
-            IsEnabled = true,
-        };
-        */
-
-        // Add MarketUserEntity instances to the model using the non-typed Set<> API to avoid confusion
-        // with the domain `Users` type which is used elsewhere in the codebase.
-        context.Set<Users>().AddRange(defaultUser);
+        context.Set<Users>().AddRange(users);
         await context.SaveChangesAsync();
 
-        Console.WriteLine("✅ Dynamic seed: demo users added (Users).");
+        Console.WriteLine($"✅ Dynamic seed: {users.Count} demo users added.");
     }
 
+    private static async Task SeedReviewsAsync(DatabaseContext context)
+    {
+        if (await context.Reviews.AnyAsync())
+        {
+            Console.WriteLine("ℹ️ Dynamic seed: reviews already present, skipping.");
+            return;
+        }
+
+        var users = await context.Users.Select(u => u.UserID).ToListAsync();
+
+        var plans = await context.FitnessPlans
+            .Select(p => new { p.PlanID, p.CenterID })
+            .ToListAsync();
+
+        if (!users.Any() || !plans.Any()) return;
+
+        var reviews = new List<Reviews>();
+        var random = new Random();
+
+        foreach (var userId in users)
+        {
+            var userPlans = plans.OrderBy(x => random.Next()).Take(8).ToList();
+
+            foreach (var plan in userPlans)
+            {
+                int rating = random.Next(3, 6);
+
+                reviews.Add(new Reviews
+                {
+                    UserID = userId,
+                    FitnessPlanID = plan.PlanID,
+                    CenterID = plan.CenterID,
+                    Rating = rating,
+                    Comment = $"Ovo je automatski generisana recenzija sa ocjenom {rating}.",
+                    CreatedAtUTC = DateTime.UtcNow,
+                    IsDeleted = false
+                });
+            }
+        }
+
+        context.Reviews.AddRange(reviews);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {reviews.Count} reviews added for ML training.");
+    }
     private static async Task SeedFitnessPlansAsync(DatabaseContext context)
     {
         if (!await context.FitnessPlans.AnyAsync())
