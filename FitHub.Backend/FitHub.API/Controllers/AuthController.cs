@@ -1,4 +1,5 @@
-﻿using FitHub.Application.Modules.Auth.Commands.Login;
+﻿using FitHub.Application.Modules.Auth.Commands.ExternalLogin;
+using FitHub.Application.Modules.Auth.Commands.Login;
 using FitHub.Application.Modules.Auth.Commands.Logout;
 using FitHub.Application.Modules.Auth.Commands.Refresh;
 using FitHub.Application.Modules.Auth.Commands.Registration;
@@ -34,5 +35,20 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     public async Task Logout([FromBody] LogoutCommand command, CancellationToken ct)
     {
         await mediator.Send(command, ct);
+    }
+
+    [HttpPost("external-login")]
+    [AllowAnonymous]
+    public async Task<ActionResult<LoginCommandDto>> ExternalLogin([FromBody] ExternalLoginCommand command, CancellationToken ct)
+    {
+        try
+        {
+            var result = await mediator.Send(command, ct);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return Unauthorized(new { message = "Autentifikacija nije uspjela.", error = ex.Message });
+        }
     }
 }

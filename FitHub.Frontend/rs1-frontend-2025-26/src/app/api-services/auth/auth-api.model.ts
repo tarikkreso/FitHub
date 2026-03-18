@@ -59,6 +59,10 @@ export interface LogoutCommand {
   refreshToken: string;
 }
 
+export interface ExternalLoginCommand {
+  provider: string;
+  idToken: string;
+}
 
 export interface RegisterCommand {
   name: string;
