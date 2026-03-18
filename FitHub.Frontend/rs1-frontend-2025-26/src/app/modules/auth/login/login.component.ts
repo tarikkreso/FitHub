@@ -3,10 +3,12 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
-import { LoginCommand } from '../../../api-services/auth/auth-api.model';
+import { ExternalLoginCommand, LoginCommand } from '../../../api-services/auth/auth-api.model';
 import { CurrentUserService } from '../../../core/services/auth/current-user.service';
 import { FitnessCentersService } from '../../../api-services/fitness-centers/fitness-centers-api.service';
 import { ListFitnessCentersQueryDto } from '../../../api-services/fitness-centers/fitness-centers-api.model';
+import { FacebookLoginProvider, SocialAuthService } from '@abacritt/angularx-social-login';
+import { AuthApiService } from '../../../api-services/auth/auth-api.service';
 
 @Component({
   selector: 'app-login',
@@ -20,13 +22,40 @@ export class LoginComponent extends BaseComponent {
   private router = inject(Router);
   private currentUser = inject(CurrentUserService);
   private fitnessCentersService = inject(FitnessCentersService);
+  private socialAuthService = inject(SocialAuthService);
   hidePassword = true;
 
   fitnessCenters: ListFitnessCentersQueryDto[] = [];
 
   ngOnInit(): void {
     this.loadFitnessCenters();
+    this.socialAuthService.authState.subscribe((user) => {
+      if (user) {
+        const tokenToSend = user.provider === 'GOOGLE' ? user.idToken : user.authToken;
+        
+        // Pakujemo u DTO objekat
+        const command: ExternalLoginCommand = {
+          provider: user.provider!,
+          idToken: tokenToSend!
+        };
+        
+        // Zovemo fasadu sa objektom
+        this.auth.externalLogin(command).subscribe({
+          next: () => {
+            console.log('Uspješan external login!');
+            this.router.navigate(['/programs']);
+          },
+          error: (err) => {
+            console.error('Login failed:', err);
+          }
+        });
+      }
+    });
   }
+
+  signInWithFB(): void {
+  this.socialAuthService.signIn(FacebookLoginProvider.PROVIDER_ID);
+}
 
   loadFitnessCenters(): void {
     this.fitnessCentersService.list().subscribe({

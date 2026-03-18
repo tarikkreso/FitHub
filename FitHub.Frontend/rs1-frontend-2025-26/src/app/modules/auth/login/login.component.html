@@ -183,12 +183,22 @@
 
     <!-- Social login -->
     <div class="social-login">
-      <span>Or sign in with</span>
-      <div class="social-icons">
-        <div class="social-icon google">G</div>
-        <div class="social-icon facebook">f</div>
-      </div>
+  <span>Or sign in with</span>
+  
+  <div class="social-icons" style="display: flex; gap: 15px; justify-content: center; align-items: center; margin-top: 10px;">
+    
+    <asl-google-signin-button 
+      type="icon" 
+      size="medium" 
+      shape="circle">
+    </asl-google-signin-button>
+
+    <div class="social-icon facebook" (click)="signInWithFB()" style="cursor: pointer;">
+      f
     </div>
+
+  </div>
+</div>
 
     <!-- Submit -->
     <button

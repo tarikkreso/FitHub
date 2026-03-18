@@ -8,7 +8,8 @@ import {
   RefreshTokenCommand,
   RefreshTokenCommandDto,
   LogoutCommand,
-  RegisterCommand
+  RegisterCommand,
+  ExternalLoginCommand
 } from './auth-api.model';
 
 @Injectable({
@@ -55,6 +56,10 @@ export class AuthApiService {
 
   isLoggedIn(): boolean {
     return this._isLoggedIn.value;
+  }
+
+ externalLogin(payload: ExternalLoginCommand): Observable<LoginCommandDto> {
+    return this.http.post<LoginCommandDto>(`${this.baseUrl}/external-login`, payload);
   }
 
 }

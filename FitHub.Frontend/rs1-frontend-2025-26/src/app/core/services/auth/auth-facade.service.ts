@@ -6,6 +6,7 @@ import { jwtDecode } from 'jwt-decode';
 
 import { AuthApiService } from '../../../api-services/auth/auth-api.service';
 import {
+  ExternalLoginCommand,
   LoginCommand,
   LoginCommandDto,
   LogoutCommand,
@@ -67,6 +68,17 @@ export class AuthFacadeService {
       tap((response: LoginCommandDto) => {
         this.storage.saveLogin(response);           // access + refresh + expiries
         this.decodeAndSetUser(response.accessToken); // popuni _currentUser
+        this.api.setLoggedIn(true);
+      }),
+      map(() => void 0)
+    );
+  }
+
+  externalLogin(payload: ExternalLoginCommand): Observable<void> {
+    return this.api.externalLogin(payload).pipe(
+      tap((response: LoginCommandDto) => {
+        this.storage.saveLogin(response);          // access + refresh
+        this.decodeAndSetUser(response.accessToken); // popuni _currentUser signal
         this.api.setLoggedIn(true);
       }),
       map(() => void 0)
