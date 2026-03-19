@@ -25,7 +25,7 @@ namespace FitHub.API.Controllers
                 .ToListAsync();
 
             if (ratings.Count < 10)
-                return BadRequest("Treba ti barem 10 recenzija u bazi da bi ML model imao smisla trenirati!");
+                return BadRequest("You need at least 10 reviews!");
 
             MLContext mlContext = new MLContext();
 
@@ -51,7 +51,7 @@ namespace FitHub.API.Controllers
 
             mlContext.Model.Save(model, trainingData.Schema, "FitnessRecommender.zip");
 
-            return Ok("Model uspješno istreniran i spašen kao FitnessRecommender.zip!");
+            return Ok("Model trained and saved as FitnessRecommender.zip!");
         }
     }
 }

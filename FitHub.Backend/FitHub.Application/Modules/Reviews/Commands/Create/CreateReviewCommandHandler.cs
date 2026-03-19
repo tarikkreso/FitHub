@@ -10,7 +10,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
     {
         public async Task<int> Handle(CreateReviewCommand request, CancellationToken cancellationToken)
         {
-            var userId = user.UserId ?? throw new UnauthorizedAccessException("Korisnik nije prijavljen.");
+            var userId = user.UserId ?? throw new UnauthorizedAccessException("User not logged in.");
             var centerId = user.CenterId;
 
             bool hasPurchased = await ctx.Orders
@@ -20,7 +20,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
 
             if (!hasPurchased)
             {
-                throw new InvalidOperationException("Ne možete ostaviti recenziju za program koji niste prethodno kupili.");
+                throw new InvalidOperationException("You have to buy the plan in order to review it.");
             }
 
          

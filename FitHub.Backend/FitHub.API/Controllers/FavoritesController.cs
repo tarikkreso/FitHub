@@ -25,9 +25,7 @@ namespace FitHub.API.Controllers
             return Ok(new { id });
         }
 
-        /// <summary>
-        /// Uklanja fitness plan iz wishliste.
-        /// </summary>
+      
         [HttpDelete("{fitnessPlanId}")]
         public async Task<IActionResult> RemoveFromWishlist(int fitnessPlanId, CancellationToken ct)
         {

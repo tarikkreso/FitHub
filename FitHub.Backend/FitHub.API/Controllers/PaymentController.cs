@@ -28,7 +28,7 @@ namespace FitHub.API.Controllers
                 .ThenInclude(i => i.FitnessPlan)
                 .FirstOrDefaultAsync(o => o.OrderID == orderId);
 
-            if (order == null) return NotFound("Narudžba nije pronađena.");
+            if (order == null) return NotFound("Order not found.");
 
             var lineItems = new List<SessionLineItemOptions>();
 
@@ -95,7 +95,7 @@ namespace FitHub.API.Controllers
                             order.PaidAtUtc = DateTime.UtcNow;
                             await _context.SaveChangesAsync(ct);
 
-                            Console.WriteLine($"Narudžba {orderId} uspješno plaćena!");
+                            Console.WriteLine($"Order {orderId} sucessfully paid!");
                         }
                     }
                 }

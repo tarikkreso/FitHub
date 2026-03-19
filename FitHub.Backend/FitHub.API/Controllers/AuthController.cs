@@ -48,7 +48,7 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
         }
         catch (Exception ex)
         {
-            return Unauthorized(new { message = "Autentifikacija nije uspjela.", error = ex.Message });
+            return Unauthorized(new { message = "Auth doesnt work", error = ex.Message });
         }
     }
 }
