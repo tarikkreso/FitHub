@@ -1,7 +1,9 @@
-﻿using FitHub.Application.Modules.Auth.Commands.Login;
+﻿
+using FitHub.Application.Modules.Auth.Commands.Login;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
+[assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
 namespace FitHub.Tests;
 
 public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Program>
@@ -20,8 +22,8 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
         {
             var loginRequest = new
             {
-                Email = "test",
-                Password = "test123"
+                Email = "string@string.com",
+                Password = "@String123"
             };
 
             var response = await client.PostAsJsonAsync("api/auth/login", loginRequest);
