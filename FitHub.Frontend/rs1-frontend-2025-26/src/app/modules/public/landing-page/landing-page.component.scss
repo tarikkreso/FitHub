@@ -137,8 +137,8 @@ $text-muted: #d1d1d1;
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(68, 30, 8, 0.4) 40%, // Prigušena smeđe-narandžasta
-    rgba(255, 130, 53, 0.25) 85%, // Jasnija narandžasta pri dnu
+    rgba(68, 30, 8, 0.4) 40%, // Muted brown-orange
+    rgba(255, 130, 53, 0.25) 85%, // Brighter orange near bottom
    
   );
   pointer-events: none;

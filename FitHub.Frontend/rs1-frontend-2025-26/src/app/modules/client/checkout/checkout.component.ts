@@ -84,14 +84,14 @@ export class CheckoutPageComponent implements OnInit {
           },
           error: (err) => {
             console.error('Stripe error', err);
-            alert('Greška pri inicijalizaciji plaćanja.');
+            alert('Error initializing payment.');
             this.isSubmitting = false;
           }
         });
       },
       error: (err) => {
         console.error('Order error:', err);
-        alert('Greška pri kreiranju narudžbe.');
+        alert('Error creating order.');
         this.isSubmitting = false;
       }
     });
@@ -106,13 +106,13 @@ initiateStripePayment(orderId: number) {
       if (response.url) {
         window.location.href = response.url;
       } else {
-         alert('Greška: Stripe nije vratio URL.');
+       alert('Error: Stripe did not return a URL.');
          this.isSubmitting = false;
       }
     },
     error: (err) => {
-      console.error('Greška pri plaćanju:', err);
-      alert('Narudžba je spremljena, ali plaćanje nije uspjelo inicijalizirati.');
+      console.error('Error during payment:', err);
+      alert('Order has been saved, but payment initialization failed.');
       this.isSubmitting = false;
      
     }

@@ -101,7 +101,7 @@ export class ProgramDetailsComponent implements OnInit {
         this.program = data;
       },
       error: (err) => {
-        console.error('Greška pri učitavanju programa:', err);
+        console.error('Error loading fitness program:', err);
         this.toaster.error("Error while fetching program");
       }
     });

@@ -1,19 +1,19 @@
-// Varijable boja bazirane na dizajnu
+// Color variables based on design
 $bg-main: #0a0a0a;
 $bg-card: #161616;
 $bg-input: #222222;
 $text-primary: #ffffff;
 $text-secondary: #a0a0a0;
-$accent-color: #f97316; // FitHub narandžasta
+$accent-color: #f97316; // FitHub orange
 $border-color: #333333;
 
 .wishlist-btn {
-  background-color: transparent; // Prozirna pozadina
-  border: 1px solid #f97316;     // Narandžasti okvir (ukloni ovu liniju ako ne želiš nikakav okvir)
-  color: #f97316;                // Narandžasta boja srca
-  border-radius: 6px;            // Blago zaobljeni ćoškovi da prate Add to Cart dugme
+  background-color: transparent; // Transparent background
+  border: 1px solid #f97316;     // Orange border (remove this line if you don't want a border)
+  color: #f97316;                // Orange heart color
+  border-radius: 6px;            // Slightly rounded corners to match Add to Cart button
   
-  /* Dimenzije - prilagodi height tako da bude iste visine kao Add to Cart */
+  /* Dimensions - adjust height to match Add to Cart */
   height: 48px;                  
   width: 48px;                   
   
@@ -21,12 +21,12 @@ $border-color: #333333;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 1.4rem;             // Veličina srca
+  font-size: 1.4rem;             // Heart size
   transition: all 0.2s ease-in-out;
-  margin-left: 0.5rem;           // Razmak između Add to Cart i srca
+  margin-left: 0.5rem;           // Spacing between Add to Cart and heart
 
   &:hover {
-    // Na hover dodajemo jako blagu, prozirnu narandžastu pozadinu za bolji osjećaj klika
+    // On hover we add a very light transparent orange background for better click feel
     background-color: rgba(249, 115, 22, 0.1); 
     transform: scale(1.05);      // Blago se poveća
   }

@@ -1,18 +1,18 @@
-/* --- GLAVNI KONTEJNER (Fix za cijeli ekran) --- */
+/* --- MAIN CONTAINER (Full-screen fix) --- */
 .success-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh; /* Zauzima 100% visine ekrana */
+  min-height: 100vh; /* Takes 100% of viewport height */
   width: 100%;
-  background-color: #0f0f0f; /* Tamna pozadina cijele stranice */
+  background-color: #0f0f0f; /* Dark page background */
   padding: 20px;
   box-sizing: border-box;
 }
 
-/* --- KARTICA --- */
+/* --- CARD --- */
 .success-card {
-  background-color: #1e1e1e; /* Malo svjetlija od pozadine */
+  background-color: #1e1e1e; /* Slightly lighter than background */
   border: 1px solid #333;
   padding: 50px 40px;
   border-radius: 20px;
@@ -23,7 +23,7 @@
   animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Bounce efekt */
 }
 
-/* --- IKONA (Animirana kvačica) --- */
+/* --- ICON (Animated checkmark) --- */
 .icon-circle {
   width: 80px;
   height: 80px;
@@ -96,7 +96,7 @@ h1 {
 .ticket-number {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #f97316; /* Tvoja narandžasta boja */
+  color: #f97316; /* Your orange color */
   letter-spacing: 1px;
 }
 

@@ -91,7 +91,7 @@ export class ProgramsCatalogComponent implements OnInit {
         console.log('AI Preporuke učitane:', plans);
       },
       error: (err) => {
-        console.error('Greška pri učitavanju preporuka', err);
+        console.error('Error loading recommendations', err);
         this.isLoadingRecommendations = false;
       }
     });

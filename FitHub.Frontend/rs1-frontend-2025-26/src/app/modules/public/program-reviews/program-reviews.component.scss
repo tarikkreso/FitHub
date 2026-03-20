@@ -2,7 +2,7 @@ $bg-card: #161616;
 $bg-input: #222222;
 $text-primary: #ffffff;
 $text-secondary: #a0a0a0;
-$accent-color: #f97316; // FitHub narandžasta
+$accent-color: #f97316; // FitHub orange
 $border-color: #333333;
 
 .reviews-section {
@@ -51,7 +51,7 @@ $border-color: #333333;
       }
       
       &:hover {
-        transform: scale(1.1); // Zvjezdica se malo poveća kad pređeš mišem
+        transform: scale(1.1); // The star slightly enlarges when hovered over
       }
     }
   }

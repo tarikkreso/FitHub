@@ -1,5 +1,5 @@
 $orange: #ff8235;
-$nav-bg: rgba(20, 20, 20, 0.7); // Poluprozirna tamna boja
+$nav-bg: rgba(20, 20, 20, 0.7); // Semi-transparent dark color
 
 .navbar {
   position: absolute; // Postavlja navbar preko hero sekcije
@@ -103,11 +103,11 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Poluprozirna tamna boja
 
 .cart-btn {
   position: relative; /* OBAVEZNO: da bi se krug pozicionirao u odnosu na gumb */
-  background: none;
+  background: transparent;
   border: none;
   cursor: pointer;
   font-size: 1.5rem;
-  color: #fff; /* ili tvoja boja ikone */
+  color: #fff; 
   padding: 8px; 
   display: flex;
   align-items: center;
@@ -120,32 +120,64 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Poluprozirna tamna boja
 
 .badge {
   position: absolute;
-  top: 0;       /* Podesi visinu */
-  right: 0;     /* Podesi desnu stranu */
-  
-  background-color: #ef4444; /* Crvena boja (Tailwind red-500) ili #f97316 (narandžasta) */
+  top: 0;       
+  right: 0;     
+  background-color: #ef4444; 
   color: white;
-  font-size: 0.75rem; /* 12px */
+  font-size: 0.75rem; 
   font-weight: bold;
-  
-  /* Da bude savršen krug */
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  
-  /* Centriranje broja unutar kruga */
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  /* Mali estetski dodatak - border da se odvoji od ikone */
-  border: 2px solid #121212; /* Boja pozadine headera */
-  
-  /* Transformacija da stoji tačno na ćošku */
+  border: 2px solid #121212; 
+  /* Pomjera bedž tačno u gornji desni ugao */
   transform: translate(25%, -25%);
+} /* <-- OVDJE JE FALILA ZAGRADA ZA ZATVARANJE! */
+
+
+/* Sada su dugmad slobodna i stilovi će se primijeniti */
+
+.wishlist-btn {
+  background: transparent !important; /* Forsira uklanjanje defaultne sive/bijele pozadine */
+  border: none;
+  color: #fff; 
+  font-size: 1.5rem; /* Izjednačeno sa cart-btn */
+  cursor: pointer;
+  margin-right: 15px; 
+  padding: 8px; /* Izjednačeno sa cart-btn */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease-in-out, transform 0.2s;
+
+  &:hover {
+    color: $orange; 
+    transform: scale(1.1); 
+  }
 }
 
-// Responzivnost
+.logout-btn {
+  background: transparent !important; /* Forsira uklanjanje defaultne sive/bijele pozadine */
+  border: none;
+  color: #fff; 
+  font-size: 1.5rem; /* Izjednačeno sa cart-btn */
+  cursor: pointer;
+  margin-left: 1rem;
+  padding: 8px; /* Izjednačeno sa cart-btn */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+
+  &:hover {
+    color: $orange; 
+  }
+}
+
+// Responsive behavior
 @media (max-width: 900px) {
   .navbar {
     width: 95%;
@@ -153,35 +185,6 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Poluprozirna tamna boja
   }
   
   .nav-menu {
-    display: none; // Sakrij meni na mobitelu (obično ide u burger)
-  }
-}
-
-.logout-btn {
-  background: transparent;
-  border: none;
-  color: white; // ili koja je već boja ikonica u tvom navbaru
-  font-size: 1.2rem;
-  cursor: pointer;
-  margin-left: 1rem;
-  transition: color 0.2s;
-
-  &:hover {
-    color: #f97316; // FitHub narandžasta boja na hover
-  }
-}
-
-.wishlist-btn {
-  background: transparent;
-  border: none;
-  color: white; // Prilagodi boju ako su ti ikonice drugačije boje u defaultnom stanju
-  font-size: 1.2rem;
-  cursor: pointer;
-  margin-right: 15px; // Razmak između srca i korpe
-  transition: color 0.2s ease-in-out, transform 0.2s;
-
-  &:hover {
-    color: #f97316; // FitHub narandžasta boja
-    transform: scale(1.1); // Blago povećanje na hover
+    display: none; 
   }
 }

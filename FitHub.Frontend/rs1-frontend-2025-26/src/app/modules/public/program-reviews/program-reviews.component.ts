@@ -32,7 +32,7 @@ export class ProgramReviewsComponent implements OnInit {
   loadReviews(): void {
     this.reviewsService.getByPlanId(this.planId).subscribe({
       next: (data) => this.reviews = data,
-      error: (err) => console.error('Greška pri učitavanju recenzija', err)
+      error: (err) => console.error('Error loading reviews', err)
     });
     console.log("Reviews: ",this.reviews);
   }
@@ -65,8 +65,8 @@ export class ProgramReviewsComponent implements OnInit {
       this.isSubmitting = false;
       },
       error: (err) => {
-        console.error('Greška', err);
-        alert(err.error?.message || 'Greška pri slanju recenzije. Da li ste sigurni da ste kupili program?');
+        console.error('Error', err);
+        alert(err.error?.message || 'Error submitting review. Are you sure you purchased the program?');
         this.isSubmitting = false;
       }
     });

@@ -129,7 +129,7 @@
     height: 20px;
   }
 
-  /* Delete dugme */
+  /* Delete button */
   &.delete-btn {
       color: #6b7280;
       &:hover {
@@ -138,20 +138,20 @@
       }
   }
 
-  /* Save dugme (Srce) */
+  /* Save button (Heart) */
   &.save-btn {
       color: #6b7280;
       &:hover {
-        color: #ec4899; /* Pink boja za srce */
+        color: #ec4899; /* Pink color for heart */
         background-color: rgba(236, 72, 153, 0.1);
       }
   }
 
-  /* Move dugme (Cart) */
+  /* Move button (Cart) */
   &.move-btn {
       color: #6b7280;
       &:hover {
-        color: #f97316; /* Narandžasta za cart */
+        color: #f97316; /* Orange for cart */
         background-color: rgba(249, 115, 22, 0.1);
       }
   }

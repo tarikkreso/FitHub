@@ -90,31 +90,31 @@ export class AuthFacadeService {
   }
 
   /**
-   * Logout korisnika:
-   * - lokalno očisti state i tokene
-   * - pokuša invalidirati refresh token na serveru (bez drame na error)
+   * User logout:
+   * - clear local state and tokens
+   * - attempt to invalidate refresh token on server (no drama on error)
    */
   logout(): Observable<void> {
     const refreshToken = this.storage.getRefreshToken();
 
-    // 1) lokalno očisti (optimistic logout)
+    // 1) clear locally (optimistic logout)
     this.clearUserState();
 
-    // 2) nema refresh tokena → nema ni API poziva
+    // 2) no refresh token → no API call
     if (!refreshToken) {
       return of(void 0);
     }
 
     const payload: LogoutCommand = { refreshToken };
 
-    // 3) pokušaj server-side logout, ignoriši greške
+    // 3) attempt server-side logout, ignore errors
     this.api.setLoggedIn(false);
     return this.api.logout(payload).pipe(catchError(() => of(void 0)));
   }
 
   /**
-   * Refresh access tokena – koristi refresh token.
-   * Poziva interceptor kada dobije 401.
+   * Refresh access token – uses refresh token.
+   * Calls interceptor when 401 is received.
    */
   refresh(payload: RefreshTokenCommand): Observable<RefreshTokenCommandDto> {
     return this.api.refresh(payload).pipe(
