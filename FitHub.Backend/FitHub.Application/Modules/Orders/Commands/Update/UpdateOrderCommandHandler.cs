@@ -16,7 +16,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Update
 
             if (order == null)
             {
-                throw new KeyNotFoundException($"Narudžba sa ID-em {request.OrderID} nije pronađena.");
+                throw new KeyNotFoundException($"Order with ID {request.OrderID} not found.");
             }
 
             if (!string.IsNullOrEmpty(request.Status))

@@ -17,13 +17,13 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
                 .ThenInclude(i => i.FitnessPlan) 
                 .FirstOrDefaultAsync(x => x.UserID == user.UserId && !x.IsDeleted, cancellationToken);
 
-            if (cart == null) throw new Exception("Korpa ne postoji.");
+            if (cart == null) throw new Exception("Cart does not exist.");
 
             var activeItems = cart.Items
                 .Where(i => !i.IsSavedForLater && !i.IsDeleted)
                 .ToList();
 
-            if (!activeItems.Any()) throw new Exception("Korpa je prazna.");
+            if (!activeItems.Any()) throw new Exception("Cart is empty.");
 
             var firstItemCenterId = activeItems.First().FitnessPlan.CenterID;
 
@@ -31,7 +31,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
 
             if (hasMixedCenters)
             {
-                throw new Exception("Greška: U jednoj narudžbi možete kupovati samo planove iz istog fitness centra. Molimo uklonite artikle drugih centara.");
+                throw new Exception("Please buy items from only one fitness center");
             }
 
             var newOrder = new Domain.Entities.Store.Orders

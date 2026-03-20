@@ -26,7 +26,6 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
             string lastName = string.Empty;
             var googleClientId = config["Authentication:GoogleClientId"];
 
-            // 1. VALIDACIJA TOKENA 
             if (request.Provider.Equals("Google", StringComparison.OrdinalIgnoreCase))
             {
                 var settings = new GoogleJsonWebSignature.ValidationSettings
@@ -56,11 +55,8 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
             {
                 throw new ArgumentException("Nepoznat provider.");
             }
-
-            // 2. PROVJERA U BAZI
             var user = await ctx.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
 
-            // 3. REGISTRACIJA (Ako korisnik ne postoji)
             if (user == null)
             {
                 var hasher = new PasswordHasher<MarketUserEntity>();
@@ -82,12 +78,10 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
                 ctx.Users.Add(user);
             }
 
-            // 4. GENERISANJE TVOJIH TOKENA PREKO IJwtTokenService
             var tokenPair = jwtService.IssueTokens(user);
 
             await ctx.SaveChangesAsync(ct);
 
-            // 5. VRAĆANJE DTO-a ANGULARU
             return new LoginCommandDto
             {
                 AccessToken = tokenPair.AccessToken,

@@ -3,40 +3,38 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using FluentValidation; 
 
 namespace FitHub.Application.Modules.Orders.Commands.Create
 {
     public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderCommand>
     {
-
         public CreateOrderCommandValidator()
         {
             RuleFor(x => x.FirstName)
-                .NotEmpty().WithMessage("Ime je obavezno.")
-                .MaximumLength(50).WithMessage("Ime ne može biti duže od 50 karaktera.");
+                .NotEmpty().WithMessage("First name is required.")
+                .MaximumLength(50).WithMessage("First name cannot exceed 50 characters.");
 
             RuleFor(x => x.LastName)
-                .NotEmpty().WithMessage("Prezime je obavezno.")
-                .MaximumLength(50).WithMessage("Prezime ne može biti duže od 50 karaktera.");
+                .NotEmpty().WithMessage("Last name is required.")
+                .MaximumLength(50).WithMessage("Last name cannot exceed 50 characters.");
 
             RuleFor(x => x.Email)
-                .NotEmpty().WithMessage("Email je obavezan.")
-                .EmailAddress().WithMessage("Unesite ispravan format email adrese.");
+                .NotEmpty().WithMessage("Email is required.")
+                .EmailAddress().WithMessage("Please enter a valid email address.");
 
             RuleFor(x => x.Address)
-                .NotEmpty().WithMessage("Adresa je obavezna.")
-                .MaximumLength(100).WithMessage("Adresa je preduga.");
+                .NotEmpty().WithMessage("Address is required.")
+                .MaximumLength(100).WithMessage("Address cannot exceed 100 characters.");
 
             RuleFor(x => x.City)
-                .NotEmpty().WithMessage("Grad je obavezan.");
+                .NotEmpty().WithMessage("City is required.");
 
             RuleFor(x => x.ZipCode)
-                .NotEmpty().WithMessage("Poštanski broj je obavezan.");
+                .NotEmpty().WithMessage("Zip code is required.");
 
             RuleFor(x => x.Country)
-                .NotEmpty().WithMessage("Država je obavezna.");
+                .NotEmpty().WithMessage("Country is required.");
         }
-
-      
     }
 }

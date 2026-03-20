@@ -11,7 +11,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Delete
         public DeleteOrderCommandValidator()
         {
             RuleFor(x => x.OrderID)
-                    .GreaterThan(0).WithMessage("OrderID mora biti veći od 0.");
+                    .GreaterThan(0).WithMessage("OrderID must be greater than 0.");
         }
     }
 }

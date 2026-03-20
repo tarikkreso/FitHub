@@ -15,12 +15,12 @@ namespace FitHub.Application.Modules.Orders.Commands.Delete
 
             if (order == null)
             {
-                throw new KeyNotFoundException($"Narudžba sa ID-em {request.OrderID} ne postoji.");
+                throw new KeyNotFoundException($"Order with ID {request.OrderID} does not exist.");
             }
 
             if (order.IsDeleted)
             {
-                throw new Exception("Ova narudžba je već obrisana.");
+                throw new Exception("Order already deleted.");
             }
 
             order.IsDeleted = true;

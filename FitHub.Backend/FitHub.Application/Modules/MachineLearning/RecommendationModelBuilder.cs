@@ -15,27 +15,23 @@ namespace FitHub.Application.Modules.MachineLearning
         {
             MLContext mlContext = new MLContext();
 
-            // 1. Učitavanje podataka 
             IDataView trainingData = mlContext.Data.LoadFromTextFile<FitnessPlanRating>(
                 trainingDataPath, hasHeader: true, separatorChar: ',');
 
-            // 2. Definisanje algoritma (Matrix Factorization)
             var options = new MatrixFactorizationTrainer.Options
             {
                 MatrixColumnIndexColumnName = nameof(FitnessPlanRating.UserId),
                 MatrixRowIndexColumnName = nameof(FitnessPlanRating.PlanId),
                 LabelColumnName = nameof(FitnessPlanRating.Label),
                 NumberOfIterations = 20,
-                ApproximationRank = 100 // Skriveni "features" koje model sam uči
+                ApproximationRank = 100 
             };
 
             var trainerEstimator = mlContext.Recommendation().Trainers
                 .MatrixFactorization(options);
 
-            // 3. Treniranje modela
             ITransformer model = trainerEstimator.Fit(trainingData);
 
-            // 4. Spašavanje modela u fajl (npr. "FitnessRecommender.zip")
             mlContext.Model.Save(model, trainingData.Schema, modelSavePath);
         }
     }

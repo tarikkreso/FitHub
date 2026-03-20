@@ -22,7 +22,7 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
 
             if (orderEntity == null)
             {
-                throw new KeyNotFoundException($"Narudžba nije pronađena.");
+                throw new KeyNotFoundException($"Order not found.");
             }
 
             if (orderEntity.UserID != user.UserId)
