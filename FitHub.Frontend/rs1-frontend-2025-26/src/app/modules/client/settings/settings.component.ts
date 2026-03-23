@@ -60,7 +60,7 @@ export class SettingsComponent implements OnInit {
     if (this.settingsForm.valid && this.currentUserId) {
       const updateData = this.settingsForm.value;
 
-      this.http.put(`${this.apiUrl}/Users/${this.currentUserId}`, updateData).subscribe({
+      this.http.put(`${this.apiUrl}/api/Users/${this.currentUserId}`, updateData).subscribe({
         next: () => {
           this.isSaved = true;
           setTimeout(() => this.isSaved = false, 3000); 

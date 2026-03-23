@@ -15,6 +15,7 @@ import { myAuthGuard } from '../../core/guards/my-auth-guard';
 import { OrderSuccessPageComponent } from './order-success-page/order-success-page.component';
 import { WishlistPageComponent } from './wishlist-page/wishlist-page.component';
 import { SettingsComponent } from './settings/settings.component';
+import { DashboardComponent } from './dashboard/dashboard.component';
 
 const routes: Routes = [
   {
@@ -53,6 +54,10 @@ const routes: Routes = [
         {
           path: 'settings',
           component: SettingsComponent,
+        },
+        {
+          path: 'dashboard',
+          component: DashboardComponent,
         },
   
         {

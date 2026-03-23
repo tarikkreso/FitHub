@@ -26,7 +26,7 @@ namespace FitHub.API.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<GetUserByIdQuery>> GetUserById(int id, CancellationToken ct)
         {
-            var query = new GetUserByIdQueryDto { Id = id };
+            var query = new GetUserByIdQuery { Id = id };
             var result = await sender.Send(query, ct);
             return Ok(result);
         }

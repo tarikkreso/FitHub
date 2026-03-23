@@ -11,9 +11,7 @@ namespace FitHub.Application.Modules.Users.Commands.Update
         public UpdateUserCommandValidator()
         {
             RuleFor(x => x.Id).GreaterThan(0);
-            RuleFor(x => x.Email)
-                .NotEmpty().WithMessage("Email is required.")
-                .EmailAddress().WithMessage("Invalid email format");
+           
         }
     }
 }

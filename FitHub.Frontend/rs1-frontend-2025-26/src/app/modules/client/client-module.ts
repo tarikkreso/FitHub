@@ -12,12 +12,14 @@ import { WishlistItemComponent } from './wishlist-item/wishlist-item.component';
 import { WishlistPageComponent } from './wishlist-page/wishlist-page.component';
 import { SettingsComponent } from './settings/settings.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { DashboardComponent } from './dashboard/dashboard.component';
 
 
 @NgModule({
   declarations: [
     ClientLayoutComponent,
-    SettingsComponent
+    SettingsComponent,
+    DashboardComponent
   ],
   imports: [
     SharedModule,
