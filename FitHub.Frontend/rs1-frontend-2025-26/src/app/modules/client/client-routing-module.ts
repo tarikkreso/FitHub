@@ -14,6 +14,7 @@ import { CheckoutPageComponent } from './checkout/checkout.component';
 import { myAuthGuard } from '../../core/guards/my-auth-guard';
 import { OrderSuccessPageComponent } from './order-success-page/order-success-page.component';
 import { WishlistPageComponent } from './wishlist-page/wishlist-page.component';
+import { SettingsComponent } from './settings/settings.component';
 
 const routes: Routes = [
   {
@@ -51,13 +52,14 @@ const routes: Routes = [
   
         {
           path: 'settings',
-          component: AdminSettingsComponent,
+          component: SettingsComponent,
         },
   
         {
           path: 'cart',
           component: CartPageComponent,
         },
+       
         {
           path: 'wishlist',
           component: WishlistPageComponent,
