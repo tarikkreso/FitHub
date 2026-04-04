@@ -7,6 +7,9 @@ import { GetBlogPostByIdQueryDto } from '../../../../api-services/blog/blog-post
 import { CommentListItemDto, ListCommentsRequest } from '../../../../api-services/blog/comments-api.models';
 import { ReactionSummaryDto } from '../../../../api-services/blog/reactions-api.models';
 import { AuthFacadeService } from '../../../../core/services/auth/auth-facade.service';
+import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
+import { DialogButton } from '../../../shared/models/dialog-config.model';
+import { ToasterService } from '../../../../core/services/toaster.service';
 
 @Component({
   selector: 'app-blog-detail',
@@ -21,6 +24,8 @@ export class BlogDetailComponent implements OnInit {
   private commentsApi = inject(CommentsApiService);
   private reactionsApi = inject(ReactionsApiService);
   private authService = inject(AuthFacadeService);
+  private dialogHelper = inject(DialogHelperService);
+  private toaster = inject(ToasterService);
 
   post: GetBlogPostByIdQueryDto | null = null;
   comments: CommentListItemDto[] = [];
@@ -32,6 +37,11 @@ export class BlogDetailComponent implements OnInit {
 
   newCommentContent = '';
   isSubmittingComment = false;
+
+  // Comment editing state
+  editingCommentId: number | null = null;
+  editingCommentContent = '';
+  isSavingComment = false;
 
   ngOnInit(): void {
     const postId = Number(this.route.snapshot.paramMap.get('id'));
@@ -162,5 +172,60 @@ export class BlogDetailComponent implements OnInit {
 
   getReactionCount(type: string): number {
     return this.reactionSummary?.byType[type] || 0;
+  }
+
+  // === Comment Edit/Delete ===
+
+  onEditComment(comment: CommentListItemDto): void {
+    this.editingCommentId = comment.id;
+    this.editingCommentContent = comment.content;
+  }
+
+  onCancelEdit(): void {
+    this.editingCommentId = null;
+    this.editingCommentContent = '';
+  }
+
+  onSaveEdit(comment: CommentListItemDto): void {
+    if (!this.editingCommentContent.trim() || this.isSavingComment) return;
+
+    this.isSavingComment = true;
+    this.commentsApi.update(comment.id, {
+      content: this.editingCommentContent.trim()
+    }).subscribe({
+      next: () => {
+        this.isSavingComment = false;
+        this.editingCommentId = null;
+        this.editingCommentContent = '';
+        this.toaster.success('Comment updated');
+        this.loadComments();
+      },
+      error: (err) => {
+        this.isSavingComment = false;
+        this.toaster.error('Failed to update comment');
+        console.error('Update comment error:', err);
+      }
+    });
+  }
+
+  onDeleteComment(comment: CommentListItemDto): void {
+    this.dialogHelper.confirmDelete('this comment').subscribe(result => {
+      if (result && result.button === DialogButton.DELETE) {
+        this.performDeleteComment(comment.id);
+      }
+    });
+  }
+
+  private performDeleteComment(commentId: number): void {
+    this.commentsApi.delete(commentId).subscribe({
+      next: () => {
+        this.toaster.success('Comment deleted');
+        this.loadComments();
+      },
+      error: (err) => {
+        this.toaster.error('Failed to delete comment');
+        console.error('Delete comment error:', err);
+      }
+    });
   }
 }

@@ -6,8 +6,11 @@ import { ProductsComponent } from './catalogs/products/products.component';
 import { ProductsAddComponent } from './catalogs/products/products-add/products-add.component';
 import { ProductsEditComponent } from './catalogs/products/products-edit/products-edit.component';
 import { ProductCategoriesComponent } from './catalogs/product-categories/product-categories.component';
-import {AdminOrdersComponent} from './orders/admin-orders.component';
-import {AdminSettingsComponent} from './admin-settings/admin-settings.component';
+import { AdminOrdersComponent } from './orders/admin-orders.component';
+import { AdminSettingsComponent } from './admin-settings/admin-settings.component';
+import { AdminBlogPostsComponent } from './blog/blog-posts/blog-posts.component';
+import { BlogPostsAddComponent } from './blog/blog-posts-add/blog-posts-add.component';
+import { BlogPostsEditComponent } from './blog/blog-posts-edit/blog-posts-edit.component';
 
 const routes: Routes = [
   {
@@ -39,6 +42,20 @@ const routes: Routes = [
         component: AdminOrdersComponent,
       },
 
+      // BLOG POSTS
+      {
+        path: 'blog-posts',
+        component: AdminBlogPostsComponent,
+      },
+      {
+        path: 'blog-posts/add',
+        component: BlogPostsAddComponent,
+      },
+      {
+        path: 'blog-posts/:id/edit',
+        component: BlogPostsEditComponent,
+      },
+
       {
         path: 'settings',
         component: AdminSettingsComponent,
@@ -59,4 +76,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class AdminRoutingModule {}
+export class AdminRoutingModule { }

@@ -1,6 +1,6 @@
 // products.component.ts
 
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   ListProductsRequest,
@@ -11,6 +11,9 @@ import { BaseListPagedComponent } from '../../../../core/components/base-classes
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
 import { DialogButton } from '../../../shared/models/dialog-config.model';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Component({
   selector: 'app-products',
@@ -20,7 +23,7 @@ import { DialogButton } from '../../../shared/models/dialog-config.model';
 })
 export class ProductsComponent
   extends BaseListPagedComponent<ListProductsQueryDto, ListProductsRequest>
-  implements OnInit {
+  implements OnInit, OnDestroy {
 
   private api = inject(ProductsApiService);
   private router = inject(Router);
@@ -36,6 +39,11 @@ export class ProductsComponent
     'actions'
   ];
 
+  // Autocomplete
+  searchSuggestions: string[] = [];
+  private searchInput$ = new Subject<string>();
+  private autocompleteSub?: Subscription;
+
   constructor() {
     super();
     this.request = new ListProductsRequest();
@@ -43,6 +51,44 @@ export class ProductsComponent
 
   ngOnInit(): void {
     this.initList();
+    this.setupAutocomplete();
+  }
+
+  ngOnDestroy(): void {
+    this.autocompleteSub?.unsubscribe();
+  }
+
+  private setupAutocomplete(): void {
+    this.autocompleteSub = this.searchInput$.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap(term => {
+        if (!term || term.length < 2) {
+          return of([]);
+        }
+        const req = new ListProductsRequest();
+        req.search = term;
+        req.paging.pageSize = 5;
+        return this.api.list(req).pipe(
+          catchError(() => of({ items: [] }))
+        );
+      })
+    ).subscribe(result => {
+      if (Array.isArray(result)) {
+        this.searchSuggestions = [];
+      } else {
+        this.searchSuggestions = result.items.map((p: ListProductsQueryDto) => p.name);
+      }
+    });
+  }
+
+  onSearchInput(value: string): void {
+    this.searchInput$.next(value);
+  }
+
+  onSuggestionSelected(name: string): void {
+    this.request.search = name;
+    this.onSearch();
   }
 
   protected loadPagedData(): void {

@@ -1,8 +1,17 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, OnDestroy } from '@angular/core';
 import { BlogPostsApiService } from '../../../../api-services/blog/blog-posts-api.service';
 import { BlogPostListItemDto, ListBlogPostsRequest } from '../../../../api-services/blog/blog-posts-api.models';
 import { BaseListPagedComponent } from '../../../../core/components/base-classes/base-list-paged-component';
 import { Router } from '@angular/router';
+import { Subject, Subscription, of } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError } from 'rxjs/operators';
+
+export interface CategoryFilter {
+  id: number | null;
+  title: string;
+}
+
+export type SortOption = 'newest' | 'oldest' | 'title-asc' | 'title-desc';
 
 @Component({
   selector: 'app-blog-list',
@@ -12,10 +21,34 @@ import { Router } from '@angular/router';
 })
 export class BlogListComponent
   extends BaseListPagedComponent<BlogPostListItemDto, ListBlogPostsRequest>
-  implements OnInit {
+  implements OnInit, OnDestroy {
 
   private api = inject(BlogPostsApiService);
   private router = inject(Router);
+
+  // Filter & Sort
+  categories: CategoryFilter[] = [
+    { id: null, title: 'All' },
+    { id: 1, title: 'Fitness' },
+    { id: 2, title: 'Nutrition' },
+    { id: 3, title: 'Wellness' },
+    { id: 4, title: 'Motivation' },
+    { id: 5, title: 'Training Tips' }
+  ];
+  selectedCategoryId: number | null = null;
+  currentSort: SortOption = 'newest';
+
+  sortOptions = [
+    { value: 'newest' as SortOption, label: 'Newest First' },
+    { value: 'oldest' as SortOption, label: 'Oldest First' },
+    { value: 'title-asc' as SortOption, label: 'Title A-Z' },
+    { value: 'title-desc' as SortOption, label: 'Title Z-A' }
+  ];
+
+  // Autocomplete
+  searchSuggestions: string[] = [];
+  private searchInput$ = new Subject<string>();
+  private autocompleteSub?: Subscription;
 
   constructor() {
     super();
@@ -24,6 +57,40 @@ export class BlogListComponent
 
   ngOnInit(): void {
     this.initList();
+    this.setupAutocomplete();
+  }
+
+  ngOnDestroy(): void {
+    this.autocompleteSub?.unsubscribe();
+  }
+
+  private setupAutocomplete(): void {
+    this.autocompleteSub = this.searchInput$.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap(term => {
+        if (!term || term.length < 2) return of([]);
+        const req = new ListBlogPostsRequest();
+        req.search = term;
+        req.paging.pageSize = 5;
+        return this.api.list(req).pipe(catchError(() => of({ items: [] })));
+      })
+    ).subscribe(result => {
+      if (Array.isArray(result)) {
+        this.searchSuggestions = [];
+      } else {
+        this.searchSuggestions = result.items.map((p: BlogPostListItemDto) => p.title);
+      }
+    });
+  }
+
+  onSearchInput(value: string): void {
+    this.searchInput$.next(value);
+  }
+
+  onSuggestionSelected(title: string): void {
+    this.request.search = title;
+    this.onSearch();
   }
 
   protected loadPagedData(): void {
@@ -32,6 +99,7 @@ export class BlogListComponent
     this.api.list(this.request).subscribe({
       next: (response) => {
         this.handlePageResult(response);
+        this.applySorting();
         this.stopLoading();
       },
       error: (err) => {
@@ -48,6 +116,37 @@ export class BlogListComponent
   onSearch(): void {
     this.request.paging.page = 1;
     this.loadPagedData();
+  }
+
+  onCategoryFilter(categoryId: number | null): void {
+    this.selectedCategoryId = categoryId;
+    this.request.categoryId = categoryId;
+    this.request.paging.page = 1;
+    this.loadPagedData();
+  }
+
+  onSortChange(sort: SortOption): void {
+    this.currentSort = sort;
+    this.applySorting();
+  }
+
+  private applySorting(): void {
+    if (!this.items || this.items.length === 0) return;
+
+    switch (this.currentSort) {
+      case 'newest':
+        this.items.sort((a, b) => new Date(b.createdAtUtc).getTime() - new Date(a.createdAtUtc).getTime());
+        break;
+      case 'oldest':
+        this.items.sort((a, b) => new Date(a.createdAtUtc).getTime() - new Date(b.createdAtUtc).getTime());
+        break;
+      case 'title-asc':
+        this.items.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+      case 'title-desc':
+        this.items.sort((a, b) => b.title.localeCompare(a.title));
+        break;
+    }
   }
 
   formatDate(dateString: string): string {
