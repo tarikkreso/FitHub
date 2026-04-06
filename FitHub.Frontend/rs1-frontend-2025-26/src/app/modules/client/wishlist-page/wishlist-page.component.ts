@@ -7,6 +7,7 @@ import { FavoritesService } from '../../../api-services/favorites/favorites-api.
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
 import { ToasterService } from '../../../core/services/toaster.service';
 import { GetMyWishlistQueryDto } from '../../../api-services/favorites/favorites-api.models'; 
+import { DialogHelperService } from '../../shared/services/dialog-helper.service';
 
 @Component({
   selector: 'app-wishlist-page',
@@ -19,6 +20,7 @@ export class WishlistPageComponent implements OnInit {
   private wishlistsService = inject(FavoritesService);
   private cartService = inject(CartApiService);
   private toaster = inject(ToasterService);
+  private dialog = inject(DialogHelperService);
 
   wishlistItems: GetMyWishlistQueryDto[] = [];
   cartPlanIds: number[] = []; 
@@ -54,7 +56,7 @@ export class WishlistPageComponent implements OnInit {
 
  onRemoveFromWishlist(planId: number): void {
    
-    if (!window.confirm('Are you sure you want to remove this plan from your wishlist?')) {
+    if (!this.dialog.confirmDelete('Are you sure you want to remove this plan from your wishlist?')) {
       return; 
     }
 

@@ -20,7 +20,7 @@ namespace FitHub.Application.Modules.Users.Commands.Update
             bool isSelfUpdate = currentUser.UserId == request.Id;
             
             // Adjust role check to your implementation (e.g., currentUser.IsAdmin)
-            bool isAdmin = currentUser.RoleId != null && currentUser.RoleId==1 || currentUser.RoleId==2;
+            bool isAdmin = currentUser.RoleId != null && currentUser.RoleId==3;
 
             // If user edits someone else's profile and is not admin, reject request
             if (!isSelfUpdate && !isAdmin)

@@ -8,6 +8,7 @@ import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness
 import { CartItemComponent } from '../../shared/components/cart-item/cart-item.component';
 import { RouterLink } from '@angular/router';
 import { ToasterService } from '../../../core/services/toaster.service';
+import { DialogHelperService } from '../../shared/services/dialog-helper.service';
 
 @Component({
   selector: 'app-cart-page',
@@ -20,6 +21,7 @@ export class CartPageComponent implements OnInit {
   private fitnessPlansService = inject(FitnessPlansService);
   private cartService = inject(CartApiService);
     private toaster = inject(ToasterService);
+    private dialog = inject(DialogHelperService);
 
   cartItems: CartItemViewModel[] = [];
   savedItems: CartItemViewModel[] = [];
@@ -134,7 +136,7 @@ export class CartPageComponent implements OnInit {
 
   remove(item: CartItemViewModel): void {
     // English text for deleting a single item
-    if (!window.confirm(`Are you sure you want to remove "${item.title}" from your cart?`)) {
+    if (!this.dialog.confirmDelete(`Are you sure you want to remove "${item.title}" from your cart?`)) {
       return; 
     }
 
@@ -152,7 +154,7 @@ export class CartPageComponent implements OnInit {
   clearAll(): void {
     if (this.cartItems.length === 0) return;
 
-    if (!window.confirm('Are you sure you want to clear ALL items from your cart? This action cannot be undone.')) {
+    if (!this.dialog.confirmDelete('Are you sure you want to clear ALL items from your cart? This action cannot be undone.')) {
       return;
     }
 

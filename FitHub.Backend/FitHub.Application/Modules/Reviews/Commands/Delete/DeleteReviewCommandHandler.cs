@@ -20,7 +20,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Delete
 
             if (review.IsDeleted)
             {
-                throw new Exception("Ova recenzija je već obrisana.");
+                throw new MarketNotFoundException("Ova recenzija je već obrisana.");
             }
 
             if (review.UserID != user.UserId)

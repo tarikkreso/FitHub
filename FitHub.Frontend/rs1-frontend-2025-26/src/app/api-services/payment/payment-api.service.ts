@@ -9,7 +9,7 @@ import { environment } from '../../../environments/environment';
 export class PaymentApiService {
   private http = inject(HttpClient);
   
-  private readonly baseUrl = `${environment.apiUrl}/payment`;
+  private readonly baseUrl = `${environment.apiUrl}/api/Payment`;
 
   createCheckoutSession(orderId: number): Observable<{ sessionId: string; url: string }> {
     

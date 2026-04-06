@@ -1,5 +1,6 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { ToasterService } from './core/services/toaster.service';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +11,7 @@ import { TranslateService } from '@ngx-translate/core';
 export class AppComponent implements OnInit {
   protected readonly title = signal('rs1-frontend-2025-26');
   currentLang: string = 'bs';
+  private toaster = inject(ToasterService);
 
   constructor(private translate: TranslateService) {
    
@@ -27,8 +29,8 @@ export class AppComponent implements OnInit {
        
       },
       error: (error) => {
-        console.error('Error loading translations:', error);
-        console.error('Check if files exist at: /i18n/' + savedLang + '.json');
+         this.toaster.error('Error loading translations:', error);
+         this.toaster.error('Check if files exist at: /i18n/' + savedLang + '.json');
       }
     });
   }
@@ -38,11 +40,11 @@ export class AppComponent implements OnInit {
     this.translate.get('PRODUCTS.TITLE').subscribe((res: string) => {
        
       if (res === 'PRODUCTS.TITLE') {
-        console.error('⚠️ Translation not working! Key returned instead of value.');
-        console.error('Possible causes:');
-        console.error('1. Translation files not in /i18n/ folder');
-        console.error('2. JSON files have syntax errors');
-        console.error('3. TranslateService not properly initialized');
+         this.toaster.error('⚠️ Translation not working! Key returned instead of value.');
+         this.toaster.error('Possible causes:');
+         this.toaster.error('1. Translation files not in /i18n/ folder');
+         this.toaster.error('2. JSON files have syntax errors');
+         this.toaster.error('3. TranslateService not properly initialized');
       }
     });
   }
@@ -55,7 +57,7 @@ export class AppComponent implements OnInit {
          
       },
       error: (error) => {
-        console.error('Error switching language:', error);
+         this.toaster.error('Error switching language:', error);
       }
     });
   }
