@@ -34,7 +34,8 @@ public interface IAppDbContext
     public DbSet<Carts> Carts { get; }
     public DbSet<OrderItems> OrderItems { get; }
     public DbSet<Orders> Orders { get; }
-    public DbSet<Payments> Payments { get; }
+    public DbSet<Payment> Payments {get;}
+   // public DbSet<Payments> Payments { get; }
     public DbSet<WishListItems> WishListItems { get; }
     public DbSet<WishLists> WishLists { get; }
 

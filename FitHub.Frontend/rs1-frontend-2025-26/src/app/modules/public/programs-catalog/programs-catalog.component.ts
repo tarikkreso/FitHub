@@ -5,6 +5,7 @@ import { FilterGroupComponent } from '../../shared/components/filter-group/filte
 import { Router } from '@angular/router';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
 import { ListFitnessPlansQueryDto } from '../../../api-services/fitness-plans/fitness-plans-api.model';
+import { ToasterService } from '../../../core/services/toaster.service';
 
 @Component({
   selector: 'app-programs-catalog',
@@ -16,6 +17,7 @@ export class ProgramsCatalogComponent implements OnInit {
   orderBy = 'relevance';
   fitnessPlansService = inject(FitnessPlansService);
   private authService = inject(AuthFacadeService);
+  private toaster = inject(ToasterService);
 
   recommendedPlans: ListFitnessPlansQueryDto[] = [];
   isLoadingRecommendations = false;
@@ -75,10 +77,10 @@ export class ProgramsCatalogComponent implements OnInit {
     }).subscribe({
       next: plans => {
         this.allWorkouts = plans.items;
-        console.log('Loaded plans:', this.allWorkouts);
+         
         this.applyFilters();
       },
-      error: err => console.error('Error loading plans', err)
+      error: err => this.toaster.error('Error loading plans', err)
     });
   }
 
@@ -88,17 +90,17 @@ export class ProgramsCatalogComponent implements OnInit {
       next: (plans) => {
         this.recommendedPlans = plans;
         this.isLoadingRecommendations = false;
-        console.log('AI Preporuke učitane:', plans);
+         
       },
       error: (err) => {
-        console.error('Error loading recommendations', err);
+        this.toaster.error('Error loading recommendations', err);
         this.isLoadingRecommendations = false;
       }
     });
   }
 
   openProgram(id: number) {
-  console.log(id);
+   
   this.router.navigate(['/program-details',id]);
 }
 
@@ -136,7 +138,7 @@ export class ProgramsCatalogComponent implements OnInit {
   onOrderChange(e: Event) {
   const target = e.target as HTMLSelectElement;
   this.orderBy = target.value;
-  console.log('ORDER BY = ', this.orderBy);
+   
   this.loadWorkouts();
 }
 }

@@ -1,26 +1,38 @@
-﻿using FitHub.Domain.Entities.Store;
+﻿using FitHub.Application.Common.Interfaces; // Prilagodi namespace
+using FitHub.Domain.Entities.Store;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace FitHub.Application.Modules.Orders.Commands.Update
 {
-    public class UpdateOrderCommandHandler(IAppDbContext ctx) : IRequestHandler<UpdateOrderCommand>
+    public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser appCurrentUser) : IRequestHandler<UpdateOrderCommand>
     {
         public async Task Handle(UpdateOrderCommand request, CancellationToken cancellationToken)
         {
+            if (appCurrentUser.UserId is null)
+                throw new UnauthorizedAccessException("Niste prijavljeni.");
+
             var order = await ctx.Orders
                  .FirstOrDefaultAsync(x => x.OrderID == request.OrderID && !x.IsDeleted, cancellationToken);
 
-            if (order == null)
+            bool isAdmin = appCurrentUser.RoleId == 3; 
+
+           if (order == null || (order.UserID != appCurrentUser.UserId && !isAdmin))
             {
                 throw new KeyNotFoundException($"Order with ID {request.OrderID} not found.");
             }
 
+            // ZAŠTITA STATUSA: Samo admin smije mijenjati status narudžbe
             if (!string.IsNullOrEmpty(request.Status))
             {
+                if (!isAdmin) 
+                {
+                    throw new UnauthorizedAccessException("Samo administrator može mijenjati status narudžbe.");
+                }
                 order.Status = request.Status;
             }
 
@@ -33,7 +45,5 @@ namespace FitHub.Application.Modules.Orders.Commands.Update
 
             await ctx.SaveChangesAsync(cancellationToken);
         }
-
-        
     }
 }

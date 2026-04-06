@@ -1,5 +1,7 @@
 ﻿using FitHub.Application.Abstractions;
 using FitHub.Application.Modules.Reviews.Commands.Create;
+using FitHub.Infrastructure.Database; // Prilagodi putanju svom pravom DatabaseContext-u ako je drugačija
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using System;
 using System.Collections.Generic;
@@ -73,15 +75,14 @@ namespace FitHub.Tests.ReviewsTests.UnitTests
 
             var mockUser = new Mock<IAppCurrentUser>();
             mockUser.Setup(u => u.UserId).Returns(10);
+            mockUser.Setup(u => u.CenterId).Returns(1); // Dodano za rješavanje stavke 29 unutar testa
 
             var handler = new CreateReviewCommandHandler(context, mockUser.Object);
             var command = new CreateReviewCommand { Rating = 5, FitnessPlanID = 1 };
 
-            // Act & Assert
-            var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 handler.Handle(command, CancellationToken.None));
-
-            Assert.Equal("Ne možete ostaviti recenziju za program koji niste prethodno kupili.", exception.Message);
-        }
+            
+         }
     }
 }

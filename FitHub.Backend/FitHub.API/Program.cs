@@ -10,6 +10,8 @@ using FitHub.Application.Common.Interfaces;
 using Microsoft.Extensions.ML;
 using Stripe;
 using FitHub.Application.Modules.MachineLearning.Models;
+using FitHub.Application.Modules.Auth.Commands.ExternalLogin;
+using FitHub.Application.Modules.AIChat.Commands;
 
 public partial class Program
 {
@@ -64,6 +66,11 @@ public partial class Program
 
             //Captcha
             builder.Services.AddHttpClient<ICaptchaService, CaptchaService>();
+
+            builder.Services.AddHttpClient<ExternalLoginCommandHandler>();
+            builder.Services.AddHttpClient<SendMessageCommandHandler>();
+
+
 
             builder.Services.AddCors(options =>
             {

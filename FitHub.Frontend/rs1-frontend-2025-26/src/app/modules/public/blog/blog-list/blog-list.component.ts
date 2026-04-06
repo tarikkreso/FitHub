@@ -3,6 +3,7 @@ import { BlogPostsApiService } from '../../../../api-services/blog/blog-posts-ap
 import { BlogPostListItemDto, ListBlogPostsRequest } from '../../../../api-services/blog/blog-posts-api.models';
 import { BaseListPagedComponent } from '../../../../core/components/base-classes/base-list-paged-component';
 import { Router } from '@angular/router';
+import { ToasterService } from '../../../../core/services/toaster.service';
 
 @Component({
   selector: 'app-blog-list',
@@ -16,6 +17,7 @@ export class BlogListComponent
 
   private api = inject(BlogPostsApiService);
   private router = inject(Router);
+  private toaster = inject(ToasterService);
 
   constructor() {
     super();
@@ -36,7 +38,7 @@ export class BlogListComponent
       },
       error: (err) => {
         this.stopLoading('Failed to load blog posts');
-        console.error('Load blog posts error:', err);
+        this.toaster.error('Load blog posts error:', err);
       }
     });
   }

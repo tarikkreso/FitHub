@@ -10,7 +10,7 @@ export class AIChatService {
   private baseUrl = `${environment.apiUrl}/api/AIChat`;
   private http = inject(HttpClient);
 
-  sendMessage(message: string): Observable<any> {
-    return this.http.post<any>(this.baseUrl, { message: message });
+  sendMessage(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}`, payload);
   }
 }

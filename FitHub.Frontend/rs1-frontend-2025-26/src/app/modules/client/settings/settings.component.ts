@@ -1,8 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { environment } from '../../../../environments/environment';
-import { HttpClient } from '@angular/common/http';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
+import { UsersApiService } from '../../../api-services/users/users-api.service';
+import { ToasterService } from '../../../core/services/toaster.service';
+
 
 @Component({
   selector: 'app-settings',
@@ -13,14 +14,14 @@ import { AuthFacadeService } from '../../../core/services/auth/auth-facade.servi
 export class SettingsComponent implements OnInit {
   settingsForm!: FormGroup;
   isSaved: boolean = false;
-  private apiUrl = environment.apiUrl; 
-  private authFacade = inject(AuthFacadeService);
   currentUserId: number | undefined;
 
-  constructor(private fb: FormBuilder, private http: HttpClient) {}
+  private fb = inject(FormBuilder);
+  private authFacade = inject(AuthFacadeService);
+  private usersService = inject(UsersApiService);
+  private toaster = inject(ToasterService);
 
   ngOnInit(): void {
-   
     const user = this.authFacade.currentUser();
     this.currentUserId = user?.userId;
 
@@ -40,11 +41,11 @@ export class SettingsComponent implements OnInit {
   }
 
   loadUserProfile(): void {
-    this.http.get<any>(`${this.apiUrl}/api/Users/${this.currentUserId}`).subscribe({
-      next: (userData) => {
+    this.usersService.getById(this.currentUserId!).subscribe({
+      next: (userData: any) => {
         this.settingsForm.patchValue({
-          id: userData.userID, 
-           name: userData.name,
+          id: userData.userID || userData.id, 
+          name: userData.name,
           surname: userData.surname,
           phoneNumber: userData.phoneNumber,
           address: userData.address,
@@ -52,7 +53,7 @@ export class SettingsComponent implements OnInit {
           height: userData.height
         });
       },
-      error: (err) => console.error('Error', err)
+      error: (err) => this.toaster.error('Error', err)
     });
   }
 
@@ -60,14 +61,14 @@ export class SettingsComponent implements OnInit {
     if (this.settingsForm.valid && this.currentUserId) {
       const updateData = this.settingsForm.value;
 
-      this.http.put(`${this.apiUrl}/api/Users/${this.currentUserId}`, updateData).subscribe({
+      this.usersService.update(this.currentUserId, updateData).subscribe({
         next: () => {
           this.isSaved = true;
           setTimeout(() => this.isSaved = false, 3000); 
         },
         error: (err) => {
-          console.error('Error while saving profile data', err);
-          alert('Došlo je do greške pri spašavanju!');
+          this.toaster.error('Error while saving profile data', err);
+          this.toaster.error('Došlo je do greške pri spašavanju!');
         }
       });
     } else {

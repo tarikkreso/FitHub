@@ -7,42 +7,38 @@ export const myAuthGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   const currentUser = inject(CurrentUserService);
   const router = inject(Router);
 
-  const requireAuth = route.data['requireAuth'] === true;
-  const requireAdmin = route.data['requireAdmin'] === true;
-  const requireManager = route.data['requireManager'] === true;
-  const requireEmployee = route.data['requireEmployee'] === true;
+  const authData = route.data['auth'] as MyAuthRouteData | undefined;
+  const requireAuth = authData ? authData.requireAuth === true : true;
+  
+  const requireAdmin = authData?.requireAdmin === true;
+  const requireManager = authData?.requireManager === true;
+  const requireEmployee = authData?.requireEmployee === true;
 
+  // ISPRAVLJENO: Pravilan poziv signala sa ()
   const isAuth = currentUser.isAuthenticated();
 
-  // 1) ako ruta traži auth, a user nije logiran → login
   if (requireAuth && !isAuth) {
     router.navigate(['/auth/login']);
     return false;
   }
 
-  // Ako ne traži auth → pusti (javne rute)
   if (!requireAuth) {
     return true;
   }
 
-  // 2) role check – admin > manager > employee
-  const user = currentUser.snapshot;
-  if (!user) {
-    router.navigate(['/auth/login']);
-    return false;
-  }
-
-  if (requireAdmin && !user.isAdmin) {
+  // ISPRAVLJENO: Uklonjen snapshot. Čitamo direktno iz computed signala
+  // uz obavezno pozivanje sa () kako bismo dobili boolean vrijednost
+  if (requireAdmin && !currentUser.isAdmin()) {
     router.navigate([currentUser.getDefaultRoute()]);
     return false;
   }
 
-  if (requireManager && !user.isManager) {
+  if (requireManager && !currentUser.isManager()) {
     router.navigate([currentUser.getDefaultRoute()]);
     return false;
   }
 
-  if (requireEmployee && !user.isEmployee) {
+  if (requireEmployee && !currentUser.isEmployee()) {
     router.navigate([currentUser.getDefaultRoute()]);
     return false;
   }

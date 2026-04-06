@@ -6,6 +6,7 @@ import { AuthFacadeService } from '../../../core/services/auth/auth-facade.servi
 import { Router } from '@angular/router';
 import { RegisterCommand } from '../../../api-services/auth/auth-api.model';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
+import { ToasterService } from '../../../core/services/toaster.service';
 
 @Component({
   selector: 'app-register',
@@ -18,6 +19,7 @@ export class RegisterComponent extends BaseComponent {
   private auth = inject(AuthFacadeService);
   private router = inject(Router);
   private fitnessCentersService = inject(FitnessCentersService);
+    private toaster = inject(ToasterService);
 
   fitnessCenters: ListFitnessCentersQueryDto[] = [];
   
@@ -25,7 +27,7 @@ export class RegisterComponent extends BaseComponent {
 
   resolved(token: string | null) {
     this.captchaToken = token;
-    console.log('Captcha token:', token);
+     
   }
   
     ngOnInit(): void {
@@ -38,10 +40,10 @@ export class RegisterComponent extends BaseComponent {
           this.fitnessCenters = data.items;
         },
         error: (err) => {
-          console.error('Error loading fitness centers');
-          console.error('Status:', err.status);
-          console.error('Message:', err.message);
-          console.error('Error body:', err.error);
+          this.toaster.error('Error loading fitness centers');
+          this.toaster.error('Status:', err.status);
+          this.toaster.error('Message:', err.message);
+          this.toaster.error('Error body:', err.error);
         }
       });
     }

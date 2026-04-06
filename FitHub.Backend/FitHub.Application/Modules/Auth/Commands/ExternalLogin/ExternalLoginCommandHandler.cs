@@ -1,6 +1,8 @@
 ﻿using FitHub.Application.Modules.Auth.Commands.Login;
 using Google.Apis.Auth;
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Identity; 
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,8 +19,6 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
      HttpClient httpClient)
      : IRequestHandler<ExternalLoginCommand, LoginCommandDto>
     {
-       
-
         public async Task<LoginCommandDto> Handle(ExternalLoginCommand request, CancellationToken ct)
         {
             string email = string.Empty;
@@ -55,11 +55,12 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
             {
                 throw new ArgumentException("Nepoznat provider.");
             }
+
             var user = await ctx.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
 
             if (user == null)
             {
-                var hasher = new PasswordHasher<MarketUserEntity>();
+                var hasher = new PasswordHasher<Domain.Entities.Identity.Users>();
                 var randomPassword = Guid.NewGuid().ToString() + "A1!";
 
                 user = new Domain.Entities.Identity.Users
@@ -70,23 +71,35 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
                     PasswordHash = hasher.HashPassword(null!, randomPassword),
                     RoleID = 1,
                     CenterID = 1,
-                    Gender = true,
+                    Gender = true, 
                     Status = "Active",
                     IsDeleted = false
                 };
 
                 ctx.Users.Add(user);
+                
+                // Spašavamo korisnika odmah da bi mu baza dodijelila UserID
+                // koji nam je potreban ispod za RefreshTokenEntity
+                await ctx.SaveChangesAsync(ct); 
             }
 
-            var tokenPair = jwtService.IssueTokens(user);
+            var tokens = jwtService.IssueTokens(user);
+
+            // 1. ISPRAVLJENO: Idententna logika kao u LoginCommandHandler-u
+            ctx.RefreshTokens.Add(new RefreshTokenEntity
+            {
+                TokenHash = tokens.RefreshTokenHash,
+                ExpiresAtUtc = tokens.RefreshTokenExpiresAtUtc,
+                UserId = user.UserID
+            });
 
             await ctx.SaveChangesAsync(ct);
 
             return new LoginCommandDto
             {
-                AccessToken = tokenPair.AccessToken,
-                RefreshToken = tokenPair.RefreshTokenRaw, 
-                ExpiresAtUtc = tokenPair.AccessTokenExpiresAtUtc
+                AccessToken = tokens.AccessToken,
+                RefreshToken = tokens.RefreshTokenRaw, 
+                ExpiresAtUtc = tokens.AccessTokenExpiresAtUtc
             };
         }
     }

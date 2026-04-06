@@ -22,6 +22,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<ActionResult<GetFitnessPlanByIdQueryDto>> GetFitnessPlanById(int id, CancellationToken ct)
         {
             var query = new GetFitnessPlanByIdQuery { Id = id };

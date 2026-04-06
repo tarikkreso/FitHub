@@ -11,7 +11,6 @@ namespace FitHub.API.Controllers
     public class MLTrainingController(DatabaseContext ctx) : ControllerBase
     {
         [HttpPost("train")]
-        [AllowAnonymous]
         public async Task<IActionResult> TrainModel()
         {
             var ratings = await ctx.Reviews

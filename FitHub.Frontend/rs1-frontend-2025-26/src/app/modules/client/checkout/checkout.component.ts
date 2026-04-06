@@ -1,16 +1,17 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
+
+// API Servisi
 import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
+import { PaymentApiService } from '../../../api-services/payment/payment-api.service';
+
+// Modeli i Core servisi
 import { CartItemViewModel } from '../../../api-services/cart/cart-api.models';
 import { CreateOrderCommand } from '../../../api-services/orders/orders-api.models';
 import { ToasterService } from '../../../core/services/toaster.service';
-import { DialogHelperService } from '../../shared/services/dialog-helper.service';
-import { HttpClient } from '@angular/common/http';
-import { StripeService } from 'ngx-stripe';
-import { switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-checkout',
@@ -21,22 +22,24 @@ import { switchMap } from 'rxjs';
 })
 export class CheckoutPageComponent implements OnInit {
   private fb = inject(FormBuilder);
-  private orderService = inject(OrdersApiService);
-  private cartService = inject(CartApiService);
   private router = inject(Router);
   private toaster = inject(ToasterService);
-  private route = inject(ActivatedRoute);
-  private http = inject(HttpClient);
-  private stripeService = inject(StripeService);
+  
+  // Arhitektonski ispravno: Pozivanje isključivo kroz servise 
+  private orderService = inject(OrdersApiService);
+  private cartService = inject(CartApiService);
+  private paymentService = inject(PaymentApiService);
 
   checkoutForm!: FormGroup;
-  isSubmitting = false;
-  
-  cartItems: CartItemViewModel[] = []; 
-  
+  isSubmitting = false; // Loading mehanizam 
   totalAmount = 0;
 
   ngOnInit(): void {
+    this.initForm();
+    this.loadCartData();
+  }
+
+  private initForm(): void {
     this.checkoutForm = this.fb.group({
       firstName: ['', [Validators.required, Validators.minLength(2)]],
       lastName: ['', [Validators.required, Validators.minLength(2)]],
@@ -46,17 +49,21 @@ export class CheckoutPageComponent implements OnInit {
       zipCode: ['', Validators.required],
       country: ['', Validators.required]
     });
+  }
 
-    this.cartService.loadCart().subscribe(res => {
-       if(res && res.cartItems) {
-         const active = res.cartItems.filter(x => !x.isSavedForLater && !x.isDeleted);
-         this.totalAmount = active.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
-         
-         if (active.length === 0) {
+  private loadCartData(): void {
+    this.cartService.loadCart().subscribe({
+      next: (res) => {
+        if (res && res.cartItems) {
+          const active = res.cartItems.filter(x => !x.isSavedForLater && !x.isDeleted);
+          this.totalAmount = active.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
+          
+          if (active.length === 0) {
             this.toaster.error('Your cart is empty!');
             this.router.navigate(['/cart']);
-         }
-       }
+          }
+        }
+      }
     });
   }
 
@@ -66,56 +73,39 @@ export class CheckoutPageComponent implements OnInit {
       return;
     }
   
+    // Zaključavanje forme 
     this.isSubmitting = true;
     const command: CreateOrderCommand = this.checkoutForm.value;
   
     this.orderService.create(command).subscribe({
       next: (newOrder) => {
-        console.log('Order created! ID:', newOrder.id);
-        
-        this.http.post<{ sessionId: string; url: string }>(
-          'https://localhost:7260/api/payment/create-checkout-session', 
-          newOrder.id 
-        ).subscribe({
-          next: (stripeResponse) => {
-            if (stripeResponse.url) {
-              window.location.href = stripeResponse.url;
-            }
-          },
-          error: (err) => {
-            console.error('Stripe error', err);
-            alert('Error initializing payment.');
-            this.isSubmitting = false;
-          }
-        });
+        this.processPayment(newOrder.id);
       },
-      error: (err) => {
-        console.error('Order error:', err);
-        alert('Error creating order.');
+      error: () => {
+        this.toaster.error('Error creating order.');   
         this.isSubmitting = false;
       }
     });
-}
+  }
 
-initiateStripePayment(orderId: number) {
-  this.http.post<{ sessionId: string; url: string }>(
-    'https://localhost:7260/api/payment/create-checkout-session',
-    orderId 
-  ).subscribe({
-    next: (response) => {
-      if (response.url) {
-        window.location.href = response.url;
-      } else {
-       alert('Error: Stripe did not return a URL.');
-         this.isSubmitting = false;
+  /**
+   * Centralizovana logika za inicijalizaciju plaćanja putem Payment servisa 
+   */
+  private processPayment(orderId: number): void {
+    this.paymentService.createCheckoutSession(orderId).subscribe({
+      next: (stripeResponse) => {
+        if (stripeResponse.url) {
+          // Preusmjeravanje na Stripe
+          window.location.href = stripeResponse.url;
+        } else {
+          this.toaster.error('Stripe payment initialization failed.');
+          this.isSubmitting = false;
+        }
+      },
+      error: () => {
+        this.toaster.error('Error initializing payment. Please try again later.');
+        this.isSubmitting = false;
       }
-    },
-    error: (err) => {
-      console.error('Error during payment:', err);
-      alert('Order has been saved, but payment initialization failed.');
-      this.isSubmitting = false;
-     
-    }
-  });
-}
+    });
+  }
 }

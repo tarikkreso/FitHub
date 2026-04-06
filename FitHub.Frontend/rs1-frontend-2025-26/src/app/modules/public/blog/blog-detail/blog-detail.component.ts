@@ -7,6 +7,7 @@ import { GetBlogPostByIdQueryDto } from '../../../../api-services/blog/blog-post
 import { CommentListItemDto, ListCommentsRequest } from '../../../../api-services/blog/comments-api.models';
 import { ReactionSummaryDto } from '../../../../api-services/blog/reactions-api.models';
 import { AuthFacadeService } from '../../../../core/services/auth/auth-facade.service';
+import { ToasterService } from '../../../../core/services/toaster.service';
 
 @Component({
   selector: 'app-blog-detail',
@@ -21,6 +22,7 @@ export class BlogDetailComponent implements OnInit {
   private commentsApi = inject(CommentsApiService);
   private reactionsApi = inject(ReactionsApiService);
   private authService = inject(AuthFacadeService);
+    private toaster = inject(ToasterService);
 
   post: GetBlogPostByIdQueryDto | null = null;
   comments: CommentListItemDto[] = [];
@@ -54,7 +56,7 @@ export class BlogDetailComponent implements OnInit {
       error: (err) => {
         this.errorMessage = 'Failed to load blog post';
         this.isLoading = false;
-        console.error('Load post error:', err);
+        this.toaster.error('Load post error:', err);
       }
     });
   }
@@ -74,7 +76,7 @@ export class BlogDetailComponent implements OnInit {
       },
       error: (err) => {
         this.isLoadingComments = false;
-        console.error('Load comments error:', err);
+        this.toaster.error('Load comments error:', err);
       }
     });
   }
@@ -87,7 +89,7 @@ export class BlogDetailComponent implements OnInit {
         this.reactionSummary = summary;
       },
       error: (err) => {
-        console.error('Load reactions error:', err);
+        this.toaster.error('Load reactions error:', err);
       }
     });
   }
@@ -116,7 +118,7 @@ export class BlogDetailComponent implements OnInit {
       },
       error: (err) => {
         this.isSubmittingComment = false;
-        console.error('Submit comment error:', err);
+        this.toaster.error('Submit comment error:', err);
       }
     });
   }
@@ -133,7 +135,7 @@ export class BlogDetailComponent implements OnInit {
         this.loadReactions();
       },
       error: (err) => {
-        console.error('Reaction error:', err);
+        this.toaster.error('Reaction error:', err);
       }
     });
   }

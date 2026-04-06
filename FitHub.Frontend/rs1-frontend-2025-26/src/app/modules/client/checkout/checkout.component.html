@@ -86,7 +86,7 @@
         <button 
           class="place-order-btn" 
           (click)="onSubmit()" 
-          [disabled]="checkoutForm.invalid || isSubmitting"
+         [disabled]="isSubmitting || checkoutForm.invalid">
           [class.disabled]="checkoutForm.invalid || isSubmitting">
           
           <span *ngIf="!isSubmitting">Place Order</span>

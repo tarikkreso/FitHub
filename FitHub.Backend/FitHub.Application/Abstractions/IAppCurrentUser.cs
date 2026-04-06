@@ -19,6 +19,7 @@ public interface IAppCurrentUser
     /// ID fitness centra kojem korisnik pripada.
     /// </summary>
     int? CenterId { get; }
+    int? RoleId {get;}
 
     /// <summary>
     /// Indicates whether the user is logged in.

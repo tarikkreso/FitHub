@@ -3,11 +3,7 @@ using FitHub.Application.Modules.Cart.Commands.DeleteFromCart;
 using FitHub.Application.Modules.Cart.Queries.GetMyCart;
 using FitHub.Application.Modules.Cart.SaveForLater.MoveBackToCartCommand;
 using FitHub.Application.Modules.Cart.SaveForLater.SaveForLaterCommand;
-using FitHub.Application.Modules.Orders.Commands.Create;
-using FitHub.Application.Modules.Orders.Commands.Delete;
-using FitHub.Application.Modules.Orders.Commands.Update;
-using FitHub.Application.Modules.Orders.Queries.GetById;
-using FitHub.Application.Modules.Orders.Queries.List;
+using MediatR; // Opcionalno, zavisno kako je ISender importovan u global usings
 using Microsoft.AspNetCore.Mvc;
 
 namespace FitHub.API.Controllers
@@ -31,7 +27,7 @@ namespace FitHub.API.Controllers
             return Ok(result);
         }
 
-        [HttpPut("{id}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> RemoveFromCart(int id, CancellationToken ct)
         {
             await sender.Send(new DeleteFromCartCommand { CartItemID = id }, ct);

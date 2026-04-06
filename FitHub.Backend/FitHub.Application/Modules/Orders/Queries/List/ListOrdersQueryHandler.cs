@@ -14,15 +14,14 @@ namespace FitHub.Application.Modules.Orders.Queries.List
     {
         public async Task<PageResult<ListOrdersQueryDto>> Handle(ListOrdersQuery request, CancellationToken ct)
         {
-            var query = ctx.Orders
-                 .Include(o => o.Center)
-                 .Include(o => o.Items)
-                 .ThenInclude(i => i.FitnessPlan)
-                 .AsQueryable();
+            var query = ctx.Orders.AsQueryable();
 
             query = query.Where(x => !x.IsDeleted);
 
-            query = query.Where(x => x.UserID == user.UserId);
+            if (user.UserId != null) 
+            {
+                query = query.Where(x => x.UserID == user.UserId);
+            }
 
             if (request.CenterID.HasValue)
             {
@@ -38,8 +37,6 @@ namespace FitHub.Application.Modules.Orders.Queries.List
             {
                 query = query.Where(x => x.CreatedAt >= request.FromDate.Value);
             }
-
-
 
             var projectedQuery = query
                 .OrderByDescending(x => x.CreatedAt)
@@ -64,6 +61,4 @@ namespace FitHub.Application.Modules.Orders.Queries.List
             return await PageResult<ListOrdersQueryDto>.FromQueryableAsync(projectedQuery, request.Paging, ct);
         }
     }
-    
 }
-

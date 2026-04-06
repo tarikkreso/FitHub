@@ -7,6 +7,7 @@ import { CartItemViewModel, GetMyCartItemQueryDto, GetMyCartQueryDto } from '../
 import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
 import { CartItemComponent } from '../../shared/components/cart-item/cart-item.component';
 import { RouterLink } from '@angular/router';
+import { ToasterService } from '../../../core/services/toaster.service';
 
 @Component({
   selector: 'app-cart-page',
@@ -18,6 +19,7 @@ import { RouterLink } from '@angular/router';
 export class CartPageComponent implements OnInit {
   private fitnessPlansService = inject(FitnessPlansService);
   private cartService = inject(CartApiService);
+    private toaster = inject(ToasterService);
 
   cartItems: CartItemViewModel[] = [];
   savedItems: CartItemViewModel[] = [];
@@ -49,7 +51,7 @@ export class CartPageComponent implements OnInit {
         }
       },
       error: (err) => {
-        console.error('❌ Failed to load cart:', err);
+        this.toaster.error('❌ Failed to load cart:', err);
         this.isLoading = false;
       }
     });
@@ -75,7 +77,7 @@ export class CartPageComponent implements OnInit {
           isSavedForLater: item.isSavedForLater
         })),
         catchError(err => {
-          console.error('Error loading plan:', item.fitnessPlanID, err);
+          this.toaster.error('Error loading plan:', item.fitnessPlanID);
           return of(null); 
         })
       )
@@ -93,10 +95,10 @@ export class CartPageComponent implements OnInit {
           this.savedItems = validItems;
         }
         
-        console.log(`✅ Loaded ${target} items:`, validItems);
+         
       },
       error: (err) => {
-        console.error('❌ Failed to load plan details:', err);
+        this.toaster.error('❌ Failed to load plan details:', err);
         if (target === 'cart') this.isLoading = false;
       }
     });
@@ -106,11 +108,11 @@ export class CartPageComponent implements OnInit {
     this.isLoading = true; 
     this.cartService.saveForLater(item.cartItemID).subscribe({
       next: () => {
-        console.log('✅ Item saved for later');
+         
         this.loadCart(); 
       },
       error: (err) => {
-        console.error('❌ Error saving for later', err);
+        this.toaster.error('❌ Error saving for later', err);
         this.isLoading = false;
       }
     });
@@ -120,24 +122,29 @@ export class CartPageComponent implements OnInit {
     this.isLoading = true;
     this.cartService.moveBackToCart(item.cartItemID).subscribe({
       next: () => {
-        console.log('✅ Item moved back to cart');
+         
         this.loadCart(); 
       },
       error: (err) => {
-        console.error('❌ Error moving back to cart', err);
+        this.toaster.error('❌ Error moving back to cart', err);
         this.isLoading = false;
       }
     });
   }
 
   remove(item: CartItemViewModel): void {
+    // Engleski tekst za brisanje pojedinačnog itema
+    if (!window.confirm(`Are you sure you want to remove "${item.title}" from your cart?`)) {
+      return; 
+    }
+
     this.cartService.deleteFromCart(item.cartItemID).subscribe({
       next: () => {
-        console.log('✅ Item removed');
-        this.loadCart(); // Reload cart
+        this.loadCart(); 
+        this.toaster.success('Item removed successfully.');
       },
       error: (err) => {
-        console.error('❌ Failed to remove item:', err);
+        this.toaster.error('❌ Failed to remove item:', err);
       }
     });
   }
@@ -145,10 +152,14 @@ export class CartPageComponent implements OnInit {
   clearAll(): void {
     if (this.cartItems.length === 0) return;
 
+    if (!window.confirm('Are you sure you want to clear ALL items from your cart? This action cannot be undone.')) {
+      return;
+    }
+
     const deleteRequests = this.cartItems.map(item =>
       this.cartService.deleteFromCart(item.cartItemID).pipe(
         catchError(err => {
-          console.error('Error deleting item:', err);
+          this.toaster.error('Error deleting item:', err);
           return of(null);
         })
       )
@@ -156,8 +167,8 @@ export class CartPageComponent implements OnInit {
 
     forkJoin(deleteRequests).subscribe({
       next: () => {
-        console.log('✅ All items cleared');
         this.cartItems = [];
+        this.toaster.success('Cart cleared.');
       }
     });
   }
