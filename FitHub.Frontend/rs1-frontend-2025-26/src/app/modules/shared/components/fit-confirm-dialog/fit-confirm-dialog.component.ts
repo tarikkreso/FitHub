@@ -96,7 +96,7 @@ export class FitConfirmDialogComponent {
       return this.translate.instant(button.translationKey);
     }
 
-    // Inače koristi default translation
+    // Otherwise use default translation
     return this.translate.instant(`DIALOGS.BUTTONS.${button.type.toUpperCase()}`);
   }
 

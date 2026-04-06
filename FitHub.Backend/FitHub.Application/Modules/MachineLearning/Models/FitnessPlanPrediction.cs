@@ -9,6 +9,6 @@ namespace FitHub.Application.Modules.MachineLearning.Models
     public class FitnessPlanPrediction
     {
         public float Label { get; set; } // Stvarna ocjena 
-        public float Score { get; set; } // PREDVIĐENA ocjena koju bi korisnik dao
+        public float Score { get; set; } // Predicted rating the user would give
     }
 }

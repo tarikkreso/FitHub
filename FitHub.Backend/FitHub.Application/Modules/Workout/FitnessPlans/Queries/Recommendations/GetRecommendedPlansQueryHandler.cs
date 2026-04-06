@@ -38,14 +38,14 @@ namespace FitHub.Application.Modules.Workout.FitnessPlans.Queries.Recommendation
                 scoredPlans.Add(new Tuple<int, float>(planId, prediction.Score));
             }
 
-            // 3. Uzimamo top 4 sa najvećim 'Score'
+            // 3. Take top 4 with the highest 'Score'
             var topPlanIds = scoredPlans
                 .OrderByDescending(x => x.Item2)
                 .Take(request.Count)
                 .Select(x => x.Item1)
                 .ToList();
 
-            // 4. Vraćamo ih iz baze
+            // 4. Return them from the database
             var recommendations = await ctx.FitnessPlans
              .Where(p => topPlanIds.Contains(p.PlanID))
              .Select(x => new ListFitnessPlansQueryDto

@@ -22,26 +22,26 @@ export class AiChatComponent {
 
     const messageToSend = this.userMessage;
 
-    // 1. Mapiranje DOSADAŠNJE historije za backend (prije dodavanja nove poruke)
+    // 1. Map current history for backend (before adding a new message)
     const mappedHistory = this.chatHistory
-      .filter(msg => msg.sender !== 'System') // Ne šaljemo ispis grešaka botu
+      .filter(msg => msg.sender !== 'System') // Do not send error output to the bot
       .map(msg => ({
         role: msg.sender === 'Korisnik' ? 'user' : 'assistant',
         content: msg.text
       }));
 
-    // 2. Priprema payloada koji backend očekuje
+    // 2. Prepare payload expected by backend
     const payload = {
       message: messageToSend,
       history: mappedHistory
     };
 
-    // 3. Ažuriranje UI-a
+    // 3. Update UI
     this.chatHistory.push({ sender: 'Korisnik', text: messageToSend });
     this.userMessage = ''; 
     this.isLoading = true;
 
-    // 4. Slanje zahtjeva na server
+    // 4. Send request to server
     this.chatService.sendMessage(payload).subscribe({
       next: (response) => {
         this.chatHistory.push({ sender: 'FitHub AI', text: response.reply });

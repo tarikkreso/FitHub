@@ -18,29 +18,29 @@ public class ProductCategoryEntity : BaseEntity
     public bool IsEnabled { get; set; }
 
     /// <summary>
-    /// Lista proizvoda koji pripadaju ovoj kategoriji.
+    /// List of products that belong to this category.
     ///
-    /// **Napomena za studente:**
-    /// Ova kolekcija se koristi prvenstveno za čitanje (query),
-    /// a ne za izmjene. Koristimo <see cref="IReadOnlyCollection{T}"/>
-    /// sa <c>private set</c> da onemogućimo direktno manipulisanje
-    /// sadržajem liste u kodu (npr. <c>category.Products.Add(...)</c>).
+    /// **Note for students:**
+    /// This collection is used primarily for reading (querying),
+    /// not for updates. We use <see cref="IReadOnlyCollection{T}"/>
+    /// with a <c>private set</c> to prevent direct manipulation
+    /// of the list content in code (e.g., <c>category.Products.Add(...)</c>).
     ///
-    /// EF Core i dalje može učitati proizvode pomoću <c>Include</c>,
-    /// ali neće pratiti promjene u ovoj kolekciji prilikom
+    /// EF Core can still load products using <c>Include</c>,
+    /// but it will not track changes in this collection during
     /// <c>SaveChanges</c>.
     ///
-    /// Tehnički, moguće je koristiti običnu <see cref="ICollection{T}"/>
-    /// i dodavati proizvode preko navigacije, ali to često donosi
-    /// komplikacije:
-    /// - EF Core može izgubiti praćenje stanja entiteta (tracking),
-    /// - može pokušati dvostruko kreirati relaciju,
-    /// - te otežava validaciju i poslovna pravila (npr. zabranu dodavanja
-    ///   proizvoda u onemogućenu kategoriju).
+    /// Technically, you can use a regular <see cref="ICollection{T}"/>
+    /// and add products through navigation, but that often introduces
+    /// complications:
+    /// - EF Core can lose entity state tracking,
+    /// - it may attempt to create the relationship twice,
+    /// - and it makes validation and business rules harder (e.g., blocking
+    ///   product additions to a disabled category).
     ///
-    /// Zato se ovdje koristi "read-only" pristup: kategorija zna
-    /// koji proizvodi su s njom povezani, ali se izmjene vrše isključivo
-    /// kroz <see cref="ProductEntity"/> koji ima <c>CategoryId</c>.
+    /// That is why this class uses a read-only approach: the category knows
+    /// which products are associated with it, while updates are performed only
+    /// through <see cref="ProductEntity"/> which contains <c>CategoryId</c>.
     /// </summary>
     public IReadOnlyCollection<ProductEntity> Products { get; private set; } = new List<ProductEntity>();
 

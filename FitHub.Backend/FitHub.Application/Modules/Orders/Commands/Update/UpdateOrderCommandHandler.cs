@@ -1,4 +1,4 @@
-﻿using FitHub.Application.Common.Interfaces; // Prilagodi namespace
+using FitHub.Application.Common.Interfaces; // Adjust namespace
 using FitHub.Domain.Entities.Store;
 using System;
 using System.Collections.Generic;
@@ -26,12 +26,12 @@ namespace FitHub.Application.Modules.Orders.Commands.Update
                 throw new KeyNotFoundException($"Order with ID {request.OrderID} not found.");
             }
 
-            // ZAŠTITA STATUSA: Samo admin smije mijenjati status narudžbe
+            // STATUS PROTECTION: Only admin can change order status
             if (!string.IsNullOrEmpty(request.Status))
             {
                 if (!isAdmin) 
                 {
-                    throw new UnauthorizedAccessException("Samo administrator može mijenjati status narudžbe.");
+                    throw new UnauthorizedAccessException("Samo administrator mo�e mijenjati status narud�be.");
                 }
                 order.Status = request.Status;
             }

@@ -6,7 +6,7 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Semi-transparent dark color
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  width: 90%; // Širina kao na slici
+  width: 90%; // Width as shown in the design
   max-width: 1200px;
   z-index: 1000;
   
@@ -80,7 +80,7 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Semi-transparent dark color
   }
 
   input {
-    display: none; // Na slici se vidi samo ikona lupe, input se obično otvara na klik
+    display: none; // Design shows only the search icon; input usually opens on click
   }
 }
 
@@ -89,7 +89,7 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Semi-transparent dark color
   color: #fff;
   border: none;
   padding: 8px 24px;
-  border-radius: 8px; // Manje zaobljeni rubovi za gumb nego za bar
+  border-radius: 8px; // Less rounded corners for button than for bar
   font-weight: 500;
   font-size: 14px;
   cursor: pointer;
@@ -102,7 +102,7 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Semi-transparent dark color
 }
 
 .cart-btn {
-  position: relative; /* OBAVEZNO: da bi se krug pozicionirao u odnosu na gumb */
+  position: relative; /* REQUIRED: circle positions relative to button */
   background: transparent;
   border: none;
   cursor: pointer;
@@ -133,21 +133,21 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Semi-transparent dark color
   align-items: center;
   justify-content: center;
   border: 2px solid #121212; 
-  /* Pomjera bedž tačno u gornji desni ugao */
+  /* Move badge exactly to top-right corner */
   transform: translate(25%, -25%);
 } /* <-- OVDJE JE FALILA ZAGRADA ZA ZATVARANJE! */
 
 
-/* Sada su dugmad slobodna i stilovi će se primijeniti */
+/* Buttons are now unrestricted and styles will apply */
 
 .wishlist-btn {
   background: transparent !important; /* Forsira uklanjanje defaultne sive/bijele pozadine */
   border: none;
   color: #fff; 
-  font-size: 1.5rem; /* Izjednačeno sa cart-btn */
+  font-size: 1.5rem; /* Matched with cart-btn */
   cursor: pointer;
   margin-right: 15px; 
-  padding: 8px; /* Izjednačeno sa cart-btn */
+  padding: 8px; /* Matched with cart-btn */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -163,10 +163,10 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Semi-transparent dark color
   background: transparent !important; /* Forsira uklanjanje defaultne sive/bijele pozadine */
   border: none;
   color: #fff; 
-  font-size: 1.5rem; /* Izjednačeno sa cart-btn */
+  font-size: 1.5rem; /* Matched with cart-btn */
   cursor: pointer;
   margin-left: 1rem;
-  padding: 8px; /* Izjednačeno sa cart-btn */
+  padding: 8px; /* Matched with cart-btn */
   display: flex;
   align-items: center;
   justify-content: center;

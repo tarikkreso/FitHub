@@ -28,14 +28,14 @@ $border-color: #333333;
   &:hover {
     // On hover we add a very light transparent orange background for better click feel
     background-color: rgba(249, 115, 22, 0.1); 
-    transform: scale(1.05);      // Blago se poveća
+    transform: scale(1.05);      // Slightly enlarges
   }
 
   &:active {
     transform: scale(0.95);      // Smanji se na klik
   }
 
-  // Za svaki slučaj, osiguravamo da su obje verzije srca narandžaste
+  // Just in case, ensure both heart versions are orange
   .filled-heart, .empty-heart {
     color: #f97316; 
   }
@@ -44,7 +44,7 @@ $border-color: #333333;
 .program-details-container {
   background-color: $bg-main;
   color: $text-primary;
-  font-family: 'Inter', sans-serif; // Prilagodi fontu projekta
+  font-family: 'Inter', sans-serif; // Adjust to project font
   padding: 2rem 5%;
   max-width: 1400px;
   margin: 5% auto;
@@ -165,7 +165,7 @@ $border-color: #333333;
     line-height: 1.6;
     margin-bottom: 2rem;
 
-    // Stilovi za formatirani tekst (ukoliko u HTML-u stižu p, ul, li)
+    // Styles for formatted text (if HTML contains p, ul, li)
     ::ng-deep {
       p { margin-bottom: 1rem; }
       ul { padding-left: 1.5rem; margin-bottom: 1rem; }

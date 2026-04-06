@@ -14,7 +14,7 @@ export const myAuthGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   const requireManager = authData?.requireManager === true;
   const requireEmployee = authData?.requireEmployee === true;
 
-  // ISPRAVLJENO: Pravilan poziv signala sa ()
+  // FIXED: Proper signal invocation with ()
   const isAuth = currentUser.isAuthenticated();
 
   if (requireAuth && !isAuth) {
@@ -26,7 +26,7 @@ export const myAuthGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
     return true;
   }
 
-  // ISPRAVLJENO: Uklonjen snapshot. Čitamo direktno iz computed signala
+  // FIXED: Removed snapshot. Read directly from computed signal
   // uz obavezno pozivanje sa () kako bismo dobili boolean vrijednost
   if (requireAdmin && !currentUser.isAdmin()) {
     router.navigate([currentUser.getDefaultRoute()]);

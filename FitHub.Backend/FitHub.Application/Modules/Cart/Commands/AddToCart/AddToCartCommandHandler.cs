@@ -14,13 +14,13 @@ namespace FitHub.Application.Modules.Cart.Commands.AddToCart
             var userID = user.UserId;
             if (userID == null) throw new UnauthorizedAccessException("Korisnik nije prijavljen.");
 
-            // ISPRAVLJENO (Stavka 27): Asinhroni poziv
+            // FIXED (Item 27): Asynchronous call
             var CenterID = await ctx.Users
                 .Where(x => x.UserID == userID)
                 .Select(x => x.CenterID)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            // ISPRAVLJENO (Stavka 27 i 28): Asinhroni poziv + Include za dohvatanje postojećih stavki
+            // FIXED (Items 27 and 28): Async call + Include for fetching existing items
             var cart = await ctx.Carts
                 .Include(c => c.Items) 
                 .Where(x => x.UserID == userID && !x.IsDeleted)
@@ -40,18 +40,18 @@ namespace FitHub.Application.Modules.Cart.Commands.AddToCart
                 await ctx.Carts.AddAsync(cart, cancellationToken);
             }
             
-            // ISPRAVLJENO (Stavka 28): Provjera da li plan već postoji u korpi
+            // FIXED (Item 28): Check whether the plan already exists in cart
             var existingItem = cart.Items.FirstOrDefault(i => i.FitnessPlanID == request.FitnessPlanID && !i.IsDeleted);
 
             if (existingItem != null)
             {
-                // Ako postoji, samo inkrementiramo količinu
+                // If it exists, just increment quantity
                 existingItem.Quantity += request.Quantity;
             }
             else
             {
                 // Ako ne postoji, kreiramo novi.
-                // ISPRAVLJENO (Stavka 27): Asinhroni poziv za cijenu plana
+                // FIXED (Item 27): Async call for plan price
                 var planPrice = await ctx.FitnessPlans
                             .Where(x => x.PlanID == request.FitnessPlanID)
                             .Select(x => (decimal)x.Price)

@@ -87,10 +87,10 @@ export class CartPageComponent implements OnInit {
       next: (results) => {
         const validItems = results.filter(item => item !== null) as CartItemViewModel[];
         
-        // Smjesti rezultate u odgovarajuću listu
+        // Place results into the appropriate list
         if (target === 'cart') {
           this.cartItems = validItems;
-          this.isLoading = false; // Loading gasimo kad se učita glavna korpa
+          this.isLoading = false; // Disable loading once the main cart is loaded
         } else {
           this.savedItems = validItems;
         }
@@ -133,7 +133,7 @@ export class CartPageComponent implements OnInit {
   }
 
   remove(item: CartItemViewModel): void {
-    // Engleski tekst za brisanje pojedinačnog itema
+    // English text for deleting a single item
     if (!window.confirm(`Are you sure you want to remove "${item.title}" from your cart?`)) {
       return; 
     }

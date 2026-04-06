@@ -1,5 +1,5 @@
-﻿using FitHub.Application.Common.Interfaces; // Prilagodi namespace ako je potrebno
-using Microsoft.AspNetCore.Identity; // Često potrebno za IPasswordHasher
+using FitHub.Application.Common.Interfaces; // Adjust namespace if needed
+using Microsoft.AspNetCore.Identity; // Often needed for IPasswordHasher
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +28,7 @@ namespace FitHub.Application.Modules.Users.Commands.Create
                 Surname = normalizedSurname,
                 Email = normalizedEmail,
                 
-                // 3. SPAŠAVANJE HASHIRANE VRIJEDNOSTI
+                // 3. SAVE HASHED VALUE
                 PasswordHash = passwordHash,
                 
                 Gender = request.Gender,

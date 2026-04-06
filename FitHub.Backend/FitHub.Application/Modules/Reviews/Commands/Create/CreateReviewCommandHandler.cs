@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore; // Za AnyAsync
+using Microsoft.EntityFrameworkCore; // Needed for AnyAsync
 
 namespace FitHub.Application.Modules.Reviews.Commands.Create
 {
@@ -13,7 +13,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
         {
             var userId = user.UserId ?? throw new UnauthorizedAccessException("User not logged in.");
             
-            // ISPRAVLJENO (Stavka 29): Izbacivanje fallback vrijednosti 1
+            // FIXED (Item 29): Removed fallback value 1
             var centerId = user.CenterId ?? throw new InvalidOperationException("Nije moguće utvrditi pripadnost fitness centru. CenterID nedostaje u tokenu.");
 
             bool hasPurchased = await ctx.Orders
@@ -32,7 +32,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
                 Comment = request.Comment,
                 FitnessPlanID = request.FitnessPlanID,
                 
-                // ISPRAVLJENO: Sada koristimo provjereni centerId bez "?? 1"
+                // FIXED: Now we use validated centerId without "?? 1"
                 CenterID = centerId,
                 
                 UserID = userId,

@@ -1,4 +1,4 @@
-﻿using FitHub.Application.Common.Interfaces; // Prilagodi namespace za IAppCurrentUser
+using FitHub.Application.Common.Interfaces; // Adjust namespace for IAppCurrentUser
 using System;
 using System.Collections.Generic;
 using System.Linq;

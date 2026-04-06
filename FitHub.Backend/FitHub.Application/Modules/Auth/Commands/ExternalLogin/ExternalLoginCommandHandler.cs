@@ -78,14 +78,14 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
 
                 ctx.Users.Add(user);
                 
-                // Spašavamo korisnika odmah da bi mu baza dodijelila UserID
+                // Save user immediately so database assigns UserID
                 // koji nam je potreban ispod za RefreshTokenEntity
                 await ctx.SaveChangesAsync(ct); 
             }
 
             var tokens = jwtService.IssueTokens(user);
 
-            // 1. ISPRAVLJENO: Idententna logika kao u LoginCommandHandler-u
+            // 1. FIXED: Identical logic as in LoginCommandHandler
             ctx.RefreshTokens.Add(new RefreshTokenEntity
             {
                 TokenHash = tokens.RefreshTokenHash,

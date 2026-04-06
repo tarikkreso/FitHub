@@ -35,13 +35,13 @@ export class LoginComponent extends BaseComponent {
       if (user) {
         const tokenToSend = user.provider === 'GOOGLE' ? user.idToken : user.authToken;
         
-        // Pakujemo u DTO objekat
+        // Pack into DTO object
         const command: ExternalLoginCommand = {
           provider: user.provider!,
           idToken: tokenToSend!
         };
         
-        // Zovemo fasadu sa objektom
+        // Call facade with object
         this.auth.externalLogin(command).subscribe({
           next: () => {
             

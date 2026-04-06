@@ -39,7 +39,7 @@ export function buildHttpParams(obj: Record<string, any>, prefix: string = ''): 
       return;
     }
 
-    // 4) objekti → rekurzivno spljošti
+    // 4) objects -> recursively flatten
     if (typeof value === 'object' && !(value instanceof Date)) {
       const nestedParams = buildHttpParams(value, fullKey);
       nestedParams.keys().forEach(nestedKey => {

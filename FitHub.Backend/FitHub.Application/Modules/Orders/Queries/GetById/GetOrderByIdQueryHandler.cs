@@ -16,7 +16,7 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
                 .AsNoTracking() 
                 .Include(x => x.Center) 
                 .Include(x => x.Items) 
-                    // ISPRAVLJENO: Dohvaćamo vezane fitnes planove u ISTOM SQL upitu
+                    // FIXED: Fetch related fitness plans in the SAME SQL query
                     .ThenInclude(i => i.FitnessPlan) 
                 .Where(x => x.OrderID == request.Id)
                 .Where(x => !x.IsDeleted);
@@ -55,7 +55,7 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
                     OrderItemID = i.OrderItemID,
                     FitnessPlanID = i.FitnessPlanID,
                     
-                    // ISPRAVLJENO: Čitamo naslov direktno iz memorije (bez novog upita ka bazi)
+                    // FIXED: Read title directly from memory (without new database query)
                     PlanTitle = i.FitnessPlan?.Title ?? "Nepoznat/Obrisan Plan", 
                     
                     Quantity = i.Quantity,

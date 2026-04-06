@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { WishlistItemComponent } from '../wishlist-item/wishlist-item.component'; // Prilagodi putanju
+import { WishlistItemComponent } from '../wishlist-item/wishlist-item.component'; // Adjust path
 import { FavoritesService } from '../../../api-services/favorites/favorites-api.service';
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
 import { ToasterService } from '../../../core/services/toaster.service';

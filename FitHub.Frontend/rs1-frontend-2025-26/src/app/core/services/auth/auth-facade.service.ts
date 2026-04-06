@@ -21,9 +21,9 @@ import { JwtPayloadDto } from './jwt-payload.dto';
 
 /**
  * Glavni auth servis (façade).
- * - priča sa AuthApiService (HTTP)
- * - priča sa AuthStorageService (localStorage)
- * - dekodira JWT i drži CurrentUser kao signal
+ * - talks to AuthApiService (HTTP)
+ * - talks to AuthStorageService (localStorage)
+ * - decodes JWT and keeps CurrentUser as a signal
  *
  * Koristi se u:
  * - interceptoru (getAccessToken, refresh)
@@ -41,7 +41,7 @@ export class AuthFacadeService {
 
   private _currentUser = signal<CurrentUserDto | null>(null);
 
-  /** readonly signal za UI – čita se kao auth.currentUser() */
+  /** readonly signal for UI - read as auth.currentUser() */
   currentUser = this._currentUser.asReadonly();
 
   /** computed signali nad current userom */
@@ -51,7 +51,7 @@ export class AuthFacadeService {
   isEmployee = computed(() => this._currentUser()?.isEmployee ?? false);
 
   constructor() {
-    // pokušaj inicijalizacije iz postojećeg access tokena
+    // try initialization from existing access token
     this.initializeFromToken();
   }
 
@@ -126,7 +126,7 @@ export class AuthFacadeService {
   }
 
   /**
-   * Utility za guardove/interceptore – očisti auth state i prebaci na /login.
+   * Utility for guards/interceptors - clear auth state and redirect to /login.
    */
   redirectToLogin(): void {
     this.clearUserState();
@@ -156,7 +156,7 @@ export class AuthFacadeService {
   // =========================================================
 
   /**
-   * Na startu aplikacije (konstruktor) – pokušaj obnoviti stanje iz postojećeg tokena.
+   * On app start (constructor) - try to restore state from existing token.
    */
   private initializeFromToken(): void {
     const token = this.storage.getAccessToken();
@@ -189,7 +189,7 @@ export class AuthFacadeService {
   }
 
   /**
-   * Očisti user state + sve tokene iz storage-a.
+   * Clear user state and all tokens from storage.
    */
   private clearUserState(): void {
     this._currentUser.set(null);

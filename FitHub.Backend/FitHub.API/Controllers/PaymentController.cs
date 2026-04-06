@@ -89,7 +89,7 @@ namespace FitHub.API.Controllers
             };
 
             _context.Payments.Add(paymentRecord);
-            await _context.SaveChangesAsync(ct); // Spašavamo u bazu prije preusmjeravanja
+            await _context.SaveChangesAsync(ct); // Save to database before redirecting
 
             return Ok(new { sessionId = session.Id, url = session.Url });
         }
@@ -114,7 +114,7 @@ namespace FitHub.API.Controllers
                     {
                         var order = await _context.Orders.FindAsync(new object[] { orderId }, cancellationToken);
                         
-                        // 2. AŽURIRANJE PAYMENT ZAPISA ("Succeeded")
+                        // 2. UPDATE PAYMENT RECORD ("Succeeded")
                         var payment = await _context.Payments
                             .FirstOrDefaultAsync(p => p.StripeSessionId == session.Id, cancellationToken);
 
@@ -134,8 +134,8 @@ namespace FitHub.API.Controllers
                 }
                 else if (stripeEvent.Type == "checkout.session.expired" || stripeEvent.Type == "payment_intent.payment_failed")
                 {
-                    // 3. AŽURIRANJE PAYMENT ZAPISA U SLUČAJU PADA ("Failed")
-                    // 3. AŽURIRANJE PAYMENT ZAPISA U SLUČAJU PADA ("Failed")
+                    // 3. UPDATE PAYMENT RECORD IN CASE OF FAILURE ("Failed")
+                    // 3. UPDATE PAYMENT RECORD IN CASE OF FAILURE ("Failed")
 var session = stripeEvent.Data.Object as Session;
 
 if (session != null)

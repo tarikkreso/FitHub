@@ -1,6 +1,6 @@
 ﻿using FitHub.Application.Abstractions;
 using FitHub.Application.Modules.Reviews.Commands.Create;
-using FitHub.Infrastructure.Database; // Prilagodi putanju svom pravom DatabaseContext-u ako je drugačija
+using FitHub.Infrastructure.Database; // Adjust the path to your actual DatabaseContext if it differs
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using System;
@@ -64,7 +64,7 @@ namespace FitHub.Tests.ReviewsTests.UnitTests
 
             Assert.NotNull(review);
             Assert.Equal(5, review.Rating);
-            Assert.Equal(10, review.UserID); // Potvrđujemo da je uzeo ID od mockanog korisnika
+            Assert.Equal(10, review.UserID); // Verify it took the ID from the mocked user
         }
 
         [Fact]
@@ -75,7 +75,7 @@ namespace FitHub.Tests.ReviewsTests.UnitTests
 
             var mockUser = new Mock<IAppCurrentUser>();
             mockUser.Setup(u => u.UserId).Returns(10);
-            mockUser.Setup(u => u.CenterId).Returns(1); // Dodano za rješavanje stavke 29 unutar testa
+            mockUser.Setup(u => u.CenterId).Returns(1); // Added to resolve item 29 inside this test
 
             var handler = new CreateReviewCommandHandler(context, mockUser.Object);
             var command = new CreateReviewCommand { Rating = 5, FitnessPlanID = 1 };

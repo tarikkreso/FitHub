@@ -31,7 +31,7 @@ export class CartApiService {
     return this.cartItems$.asObservable().pipe(
       // 1. Prvo filtriramo (koristimo map, ne tap!)
       map(items => items.filter(item => !item.isDeleted && !item.isSavedForLater)), 
-      // 2. Zatim uzimamo dužinu filtrirane liste
+      // 2. Then take the filtered list length
       map(filteredItems => filteredItems.length)
     );
   }
@@ -40,7 +40,7 @@ export class CartApiService {
     return this.cartItems$.asObservable().pipe(
       // 1. Prvo filtriramo (koristimo map, ne tap!)
       map(items => items.filter(item => !item.isDeleted && item.isSavedForLater)), 
-      // 2. Zatim uzimamo dužinu filtrirane liste
+      // 2. Then take the filtered list length
       map(filteredItems => filteredItems.length)
     );
   }

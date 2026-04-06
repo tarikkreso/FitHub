@@ -13,7 +13,7 @@
 
 .checkout-layout {
   display: grid;
-  grid-template-columns: 2fr 1fr; // Forma šira, Summary uži
+  grid-template-columns: 2fr 1fr; // Wider form, narrower summary
   gap: 3rem;
 
   @media (max-width: 768px) {

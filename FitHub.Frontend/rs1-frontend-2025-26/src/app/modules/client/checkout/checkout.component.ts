@@ -25,7 +25,7 @@ export class CheckoutPageComponent implements OnInit {
   private router = inject(Router);
   private toaster = inject(ToasterService);
   
-  // Arhitektonski ispravno: Pozivanje isključivo kroz servise 
+  // Architecturally correct: call exclusively through services 
   private orderService = inject(OrdersApiService);
   private cartService = inject(CartApiService);
   private paymentService = inject(PaymentApiService);
@@ -73,7 +73,7 @@ export class CheckoutPageComponent implements OnInit {
       return;
     }
   
-    // Zaključavanje forme 
+    // Lock form 
     this.isSubmitting = true;
     const command: CreateOrderCommand = this.checkoutForm.value;
   
@@ -89,7 +89,7 @@ export class CheckoutPageComponent implements OnInit {
   }
 
   /**
-   * Centralizovana logika za inicijalizaciju plaćanja putem Payment servisa 
+   * Centralized logic for payment initialization through Payment service 
    */
   private processPayment(orderId: number): void {
     this.paymentService.createCheckoutSession(orderId).subscribe({

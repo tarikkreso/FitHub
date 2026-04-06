@@ -24,7 +24,7 @@ const routes: Routes = [
         component: ProgramsCatalogComponent,
         pathMatch: 'full'
       },
-      // kasnije može i ovako:
+      // later, it can also be like this:
       // { path: 'about', component: AboutComponent },
       // { path: 'contact', component: ContactComponent },
       {

@@ -9,7 +9,7 @@ $text-muted: #d1d1d1;
   background-color: $bg-dark;
   color: $text-light;
   position: relative;
-  padding: 4% 5% 0 5%; // Povećan gornji padding zbog navbara
+  padding: 4% 5% 0 5%; // Increased top padding because of navbar
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -37,7 +37,7 @@ $text-muted: #d1d1d1;
   z-index: 3;
 
   .hero-title {
-    font-size: 75px; // Ekstremno veliki font kao na slici
+    font-size: 75px; // Very large font as in the design
     font-weight: 900;
     line-height: 1;
     margin-bottom: 24px;
@@ -113,7 +113,7 @@ $text-muted: #d1d1d1;
   z-index: 101101;
   
   img {
-    max-width: 110%; // Slika je malo veća da stvori dubinu
+    max-width: 110%; // Image is slightly larger to create depth
     height: auto;
     filter: contrast(1.1) brightness(0.9);
     z-index: 101101;
@@ -247,7 +247,7 @@ $bg-black: #000000;
 
 .results-section {
   background-color: #000;
-  padding: 160px 0; // Povećan padding za više prostora
+  padding: 160px 0; // Increased padding for more space
   position: relative;
   overflow: hidden;
   display: flex;
@@ -286,7 +286,7 @@ $bg-black: #000000;
   z-index: 10;
 
   .results-title {
-    font-size: 80px; // Veći font kao na dizajnu
+    font-size: 80px; // Larger font as in the design
     font-weight: 900;
     line-height: 1.05;
     color: #fff;
@@ -309,7 +309,7 @@ $bg-black: #000000;
 }
 
 .results-visual {
-  position: absolute; // Ključno za izgled sa slike
+  position: absolute; // Key to matching the design look
   right: 0;
   top: 50%;
   transform: translateY(-50%);
@@ -324,7 +324,7 @@ $bg-black: #000000;
     height: 110%; // Slika je velika i izlazi iz okvira
     width: auto;
     object-fit: contain;
-    // Drastično smanjen brightness (0.1) da utezi jedva "izviru" iz mraka
+    // Brightness drastically reduced (0.1) so dumbbells barely emerge from darkness
     filter: brightness(0.55) contrast(1.1);
     mask-image: linear-gradient(to left, black 80%, transparent 100%); 
     
@@ -335,7 +335,7 @@ $bg-black: #000000;
   }
 }
 
-/* Ponovno definiranje primarnog gumba ako već nije globalno */
+/* Redefine primary button if it is not already global */
 .btn-primary {
   background: #ff8235;
   color: #fff;

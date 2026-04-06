@@ -18,7 +18,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
 
             var cart = await ctx.Carts
                 .Include(c => c.Items)
-                .ThenInclude(i => i.FitnessPlan) // Imamo pristup svježem planu i njegovoj cijeni
+                .ThenInclude(i => i.FitnessPlan) // We have access to the latest plan and its price
                 .FirstOrDefaultAsync(x => x.UserID == user.UserId && !x.IsDeleted, cancellationToken);
 
             if (cart == null) throw new KeyNotFoundException("Cart does not exist.");
@@ -52,7 +52,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
                 ZipCode = request.ZipCode,
                 Country = request.Country,
 
-                // ISPRAVLJENO: Koristimo aktuelnu cijenu iz FitnessPlan tabele umjesto cacheirane iz CartItems
+                // FIXED: Use current price from FitnessPlan table instead of cached CartItems value
                 TotalAmount = activeItems.Sum(x => (decimal)x.FitnessPlan.Price * x.Quantity)
             };
 
@@ -63,7 +63,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
                     FitnessPlanID = cartItem.FitnessPlanID,
                     Quantity = cartItem.Quantity,
                     
-                    // ISPRAVLJENO: Snimamo aktuelnu cijenu plana u trenutku kupovine
+                    // FIXED: Store current plan price at purchase time
                     Price = (decimal)cartItem.FitnessPlan.Price 
                 });
             }

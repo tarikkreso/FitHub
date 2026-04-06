@@ -7,8 +7,8 @@ using FitHub.Domain.Entities.Training;
 namespace FitHub.Infrastructure.Database.Seeders;
 
 /// <summary>
-/// Dynamic seeder koji se pokreće u runtime-u,
-/// obično pri startu aplikacije (npr. u Program.cs).
+/// Dynamic seeder that runs at runtime,
+/// usually during application startup (e.g., in Program.cs).
 /// Koristi se za unos demo/test podataka koji nisu dio migracije.
 /// </summary>
 public static class DynamicDataSeeder
@@ -132,7 +132,7 @@ public static class DynamicDataSeeder
 
 
     /// <summary>
-    /// Kreira demo korisnike ako ih još nema u bazi.
+    /// Creates demo users if they do not already exist in the database.
     /// Note: this method previously used MarketUserEntity and the password hasher for that type.
     /// If you want to seed application users (domain `Users`) instead, implement separate seeding
     /// that ensures Roles and FitnessPlanTypes exist first and then create Users referencing those values.

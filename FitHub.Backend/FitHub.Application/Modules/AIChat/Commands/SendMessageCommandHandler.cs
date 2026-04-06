@@ -52,7 +52,7 @@ namespace FitHub.Application.Modules.AIChat.Commands
             var jsonPayload = JsonSerializer.Serialize(payload);
             var httpContent = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
 
-            // 2. KREIRANJE HttpRequestMessage (Rješavanje stavke 21 - Thread Safety)
+            // 2. CREATE HttpRequestMessage (resolving item 21 - thread safety)
             // Umjesto mutiranja _httpClient.DefaultRequestHeaders, kreiramo izolovan request
             using var httpRequestMessage = new HttpRequestMessage(HttpMethod.Post, groqUrl)
             {
@@ -61,7 +61,7 @@ namespace FitHub.Application.Modules.AIChat.Commands
             
             httpRequestMessage.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
 
-            // Šaljemo izgrađeni request preko dijeljenog HTTP klijenta
+            // Send built request through shared HTTP client
             var response = await _httpClient.SendAsync(httpRequestMessage, cancellationToken);
             response.EnsureSuccessStatusCode();
 

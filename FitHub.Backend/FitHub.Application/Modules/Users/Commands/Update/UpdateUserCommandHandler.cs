@@ -19,10 +19,10 @@ namespace FitHub.Application.Modules.Users.Commands.Update
         {
             bool isSelfUpdate = currentUser.UserId == request.Id;
             
-            // Prilagodi provjeru role svojoj implementaciji (npr. currentUser.IsAdmin)
+            // Adjust role check to your implementation (e.g., currentUser.IsAdmin)
             bool isAdmin = currentUser.RoleId != null && currentUser.RoleId==1 || currentUser.RoleId==2;
 
-            // Ako korisnik mijenja tuđi profil, a nije admin, odbijamo zahtjev
+            // If user edits someone else's profile and is not admin, reject request
             if (!isSelfUpdate && !isAdmin)
             {
                 throw new UnauthorizedAccessException("Nemate pravo mijenjati tuđi profil.");

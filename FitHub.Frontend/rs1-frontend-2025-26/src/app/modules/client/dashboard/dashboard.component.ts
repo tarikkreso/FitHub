@@ -31,7 +31,7 @@ export class DashboardComponent implements OnInit {
   }
 
   loadDashboardData(): void {
-    // Svi HTTP pozivi su prebačeni u servise
+    // All HTTP calls were moved to services
     this.ordersService.list().subscribe({
       next: (res: any) => {
         this.totalOrders = res?.length || res?.items?.length || res?.data?.length || 0;
@@ -41,7 +41,7 @@ export class DashboardComponent implements OnInit {
 
     this.cartService.loadCart().subscribe({
       next: (res: any) => {
-        // Prilagođeno tvom postojećem modelu za korpu (res.cartItems)
+        // Adapted to your existing cart model (res.cartItems)
         this.cartItemsCount = res?.items?.length || res?.cartItems?.length || res?.data?.length || 0;
       },
       error: () => { this.cartItemsCount = 0; }

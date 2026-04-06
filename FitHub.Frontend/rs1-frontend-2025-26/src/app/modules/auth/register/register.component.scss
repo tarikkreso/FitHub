@@ -29,7 +29,7 @@ $error-red: #ff4d4f;
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr; // Dva jednaka stupca
-  gap: 0 16px; // Razmak između stupaca, nula između redova jer koristimo margin na inputu
+  gap: 0 16px; // Space between columns, zero between rows because input uses margin
   width: 100%;
 }
 
@@ -38,7 +38,7 @@ $error-red: #ff4d4f;
   flex-direction: column;
 }
 
-/* Elementi koji trebaju zauzeti cijelu širinu (oba stupca) */
+/* Elements that should span full width (both columns) */
 .full-column {
   grid-column: span 2;
 }
