@@ -9,6 +9,7 @@ import { FitnessCentersService } from '../../../api-services/fitness-centers/fit
 import { ListFitnessCentersQueryDto } from '../../../api-services/fitness-centers/fitness-centers-api.model';
 import { FacebookLoginProvider, SocialAuthService } from '@abacritt/angularx-social-login';
 import { AuthApiService } from '../../../api-services/auth/auth-api.service';
+import { ToasterService } from '../../../core/services/toaster.service';
 
 @Component({
   selector: 'app-login',
@@ -23,6 +24,7 @@ export class LoginComponent extends BaseComponent {
   private currentUser = inject(CurrentUserService);
   private fitnessCentersService = inject(FitnessCentersService);
   private socialAuthService = inject(SocialAuthService);
+    private toaster = inject(ToasterService);
   hidePassword = true;
 
   fitnessCenters: ListFitnessCentersQueryDto[] = [];
@@ -42,11 +44,11 @@ export class LoginComponent extends BaseComponent {
         // Zovemo fasadu sa objektom
         this.auth.externalLogin(command).subscribe({
           next: () => {
-            console.log('Uspješan external login!');
+            
             this.router.navigate(['/programs']);
           },
           error: (err) => {
-            console.error('Login failed:', err);
+            this.toaster.error('Login failed:', err);
           }
         });
       }
@@ -63,10 +65,10 @@ export class LoginComponent extends BaseComponent {
         this.fitnessCenters = data.items;
       },
       error: (err) => {
-        console.error('Error loading fitness centers');
-        console.error('Status:', err.status);
-        console.error('Message:', err.message);
-        console.error('Error body:', err.error);
+        this.toaster.error('Error loading fitness centers');
+        this.toaster.error('Status:', err.status);
+        this.toaster.error('Message:', err.message);
+        this.toaster.error('Error body:', err.error);
       }
     });
   }
@@ -101,7 +103,7 @@ export class LoginComponent extends BaseComponent {
       },
       error: (err) => {
         this.stopLoading('Invalid credentials. Please try again.');
-        console.error('Login error:', err);
+        this.toaster.error('Login error:', err);
       },
     });
   }

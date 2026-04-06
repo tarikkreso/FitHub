@@ -4,6 +4,7 @@ import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness
 import { ActivatedRoute, Router } from '@angular/router';
 import { ListFitnessPlansQueryDto, ListFitnessPlansResponse } from '../../../api-services/fitness-plans/fitness-plans-api.model';
 import { ListFitnessCentersQueryDto } from '../../../api-services/fitness-centers/fitness-centers-api.model';
+import { ToasterService } from '../../../core/services/toaster.service';
 
 
 @Component({
@@ -15,12 +16,13 @@ import { ListFitnessCentersQueryDto } from '../../../api-services/fitness-center
 export class LandingPageComponent implements OnInit {
   
 openProgram(id: number) {
-  console.log(id);
+   
   this.router.navigate(['/program-details',id]);
 }
  
 private fitnessPlansService = inject(FitnessPlansService);
 private router = inject(Router);
+private toaster = inject(ToasterService);
 private route = inject(ActivatedRoute);
   currentYear: string = "2026";
 
@@ -32,7 +34,7 @@ private route = inject(ActivatedRoute);
         this.fitnessPlans = response.items;
       },
       error: (error) => {
-        console.error('Error fetching fitness plans:', error);
+        this.toaster.error('Error fetching fitness plans:', error);
       }
     });
   }

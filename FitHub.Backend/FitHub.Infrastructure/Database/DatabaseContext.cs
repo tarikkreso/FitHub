@@ -34,7 +34,9 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<Carts> Carts => Set<Carts>();
     public DbSet<OrderItems> OrderItems => Set<OrderItems>();
     public DbSet<Orders> Orders => Set<Orders>();
-    public DbSet<Payments> Payments => Set<Payments>();
+    public DbSet<Payment> Payments => Set<Payment>();
+
+   // public DbSet<Payments> Payments => Set<Payments>();
     public DbSet<WishListItems> WishListItems => Set<WishListItems>();
     public DbSet<WishLists> WishLists => Set<WishLists>();
 

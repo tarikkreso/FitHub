@@ -1,4 +1,5 @@
 ﻿using FitHub.Domain.Entities.Identity;
+using Microsoft.EntityFrameworkCore; // Obavezno za Include i ThenInclude
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,8 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
                 .AsNoTracking() 
                 .Include(x => x.Center) 
                 .Include(x => x.Items) 
+                    // ISPRAVLJENO: Dohvaćamo vezane fitnes planove u ISTOM SQL upitu
+                    .ThenInclude(i => i.FitnessPlan) 
                 .Where(x => x.OrderID == request.Id)
                 .Where(x => !x.IsDeleted);
 
@@ -51,10 +54,10 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
                 {
                     OrderItemID = i.OrderItemID,
                     FitnessPlanID = i.FitnessPlanID,
-                    PlanTitle = ctx.FitnessPlans
-                                   .Where(p => p.PlanID == i.FitnessPlanID)
-                                   .Select(p => p.Title)
-                                   .FirstOrDefault() ?? "Nepoznat/Obrisan Plan",
+                    
+                    // ISPRAVLJENO: Čitamo naslov direktno iz memorije (bez novog upita ka bazi)
+                    PlanTitle = i.FitnessPlan?.Title ?? "Nepoznat/Obrisan Plan", 
+                    
                     Quantity = i.Quantity,
                     UnitPrice = i.Price,
                     TotalLineAmount = i.Quantity * i.Price
@@ -64,6 +67,4 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
             return dto;
         }
     }
-    
-    
 }

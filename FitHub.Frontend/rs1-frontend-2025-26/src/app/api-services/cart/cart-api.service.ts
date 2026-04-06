@@ -78,7 +78,7 @@ getSavedForLaterItems(): Observable<GetMyCartItemQueryDto[]> {
   }
 
   deleteFromCart(cartItemId: number): Observable<void> {
-    return this.http.put<void>(`${this.baseUrl}/${cartItemId}`, null).pipe(
+    return this.http.delete<void>(`${this.baseUrl}/${cartItemId}`).pipe(
       tap(() => this.loadCart().subscribe())
     );
   }

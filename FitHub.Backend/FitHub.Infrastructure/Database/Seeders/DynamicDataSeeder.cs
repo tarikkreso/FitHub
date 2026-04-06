@@ -57,11 +57,11 @@ public static class DynamicDataSeeder
             context.FitnessPlanTypes.AddRange();
             await context.SaveChangesAsync();
 
-            Console.WriteLine($"✅ Dynamic seed: fitness plan types added.");
+             
         }
         else
         {
-            Console.WriteLine("ℹ️ Dynamic seed: fitness plan types already present, skipping.");
+             
         }
     }
 
@@ -92,11 +92,11 @@ public static class DynamicDataSeeder
             context.FitnessCenters.AddRange();
             await context.SaveChangesAsync();
 
-            Console.WriteLine($"✅ Dynamic seed: fitness centers added.");
+             
         }
         else
         {
-            Console.WriteLine("ℹ️ Dynamic seed: fitness centers already present, skipping.");
+             
         }
     }
 
@@ -122,11 +122,11 @@ public static class DynamicDataSeeder
             context.Roles.AddRange();
             await context.SaveChangesAsync();
 
-            Console.WriteLine($"✅ Dynamic seed: Roles added.");
+             
         }
         else
         {
-            Console.WriteLine("ℹ️ Dynamic seed: Roles already present, skipping.");
+             
         }
     }
 
@@ -156,14 +156,14 @@ public static class DynamicDataSeeder
         context.Set<Users>().AddRange(users);
         await context.SaveChangesAsync();
 
-        Console.WriteLine($"✅ Dynamic seed: {users.Count} demo users added.");
+         
     }
 
     private static async Task SeedReviewsAsync(DatabaseContext context)
     {
         if (await context.Reviews.AnyAsync())
         {
-            Console.WriteLine("ℹ️ Dynamic seed: reviews already present, skipping.");
+             
             return;
         }
 
@@ -202,7 +202,7 @@ public static class DynamicDataSeeder
         context.Reviews.AddRange(reviews);
         await context.SaveChangesAsync();
 
-        Console.WriteLine($"✅ Dynamic seed: {reviews.Count} reviews added for ML training.");
+         
     }
     private static async Task SeedFitnessPlansAsync(DatabaseContext context)
     {
@@ -262,11 +262,11 @@ public static class DynamicDataSeeder
             context.FitnessPlans.AddRange(plans);
             await context.SaveChangesAsync();
 
-            Console.WriteLine($"✅ Dynamic seed: {plans.Count} fitness plans added.");
+             
         }
         else
         {
-            Console.WriteLine("ℹ️ Dynamic seed: fitness plans already present, skipping.");
+             
         }
     }
 }

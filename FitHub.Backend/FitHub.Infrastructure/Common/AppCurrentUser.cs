@@ -30,6 +30,15 @@ public sealed class AppCurrentUser(IHttpContextAccessor httpContextAccessor)
         }
     }
 
+    public int? RoleId
+    {
+        get
+        {
+            var value = _user?.FindFirst("RoleId")?.Value;
+            return int.TryParse(value, out int id) ? id : null;
+        }
+    }
+
     //public bool IsAuthenticated =>
     //    _user?.Identity?.IsAuthenticated ?? false;
 

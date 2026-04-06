@@ -56,7 +56,7 @@ import {NgxStripeModule} from 'ngx-stripe';
           }
         ],
         onError: (err) => {
-          console.error('Error initializing Social Login:', err);
+          
         }
       } as SocialAuthServiceConfig,
     },

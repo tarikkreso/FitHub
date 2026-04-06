@@ -242,7 +242,7 @@ create(payload: CreateProductCommand): Observable<number> {
 list(request?: ListProductsRequest): Observable<Product[]> {
   return this.http.get<Product[]>(this.baseUrl).pipe(
     map(products => products.filter(p => p.isActive)), // ❌ filtriranje
-    tap(products => console.log('Loaded products'))    // ❌ logging
+    tap(products =>  )    // ❌ logging
   );
 }
 

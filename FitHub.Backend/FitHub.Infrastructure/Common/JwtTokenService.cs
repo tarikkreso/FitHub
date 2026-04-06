@@ -1,4 +1,5 @@
 ﻿using FitHub.Application.Abstractions;
+using FitHub.Domain.Entities.Identity; // Pretpostavljam da ti treba za Users entitet
 using FitHub.Shared.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -22,27 +23,40 @@ public sealed class JwtTokenService : IJwtTokenService
 
     public JwtTokenPair IssueTokens(Users user)
     {
-        // Now from TimeProvider (consistent with the rest of the app)
         var nowInstant = _time.GetUtcNow();
         var nowUtc = nowInstant.UtcDateTime;
         var accessExpires = nowInstant.AddMinutes(_jwt.AccessTokenMinutes).UtcDateTime;
         var refreshExpires = nowInstant.AddDays(_jwt.RefreshTokenDays).UtcDateTime;
 
-        // --- Claims (including jti/aud for standard compliance) ---
+        // 1. MAPIRANJE ULOGA (RoleID 3 = Admin, 2 = Manager, 1 = Employee)
+        bool isAdmin = user.RoleID == 3; 
+        bool isManager = user.RoleID == 2;
+        bool isEmployee = user.RoleID == 1;
+
+        // --- Claims ---
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.UserID.ToString()),
-            new(ClaimTypes.NameIdentifier,   user.Name.ToString()),
-            new(ClaimTypes.Email,            user.Email),
-            new("CenterId",       user.CenterID.ToString()),
-            //new("is_admin",    user.IsAdmin.ToString().ToLowerInvariant()),
-            //new("is_manager",  user.IsManager.ToString().ToLowerInvariant()),
-            //new("is_employee", user.IsEmployee.ToString().ToLowerInvariant()),
-            //new("ver",         user.TokenVersion.ToString()),
+            new(ClaimTypes.NameIdentifier, user.UserID.ToString()), 
+            new(ClaimTypes.Name, user.Name?.ToString() ?? ""), 
+            new(ClaimTypes.Email, user.Email ?? ""),
+            new("CenterId", user.CenterID.ToString() ?? ""),
+            new("RoleId", user.RoleID.ToString()),
+            
+            // 2. CUSTOM CLAIM-OVI ZA FRONTEND (Angular facade)
+            new("is_admin",    isAdmin.ToString().ToLowerInvariant()),
+            new("is_manager",  isManager.ToString().ToLowerInvariant()),
+            new("is_employee", isEmployee.ToString().ToLowerInvariant()),
+            
             new(JwtRegisteredClaimNames.Iat, ToUnixTimeSeconds(nowInstant).ToString(), ClaimValueTypes.Integer64),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
             new(JwtRegisteredClaimNames.Aud, _jwt.Audience)
         };
+
+        // 3. STANDARDNI CLAIM-OVI ZA BACKEND ([Authorize(Roles = "Admin")])
+        if (isAdmin) claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+        if (isManager) claims.Add(new Claim(ClaimTypes.Role, "Manager"));
+        if (isEmployee) claims.Add(new Claim(ClaimTypes.Role, "Employee"));
 
         // --- Signature ---
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));
@@ -78,13 +92,11 @@ public sealed class JwtTokenService : IJwtTokenService
     {
         using var sha = SHA256.Create();
         var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(rawToken));
-        // Use Base64Url to avoid problematic characters
         return Base64UrlEncoder.Encode(bytes);
     }
 
     private static string GenerateRefreshTokenRaw(int numBytes)
     {
-        // Base64UrlEncoder from Microsoft.IdentityModel.Tokens (without + / =)
         var bytes = RandomNumberGenerator.GetBytes(numBytes);
         return Base64UrlEncoder.Encode(bytes);
     }

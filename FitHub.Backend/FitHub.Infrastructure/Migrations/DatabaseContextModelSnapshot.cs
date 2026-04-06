@@ -741,7 +741,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("FitHub.Domain.Entities.Store.Payments", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Payment", b =>
                 {
                     b.Property<int>("PaymentID")
                         .ValueGeneratedOnAdd()
@@ -749,25 +749,23 @@ namespace FitHub.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PaymentID"));
 
-                    b.Property<string>("Currency")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("OrderID")
                         .HasColumnType("int");
-
-                    b.Property<DateTime>("PaymentDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("PaymentMethod")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<float>("Total")
-                        .HasColumnType("real");
+                    b.Property<string>("StripeSessionId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("PaymentID");
 
@@ -1429,7 +1427,7 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("FitHub.Domain.Entities.Store.Payments", b =>
+            modelBuilder.Entity("FitHub.Domain.Entities.Store.Payment", b =>
                 {
                     b.HasOne("FitHub.Domain.Entities.Store.Orders", "Order")
                         .WithMany()
@@ -1584,7 +1582,7 @@ namespace FitHub.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
-                        .WithMany()
+                        .WithMany("Reviews")
                         .HasForeignKey("FitnessPlanID")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1670,6 +1668,11 @@ namespace FitHub.Infrastructure.Migrations
             modelBuilder.Entity("FitHub.Domain.Entities.Store.WishListItems", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlans", b =>
+                {
+                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }

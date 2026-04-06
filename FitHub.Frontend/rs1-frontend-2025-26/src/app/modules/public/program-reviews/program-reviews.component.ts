@@ -1,6 +1,7 @@
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { ReviewsApiService } from '../../../api-services/reviews/reviews-api.service';
 import { GetReviewsByPlanIdQueryDto, ListReviewsResponse } from '../../../api-services/reviews/reviews-api.models';
+import { ToasterService } from '../../../core/services/toaster.service';
 
 @Component({
   selector: 'app-program-reviews',
@@ -13,6 +14,7 @@ export class ProgramReviewsComponent implements OnInit {
   @Input() centerId!: number; 
 
   private reviewsService = inject(ReviewsApiService);
+  private toaster = inject(ToasterService);
 
   reviews: GetReviewsByPlanIdQueryDto[] = [];
   
@@ -32,9 +34,9 @@ export class ProgramReviewsComponent implements OnInit {
   loadReviews(): void {
     this.reviewsService.getByPlanId(this.planId).subscribe({
       next: (data) => this.reviews = data,
-      error: (err) => console.error('Error loading reviews', err)
+      error: (err) => this.toaster.error('Error loading reviews', err)
     });
-    console.log("Reviews: ",this.reviews);
+   
   }
 
   setRating(rating: number): void {
@@ -43,7 +45,7 @@ export class ProgramReviewsComponent implements OnInit {
 
   submitReview(): void {
     if (this.newRating === 0) {
-      alert('Please choose rating');
+      this.toaster.error('Please choose rating');
       return;
     }
 
@@ -54,7 +56,7 @@ export class ProgramReviewsComponent implements OnInit {
       fitnessPlanID: this.planId
     };
 
-    console.log(request);
+  
 
     this.reviewsService.create(request).subscribe({
       next: () => {
@@ -65,8 +67,8 @@ export class ProgramReviewsComponent implements OnInit {
       this.isSubmitting = false;
       },
       error: (err) => {
-        console.error('Error', err);
-        alert(err.error?.message || 'Error submitting review. Are you sure you purchased the program?');
+        this.toaster.error('Error', err);
+        this.toaster.error(err.error?.message || 'Error submitting review. Are you sure you purchased the program?');
         this.isSubmitting = false;
       }
     });

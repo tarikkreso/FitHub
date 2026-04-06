@@ -52,15 +52,19 @@ export class WishlistPageComponent implements OnInit {
     return this.cartPlanIds.includes(planId);
   }
 
-  onRemoveFromWishlist(planId: number): void {
+ onRemoveFromWishlist(planId: number): void {
+   
+    if (!window.confirm('Are you sure you want to remove this plan from your wishlist?')) {
+      return; 
+    }
+
     this.wishlistsService.remove(planId).subscribe({
       next: () => {
-         this.wishlistItems = this.wishlistItems.filter(item => item.fitnessPlanID !== planId);
+        this.wishlistItems = this.wishlistItems.filter(item => item.fitnessPlanID !== planId);
         this.toaster.success("Removed from wishlist");
       },
       error: (err) => {
-        console.error('Failed to remove item:', err);
-        this.toaster.error("Failed to remove item");
+        this.toaster.error("Failed to remove item"); 
       }
     });
   }
@@ -74,7 +78,7 @@ export class WishlistPageComponent implements OnInit {
         this.toaster.success('Added to cart!');
       },
       error: (err) => {
-        console.error('Failed to add to cart:', err);
+        this.toaster.error('Failed to add to cart:', err);
         this.toaster.error('Failed to add to cart.');
       }
     });

@@ -26,22 +26,43 @@ namespace FitHub.Application.Modules.AIChat.Commands
             var model = _config["GroqConfig:Model"] ?? "llama3-8b-8192";
             var groqUrl = "https://api.groq.com/openai/v1/chat/completions";
 
+            var messagesList = new List<object>
+            {
+                // Uvijek prvo ide sistemski prompt
+                new { role = "system", content = "You are an AI assistant for FitHub, online platform for buying fitness plans. Please respond shortly in English" }
+            };
+
+            // Ako postoji historija sa frontenda, dodajemo je u niz
+            if (request.History != null && request.History.Any())
+            {
+                foreach (var msg in request.History)
+                {
+                    messagesList.Add(new { role = msg.Role, content = msg.Content });
+                }
+            }
+
+            messagesList.Add(new { role = "user", content = request.Message });
+
             var payload = new
             {
                 model = model,
-                messages = new[]
-                {
-                    new { role = "system", content = "You are an AI assistant for FitHub, online platform for buying fitness plans. Please respond shortly in English" },
-                    new { role = "user", content = request.Message }
-                }
+                messages = messagesList
             };
 
             var jsonPayload = JsonSerializer.Serialize(payload);
             var httpContent = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
 
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+            // 2. KREIRANJE HttpRequestMessage (Rješavanje stavke 21 - Thread Safety)
+            // Umjesto mutiranja _httpClient.DefaultRequestHeaders, kreiramo izolovan request
+            using var httpRequestMessage = new HttpRequestMessage(HttpMethod.Post, groqUrl)
+            {
+                Content = httpContent
+            };
+            
+            httpRequestMessage.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
 
-            var response = await _httpClient.PostAsync(groqUrl, httpContent, cancellationToken);
+            // Šaljemo izgrađeni request preko dijeljenog HTTP klijenta
+            var response = await _httpClient.SendAsync(httpRequestMessage, cancellationToken);
             response.EnsureSuccessStatusCode();
 
             var responseString = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -56,4 +77,4 @@ namespace FitHub.Application.Modules.AIChat.Commands
             return new SendMessageResponse { Reply = replyText };
         }
     }
-}
+    }

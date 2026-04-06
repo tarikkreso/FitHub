@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore; // Za AnyAsync
 
 namespace FitHub.Application.Modules.Reviews.Commands.Create
 {
@@ -11,7 +12,9 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
         public async Task<int> Handle(CreateReviewCommand request, CancellationToken cancellationToken)
         {
             var userId = user.UserId ?? throw new UnauthorizedAccessException("User not logged in.");
-            var centerId = user.CenterId;
+            
+            // ISPRAVLJENO (Stavka 29): Izbacivanje fallback vrijednosti 1
+            var centerId = user.CenterId ?? throw new InvalidOperationException("Nije moguće utvrditi pripadnost fitness centru. CenterID nedostaje u tokenu.");
 
             bool hasPurchased = await ctx.Orders
                                         .Where(o => o.UserID == userId && !o.IsDeleted)
@@ -23,19 +26,22 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
                 throw new InvalidOperationException("You have to buy the plan in order to review it.");
             }
 
-         
-
             var review = new Domain.Entities.Training.Reviews
             {
                 Rating = request.Rating,
                 Comment = request.Comment,
                 FitnessPlanID = request.FitnessPlanID,
-                CenterID = centerId??1,
+                
+                // ISPRAVLJENO: Sada koristimo provjereni centerId bez "?? 1"
+                CenterID = centerId,
+                
                 UserID = userId,
                 CreatedAtUTC = DateTime.UtcNow,
                 IsDeleted = false
             };
-            Console.WriteLine(review);
+
+           
+            
             ctx.Reviews.Add(review);
             await ctx.SaveChangesAsync(cancellationToken);
 

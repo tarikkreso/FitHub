@@ -12,7 +12,7 @@ export class AppComponent implements OnInit {
   currentLang: string = 'bs';
 
   constructor(private translate: TranslateService) {
-    console.log('AppComponent constructor - initializing TranslateService');
+   
 
     // Inicijalizacija translate servisa
     this.translate.addLangs(['en', 'bs']);
@@ -24,8 +24,7 @@ export class AppComponent implements OnInit {
 
     this.translate.use(savedLang).subscribe({
       next: (translations) => {
-        console.log('Translations loaded successfully for language:', savedLang);
-        console.log('Available keys:', Object.keys(translations));
+       
       },
       error: (error) => {
         console.error('Error loading translations:', error);
@@ -37,7 +36,7 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     // Test translation
     this.translate.get('PRODUCTS.TITLE').subscribe((res: string) => {
-      console.log('Translation for PRODUCTS.TITLE:', res);
+       
       if (res === 'PRODUCTS.TITLE') {
         console.error('⚠️ Translation not working! Key returned instead of value.');
         console.error('Possible causes:');
@@ -53,7 +52,7 @@ export class AppComponent implements OnInit {
     localStorage.setItem('language', lang);
     this.translate.use(lang).subscribe({
       next: () => {
-        console.log('Language switched to:', lang);
+         
       },
       error: (error) => {
         console.error('Error switching language:', error);

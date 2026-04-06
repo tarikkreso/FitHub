@@ -1,7 +1,9 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
-import { environment } from '../../../../environments/environment';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
+
+// API Servisi
+import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
+import { CartApiService } from '../../../api-services/cart/cart-api.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -15,10 +17,9 @@ export class DashboardComponent implements OnInit {
   cartItemsCount: number = 0;
   favoritesCount: number = 0;
 
-  private apiUrl = environment.apiUrl; 
   private authFacade = inject(AuthFacadeService);
-
-  constructor(private http: HttpClient) {}
+  private ordersService = inject(OrdersApiService);
+  private cartService = inject(CartApiService);
 
   ngOnInit(): void {
     const user = this.authFacade.currentUser();
@@ -30,25 +31,22 @@ export class DashboardComponent implements OnInit {
   }
 
   loadDashboardData(): void {
-    this.http.get<any>(`${this.apiUrl}/api/Orders`).subscribe({
-      next: (res) => {
+    // Svi HTTP pozivi su prebačeni u servise
+    this.ordersService.list().subscribe({
+      next: (res: any) => {
         this.totalOrders = res?.length || res?.items?.length || res?.data?.length || 0;
       },
       error: () => { this.totalOrders = 0; }
     });
 
-    this.http.get<any>(`${this.apiUrl}/api/Cart`).subscribe({
-      next: (res) => {
-        this.cartItemsCount = res?.items?.length || res?.data?.length || 0;
+    this.cartService.loadCart().subscribe({
+      next: (res: any) => {
+        // Prilagođeno tvom postojećem modelu za korpu (res.cartItems)
+        this.cartItemsCount = res?.items?.length || res?.cartItems?.length || res?.data?.length || 0;
       },
       error: () => { this.cartItemsCount = 0; }
     });
 
-    this.http.get<any>(`${this.apiUrl}/api/Wishlists`).subscribe({
-      next: (res) => {
-        this.favoritesCount = res?.length || res?.items?.length || res?.data?.length || 0;
-      },
-      error: () => { this.favoritesCount = 0; }
-    });
+   
   }
 }

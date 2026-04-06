@@ -21,6 +21,7 @@ export class FitnessPlanCardComponent {
   private cartService = inject(CartApiService);
   private router = inject(Router);
   private modal = inject(ToasterService);
+  private toaster = inject(ToasterService);
   private wishlistsService = inject(FavoritesService);
 
   isFavorite: boolean = false;
@@ -40,7 +41,7 @@ export class FitnessPlanCardComponent {
         next: (items) => {
           this.isInCart = items.some(item => item.fitnessPlanID === this.fitnessPlan.planID);
         },
-        error: (err) => console.error('Error checking cart status:', err)
+        error: (err) => this.toaster.error('Error checking cart status:', err)
       });
   }
 
@@ -67,7 +68,7 @@ export class FitnessPlanCardComponent {
           this.isFavorite = false;
           this.modal.success("Removed from wishlist"); 
         },
-        error: (err) => console.error('Error removing from wishlist', err)
+        error: (err) => this.toaster.error('Error removing from wishlist', err)
       });
     } else {
       this.wishlistsService.add(this.fitnessPlan.planID).subscribe({
@@ -76,7 +77,7 @@ export class FitnessPlanCardComponent {
           this.modal.success("Added to wishlist");
         },
         error: (err) => {
-          console.error('Error adding to wishlist', err);
+          this.toaster.error('Error adding to wishlist', err);
           this.modal.error("Failed to add to wishlist");
         }
       });
@@ -101,12 +102,12 @@ export class FitnessPlanCardComponent {
 
     this.cartService.addToCart(payload).subscribe({
       next: (cartItemId) => {
-        console.log('✅ Fitness plan added to cart with item ID:', cartItemId);
+         
         this.modal.success('Fitness plan added to cart!');
         this.isInCart = true;
       },
       error: (error) => {
-        console.error('❌ Error adding fitness plan to cart:', error);
+        this.toaster.error('❌ Error adding fitness plan to cart:', error);
         this.modal.error('Failed to add fitness plan to cart.');
       }
     });

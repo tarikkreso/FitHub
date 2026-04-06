@@ -73,14 +73,5 @@ export class OrdersApiService {
     return this.http.put<void>(`${this.baseUrl}/${id}`, payload);
   }
 
-  /**
-   * PUT /Orders/{id}/change-status
-   * Change order status.
-   * Validates status transitions on backend.
-   */
-  changeStatus(id: number, newStatus: OrderStatusType): Observable<void> {
-    return this.http.put<void>(`${this.baseUrl}/${id}/change-status`, {
-      newStatus: newStatus
-    });
-  }
+ 
 }

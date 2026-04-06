@@ -57,17 +57,17 @@ export class ProgramDetailsComponent implements OnInit {
         const cartItems = response?.cartItems || [];
         this.isInCart = cartItems.some((item: any) => item.fitnessPlanID === this.planId);
       },
-      error: (err) => console.error('Error checking cart status:', err)
+      error: (err) => this.toaster.error('Error checking cart status:', err)
     });
   }
 
   checkIfFavorite(): void {
     this.wishlistsService.getMyWishlist().subscribe({
       next: (wishlist:any) => {
-        console.log(wishlist);
+         
         const itemsList = wishlist.items || wishlist;
         this.isFavorite = itemsList.some((item:any) => item.fitnessPlanID === this.planId);
-      console.log("Is favorite ",this.isFavorite);
+       
       }
     });
   }
@@ -79,7 +79,7 @@ export class ProgramDetailsComponent implements OnInit {
           this.isFavorite = false;
           this.toaster.success("Fitness plan removed from wishlist");
          },
-        error: (err) => console.error('Error while removing plan from wishlist', err)
+        error: (err) => this.toaster.error('Error while removing plan from wishlist', err)
       });
     } else {
       this.wishlistsService.add(this.planId).subscribe({
@@ -87,7 +87,7 @@ export class ProgramDetailsComponent implements OnInit {
           this.toaster.success("Fitness plan added to wishlist");
         },
         error: (err) => {
-          console.error('Error while adding plan to wishlist', err);
+          this.toaster.error('Error while adding plan to wishlist', err);
           this.toaster.error("Error while adding fitness plan to wishlist", err);
         }
       });
@@ -95,13 +95,13 @@ export class ProgramDetailsComponent implements OnInit {
   }
 
   loadProgram(id: number): void {
-    console.log(id);
+     
     this.fitnessPlansService.getByID(id).subscribe({
       next: (data) => {
         this.program = data;
       },
       error: (err) => {
-        console.error('Error loading fitness program:', err);
+        this.toaster.error('Error loading fitness program:', err);
         this.toaster.error("Error while fetching program");
       }
     });
@@ -130,12 +130,12 @@ export class ProgramDetailsComponent implements OnInit {
 
     this.cartService.addToCart(payload).subscribe({
       next: (cartItemId) => {
-        console.log('✅ Fitness plan added to cart with item ID:', cartItemId);
+         
         this.modal.success('Fitness plan added to cart!');
         this.isInCart = true; 
       },
       error: (error) => {
-        console.error('❌ Error adding fitness plan to cart:', error);
+        this.toaster.error('❌ Error adding fitness plan to cart:', error);
         this.modal.error('Failed to add fitness plan to cart.');
       }
     });

@@ -55,6 +55,8 @@ namespace FitHub.API.Controllers
                 await sender.Send(new DeleteOrderCommand { OrderID = id }, ct);
                 return NoContent();
             }
+
+            
         }
     
 }
