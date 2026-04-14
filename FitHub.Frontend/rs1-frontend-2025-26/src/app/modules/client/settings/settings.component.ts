@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
 import { UsersApiService } from '../../../api-services/users/users-api.service';
 import { ToasterService } from '../../../core/services/toaster.service';
+import { GetUserByIdQueryDto, UpdateUserCommand } from '../../../api-services/users/users-api.models';
 
 
 @Component({
@@ -42,9 +43,9 @@ export class SettingsComponent implements OnInit {
 
   loadUserProfile(): void {
     this.usersService.getById(this.currentUserId!).subscribe({
-      next: (userData: any) => {
+      next: (userData: GetUserByIdQueryDto) => {
         this.settingsForm.patchValue({
-          id: userData.userID || userData.id, 
+          id: userData.id,
           name: userData.name,
           surname: userData.surname,
           phoneNumber: userData.phoneNumber,
@@ -59,7 +60,7 @@ export class SettingsComponent implements OnInit {
 
   onSubmit(): void {
     if (this.settingsForm.valid && this.currentUserId) {
-      const updateData = this.settingsForm.value;
+      const updateData = this.settingsForm.value as UpdateUserCommand;
 
       this.usersService.update(this.currentUserId, updateData).subscribe({
         next: () => {

@@ -1,5 +1,6 @@
 ﻿using FitHub.Application.Modules.MachineLearning.Models;
 using FitHub.Infrastructure.Database;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.ML;
@@ -8,6 +9,7 @@ namespace FitHub.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = "Admin")]
     public class MLTrainingController(DatabaseContext ctx) : ControllerBase
     {
         [HttpPost("train")]

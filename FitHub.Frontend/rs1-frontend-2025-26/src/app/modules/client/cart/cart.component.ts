@@ -3,25 +3,26 @@ import { CommonModule } from '@angular/common';
 import { forkJoin, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
-import { CartItemViewModel, GetMyCartItemQueryDto, GetMyCartQueryDto } from '../../../api-services/cart/cart-api.models';
+import { CartItemViewModel, GetMyCartItemQueryDto } from '../../../api-services/cart/cart-api.models';
 import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
 import { CartItemComponent } from '../../shared/components/cart-item/cart-item.component';
 import { RouterLink } from '@angular/router';
 import { ToasterService } from '../../../core/services/toaster.service';
 import { DialogHelperService } from '../../shared/services/dialog-helper.service';
+import { DialogButton } from '../../shared/models/dialog-config.model';
 
 @Component({
   selector: 'app-cart-page',
   standalone: true,
-  imports: [CommonModule, CartItemComponent,RouterLink],
+  imports: [CommonModule, CartItemComponent, RouterLink],
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.scss'
 })
 export class CartPageComponent implements OnInit {
   private fitnessPlansService = inject(FitnessPlansService);
   private cartService = inject(CartApiService);
-    private toaster = inject(ToasterService);
-    private dialog = inject(DialogHelperService);
+  private toaster = inject(ToasterService);
+  private dialog = inject(DialogHelperService);
 
   cartItems: CartItemViewModel[] = [];
   savedItems: CartItemViewModel[] = [];
@@ -41,10 +42,10 @@ export class CartPageComponent implements OnInit {
           const savedRaw = response.cartItems.filter(x => x.isSavedForLater);
           this.loadFitnessPlanDetails(activeRaw, 'cart');
           this.loadFitnessPlanDetails(savedRaw, 'saved');
-          
+
           if (activeRaw.length === 0) {
-             this.cartItems = [];
-             this.isLoading = false; 
+            this.cartItems = [];
+            this.isLoading = false;
           }
         } else {
           this.cartItems = [];
@@ -53,13 +54,11 @@ export class CartPageComponent implements OnInit {
         }
       },
       error: (err) => {
-        this.toaster.error('❌ Failed to load cart:', err);
+        this.toaster.error('Failed to load cart:', err);
         this.isLoading = false;
       }
     });
   }
-
-
 
   private loadFitnessPlanDetails(items: GetMyCartItemQueryDto[], target: 'cart' | 'saved'): void {
     if (items.length === 0) {
@@ -78,43 +77,39 @@ export class CartPageComponent implements OnInit {
           title: plan.title,
           isSavedForLater: item.isSavedForLater
         })),
-        catchError(err => {
+        catchError(() => {
           this.toaster.error('Error loading plan:', item.fitnessPlanID);
-          return of(null); 
+          return of(null);
         })
       )
     );
 
-   forkJoin(planRequests).subscribe({
+    forkJoin(planRequests).subscribe({
       next: (results) => {
         const validItems = results.filter(item => item !== null) as CartItemViewModel[];
-        
-        // Place results into the appropriate list
+
         if (target === 'cart') {
           this.cartItems = validItems;
-          this.isLoading = false; // Disable loading once the main cart is loaded
+          this.isLoading = false;
         } else {
           this.savedItems = validItems;
         }
-        
-         
       },
       error: (err) => {
-        this.toaster.error('❌ Failed to load plan details:', err);
+        this.toaster.error('Failed to load plan details:', err);
         if (target === 'cart') this.isLoading = false;
       }
     });
   }
 
   saveForLater(item: CartItemViewModel): void {
-    this.isLoading = true; 
+    this.isLoading = true;
     this.cartService.saveForLater(item.cartItemID).subscribe({
       next: () => {
-         
-        this.loadCart(); 
+        this.loadCart();
       },
       error: (err) => {
-        this.toaster.error('❌ Error saving for later', err);
+        this.toaster.error('Error saving for later', err);
         this.isLoading = false;
       }
     });
@@ -124,29 +119,31 @@ export class CartPageComponent implements OnInit {
     this.isLoading = true;
     this.cartService.moveBackToCart(item.cartItemID).subscribe({
       next: () => {
-         
-        this.loadCart(); 
+        this.loadCart();
       },
       error: (err) => {
-        this.toaster.error('❌ Error moving back to cart', err);
+        this.toaster.error('Error moving back to cart', err);
         this.isLoading = false;
       }
     });
   }
 
   remove(item: CartItemViewModel): void {
-    // English text for deleting a single item
-    if (!this.dialog.confirmDelete(`Are you sure you want to remove "${item.title}" from your cart?`)) {
-      return; 
-    }
+    this.dialog.confirmDelete(`Are you sure you want to remove "${item.title}" from your cart?`).subscribe({
+      next: (result) => {
+        if (result?.button !== DialogButton.DELETE) {
+          return;
+        }
 
-    this.cartService.deleteFromCart(item.cartItemID).subscribe({
-      next: () => {
-        this.loadCart(); 
-        this.toaster.success('Item removed successfully.');
-      },
-      error: (err) => {
-        this.toaster.error('❌ Failed to remove item:', err);
+        this.cartService.deleteFromCart(item.cartItemID).subscribe({
+          next: () => {
+            this.loadCart();
+            this.toaster.success('Item removed successfully.');
+          },
+          error: (err) => {
+            this.toaster.error('Failed to remove item:', err);
+          }
+        });
       }
     });
   }
@@ -154,23 +151,27 @@ export class CartPageComponent implements OnInit {
   clearAll(): void {
     if (this.cartItems.length === 0) return;
 
-    if (!this.dialog.confirmDelete('Are you sure you want to clear ALL items from your cart? This action cannot be undone.')) {
-      return;
-    }
+    this.dialog.confirmDelete('Are you sure you want to clear ALL items from your cart? This action cannot be undone.').subscribe({
+      next: (result) => {
+        if (result?.button !== DialogButton.DELETE) {
+          return;
+        }
 
-    const deleteRequests = this.cartItems.map(item =>
-      this.cartService.deleteFromCart(item.cartItemID).pipe(
-        catchError(err => {
-          this.toaster.error('Error deleting item:', err);
-          return of(null);
-        })
-      )
-    );
+        const deleteRequests = this.cartItems.map(item =>
+          this.cartService.deleteFromCart(item.cartItemID).pipe(
+            catchError(err => {
+              this.toaster.error('Error deleting item:', err);
+              return of(null);
+            })
+          )
+        );
 
-    forkJoin(deleteRequests).subscribe({
-      next: () => {
-        this.cartItems = [];
-        this.toaster.success('Cart cleared.');
+        forkJoin(deleteRequests).subscribe({
+          next: () => {
+            this.cartItems = [];
+            this.toaster.success('Cart cleared.');
+          }
+        });
       }
     });
   }

@@ -7,6 +7,8 @@ import { ToasterService } from '../../../../../core/services/toaster.service';
 import { take } from 'rxjs';
 import { FavoritesService } from '../../../../../api-services/favorites/favorites-api.service';
 import { CommonModule } from '@angular/common';
+import { ListFitnessPlansQueryDto } from '../../../../../api-services/fitness-plans/fitness-plans-api.model';
+import { GetMyWishlistQueryDto } from '../../../../../api-services/favorites/favorites-api.models';
 
 @Component({
   selector: 'app-fitness-plan-card',
@@ -16,7 +18,7 @@ import { CommonModule } from '@angular/common';
   styleUrl: './fitness-plan-card.component.scss',
 })
 export class FitnessPlanCardComponent {
-  @Input() fitnessPlan: any;
+  @Input({ required: true }) fitnessPlan!: ListFitnessPlansQueryDto;
   private authService = inject(AuthFacadeService);
   private cartService = inject(CartApiService);
   private router = inject(Router);
@@ -47,9 +49,8 @@ export class FitnessPlanCardComponent {
 
   checkIfFavorite(): void {
     this.wishlistsService.getMyWishlist().subscribe({
-      next: (wishlist: any) => {
-        const itemsList = wishlist.items || wishlist;
-        this.isFavorite = itemsList.some((item: any) => item.fitnessPlanID === this.fitnessPlan.planID);
+      next: (wishlist: GetMyWishlistQueryDto[]) => {
+        this.isFavorite = wishlist.some((item: GetMyWishlistQueryDto) => item.fitnessPlanID === this.fitnessPlan.planID);
       }
     });
   }

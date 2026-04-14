@@ -611,7 +611,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("FitnessPlanID");
 
-                    b.ToTable("CartItems");
+                    b.ToTable("CartItems", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.Carts", b =>
@@ -644,7 +644,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Carts");
+                    b.ToTable("Carts", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.OrderItems", b =>
@@ -674,7 +674,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("OrderID");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItems", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.Orders", b =>
@@ -720,7 +720,7 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<decimal>("TotalAmount")
                         .HasPrecision(18, 2)
@@ -736,9 +736,11 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.HasIndex("CenterID");
 
+                    b.HasIndex("Status");
+
                     b.HasIndex("UserID");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.Payment", b =>

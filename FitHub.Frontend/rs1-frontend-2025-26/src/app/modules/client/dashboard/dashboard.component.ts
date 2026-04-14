@@ -4,6 +4,8 @@ import { AuthFacadeService } from '../../../core/services/auth/auth-facade.servi
 // API Servisi
 import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
+import { ListOrdersResponse } from '../../../api-services/orders/orders-api.models';
+import { GetMyCartResponse } from '../../../api-services/cart/cart-api.models';
 
 @Component({
   selector: 'app-dashboard',
@@ -33,16 +35,15 @@ export class DashboardComponent implements OnInit {
   loadDashboardData(): void {
     // All HTTP calls were moved to services
     this.ordersService.list().subscribe({
-      next: (res: any) => {
-        this.totalOrders = res?.length || res?.items?.length || res?.data?.length || 0;
+      next: (res: ListOrdersResponse) => {
+        this.totalOrders = res.items.length;
       },
       error: () => { this.totalOrders = 0; }
     });
 
     this.cartService.loadCart().subscribe({
-      next: (res: any) => {
-        // Adapted to your existing cart model (res.cartItems)
-        this.cartItemsCount = res?.items?.length || res?.cartItems?.length || res?.data?.length || 0;
+      next: (res: GetMyCartResponse) => {
+        this.cartItemsCount = res.cartItems.length;
       },
       error: () => { this.cartItemsCount = 0; }
     });

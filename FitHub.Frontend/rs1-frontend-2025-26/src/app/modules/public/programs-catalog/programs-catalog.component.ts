@@ -53,8 +53,8 @@ export class ProgramsCatalogComponent implements OnInit {
     }
   ];
 
-  allWorkouts: any[] = [];
-  filteredWorkouts: any[] = [];
+  allWorkouts: ListFitnessPlansQueryDto[] = [];
+  filteredWorkouts: ListFitnessPlansQueryDto[] = [];
 
   searchQuery = '';
   page=1;
@@ -105,15 +105,21 @@ export class ProgramsCatalogComponent implements OnInit {
 }
 
   applyFilters() {
-   const difficultyFilters = this.filterConfigs[0].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
-   const activeCentres = this.filterConfigs[1].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
+   const difficultyFilters = this.filterConfigs[0].options
+     .filter((o: FilterOption) => o.checked)
+     .map((o: FilterOption) => o.value)
+     .filter((value): value is string => typeof value === 'string');
+   const activeCentres = this.filterConfigs[1].options
+     .filter((o: FilterOption) => o.checked)
+     .map((o: FilterOption) => o.value)
+     .filter((value): value is number => typeof value === 'number');
    const priceFilters = this.filterConfigs[2].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
 
     this.filteredWorkouts = this.allWorkouts.filter(workout => {
       const difficultyMatch =
-        difficultyFilters.length === 0 || difficultyFilters.includes(workout.difficulty);
+        difficultyFilters.length === 0 || (workout.difficulty !== null && difficultyFilters.includes(workout.difficulty));
       const centreMatch =
-        activeCentres.length === 0 || activeCentres.includes(workout.centerID);
+        activeCentres.length === 0 || activeCentres.includes(workout.centerId);
 
       const searchMatch =
         this.searchQuery === '' ||
@@ -130,8 +136,9 @@ export class ProgramsCatalogComponent implements OnInit {
     });
   }
 
-  onSearch(event: any) {
-    this.searchQuery = event.target.value.toLowerCase();
+  onSearch(event: Event) {
+    const target = event.target as HTMLInputElement;
+    this.searchQuery = target.value.toLowerCase();
     this.applyFilters();
   }
 

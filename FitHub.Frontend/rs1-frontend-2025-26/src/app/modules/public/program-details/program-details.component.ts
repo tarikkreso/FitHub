@@ -5,11 +5,10 @@ import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness
 import { ListFitnessPlansQueryDto } from '../../../api-services/fitness-plans/fitness-plans-api.model'; 
 import { ToasterService } from '../../../core/services/toaster.service';
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
-import { AuthApiService } from '../../../api-services/auth/auth-api.service';
-import { AddToCartCommand } from '../../../api-services/cart/cart-api.models';
+import { AddToCartCommand, GetMyCartItemQueryDto, GetMyCartResponse } from '../../../api-services/cart/cart-api.models';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
-import { DialogHelperService } from '../../shared/services/dialog-helper.service';
 import { FavoritesService } from '../../../api-services/favorites/favorites-api.service';
+import { GetMyWishlistQueryDto } from '../../../api-services/favorites/favorites-api.models';
 
 @Component({
   selector: 'app-program-details',
@@ -53,9 +52,9 @@ export class ProgramDetailsComponent implements OnInit {
 
   checkIfInCart(): void {
     this.cartService.loadCart().subscribe({
-      next: (response: any) => {
+      next: (response: GetMyCartResponse) => {
         const cartItems = response?.cartItems || [];
-        this.isInCart = cartItems.some((item: any) => item.fitnessPlanID === this.planId);
+        this.isInCart = cartItems.some((item: GetMyCartItemQueryDto) => item.fitnessPlanID === this.planId);
       },
       error: (err) => this.toaster.error('Error checking cart status:', err)
     });
@@ -63,11 +62,8 @@ export class ProgramDetailsComponent implements OnInit {
 
   checkIfFavorite(): void {
     this.wishlistsService.getMyWishlist().subscribe({
-      next: (wishlist:any) => {
-         
-        const itemsList = wishlist.items || wishlist;
-        this.isFavorite = itemsList.some((item:any) => item.fitnessPlanID === this.planId);
-       
+      next: (wishlist: GetMyWishlistQueryDto[]) => {
+        this.isFavorite = wishlist.some((item: GetMyWishlistQueryDto) => item.fitnessPlanID === this.planId);
       }
     });
   }

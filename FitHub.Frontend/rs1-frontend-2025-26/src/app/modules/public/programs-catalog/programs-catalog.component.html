@@ -48,7 +48,7 @@
       </div>
 
       <div class="results-count">
-        {{ filteredWorkouts?.length || 0 }} results
+        {{ filteredWorkouts.length || 0 }} results
       </div>
 
     </div>
@@ -76,7 +76,7 @@
     <section class="plans-grid">
 
       <!-- Empty state -->
-      <div *ngIf="filteredWorkouts?.length === 0" class="empty-state">
+      <div *ngIf="filteredWorkouts.length === 0" class="empty-state">
         No workout programs match your filters.
       </div>
 

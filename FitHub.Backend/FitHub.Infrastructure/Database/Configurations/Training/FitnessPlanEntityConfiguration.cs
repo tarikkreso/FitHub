@@ -27,7 +27,7 @@ public sealed class FitnessPlanEntityConfiguration : IEntityTypeConfiguration<Fi
             .IsRequired();
 
         b.Property(x => x.AverageRating)
-            .HasDefaultValue(0);
+            .HasDefaultValue(0f);
 
         b.Property(x => x.ReviewsNumber)
             .HasDefaultValue(0);

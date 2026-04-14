@@ -14,8 +14,8 @@ export interface GetUserByIdQueryDto {
   address: string;
   phoneNumber: string;
   roleID: number;
-  // Weight and Height are not included in backend GetUserByIdQueryDto.cs,
-  // but they are in UpdateUserCommand. If you add them there, add them here too.
+  weight?: number | null;
+  height?: number | null;
 }
 
 /**

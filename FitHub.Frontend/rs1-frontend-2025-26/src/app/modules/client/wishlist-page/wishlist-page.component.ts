@@ -8,6 +8,8 @@ import { CartApiService } from '../../../api-services/cart/cart-api.service';
 import { ToasterService } from '../../../core/services/toaster.service';
 import { GetMyWishlistQueryDto } from '../../../api-services/favorites/favorites-api.models'; 
 import { DialogHelperService } from '../../shared/services/dialog-helper.service';
+import { GetMyCartItemQueryDto, GetMyCartResponse } from '../../../api-services/cart/cart-api.models';
+import { DialogButton } from '../../shared/models/dialog-config.model';
 
 @Component({
   selector: 'app-wishlist-page',
@@ -34,15 +36,20 @@ export class WishlistPageComponent implements OnInit {
     this.isLoading = true;
 
     forkJoin({
-      wishlist: this.wishlistsService.getMyWishlist().pipe(catchError(() => of([]))),
-      cart: this.cartService.loadCart().pipe(catchError(() => of({ cartItems: [] })))
+      wishlist: this.wishlistsService.getMyWishlist().pipe(catchError(() => of([] as GetMyWishlistQueryDto[]))),
+      cart: this.cartService.loadCart().pipe(catchError(() => of({
+        cartID: 0,
+        userID: 0,
+        centerID: 0,
+        createdAt: '',
+        isDeleted: false,
+        subTotal: 0,
+        cartItems: []
+      } as GetMyCartResponse)))
     }).subscribe({
-      next: (res: any) => {
-        this.wishlistItems = res.wishlist.items || res.wishlist || [];
-        
-        if (res.cart && res.cart.cartItems) {
-          this.cartPlanIds = res.cart.cartItems.map((c: any) => c.fitnessPlanID);
-        }
+      next: (res: { wishlist: GetMyWishlistQueryDto[]; cart: GetMyCartResponse }) => {
+        this.wishlistItems = res.wishlist;
+        this.cartPlanIds = res.cart.cartItems.map((c: GetMyCartItemQueryDto) => c.fitnessPlanID);
         
         this.isLoading = false;
       },
@@ -55,18 +62,21 @@ export class WishlistPageComponent implements OnInit {
   }
 
  onRemoveFromWishlist(planId: number): void {
-   
-    if (!this.dialog.confirmDelete('Are you sure you want to remove this plan from your wishlist?')) {
-      return; 
-    }
+    this.dialog.confirmDelete('Are you sure you want to remove this plan from your wishlist?').subscribe({
+      next: (result) => {
+        if (result?.button !== DialogButton.DELETE) {
+          return;
+        }
 
-    this.wishlistsService.remove(planId).subscribe({
-      next: () => {
-        this.wishlistItems = this.wishlistItems.filter(item => item.fitnessPlanID !== planId);
-        this.toaster.success("Removed from wishlist");
-      },
-      error: (err) => {
-        this.toaster.error("Failed to remove item"); 
+        this.wishlistsService.remove(planId).subscribe({
+          next: () => {
+            this.wishlistItems = this.wishlistItems.filter(item => item.fitnessPlanID !== planId);
+            this.toaster.success('Removed from wishlist');
+          },
+          error: () => {
+            this.toaster.error('Failed to remove item');
+          }
+        });
       }
     });
   }

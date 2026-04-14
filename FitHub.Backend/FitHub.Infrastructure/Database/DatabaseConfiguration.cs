@@ -2,6 +2,7 @@
 using FitHub.Domain.Entities.Audit;
 using FitHub.Domain.Entities.Blog;
 using FitHub.Domain.Entities.Store;
+using FitHub.Infrastructure.Database.Configurations.Store;
 using FitHub.Infrastructure.Database.Seeders;
 using System.Linq.Expressions;
 
@@ -46,6 +47,10 @@ public partial class DatabaseContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfiguration(new OrderEntityConfiguration());
+        modelBuilder.ApplyConfiguration(new OrderItemEntityConfiguration());
+        modelBuilder.ApplyConfiguration(new CartEntityConfiguration());
+        modelBuilder.ApplyConfiguration(new CartItemEntityConfiguration());
 
         ApplyGlobalFielters(modelBuilder);
 
