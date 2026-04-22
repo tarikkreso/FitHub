@@ -14,13 +14,36 @@
     <div class="search-container">
       <mat-form-field class="search-field" appearance="outline">
         <mat-label>Search articles...</mat-label>
-        <input
-          matInput
-          placeholder="Search by title or content"
-          [(ngModel)]="request.search"
-          (keyup.enter)="onSearch()"
-        />
+        <input matInput placeholder="Search by title or content" [(ngModel)]="request.search" (keyup.enter)="onSearch()"
+          (input)="onSearchInput(request.search || '')" [matAutocomplete]="blogListAuto" />
         <mat-icon matSuffix>search</mat-icon>
+        <mat-autocomplete #blogListAuto="matAutocomplete" (optionSelected)="onSuggestionSelected($event.option.value)">
+          <mat-option *ngFor="let suggestion of searchSuggestions" [value]="suggestion">
+            {{ suggestion }}
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+    </div>
+
+    <!-- Filter & Sort Bar -->
+    <div class="filter-sort-bar">
+      <!-- Category Filter Chips -->
+      <div class="category-filters">
+        <button *ngFor="let cat of categories" class="category-chip" [class.active]="selectedCategoryId === cat.id"
+          (click)="onCategoryFilter(cat.id)">
+          {{ cat.title }}
+        </button>
+      </div>
+
+      <!-- Sort Dropdown -->
+      <mat-form-field class="sort-field" appearance="outline">
+        <mat-label>Sort by</mat-label>
+        <mat-select [(value)]="currentSort" (selectionChange)="onSortChange($event.value)">
+          <mat-option *ngFor="let opt of sortOptions" [value]="opt.value">
+            {{ opt.label }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matPrefix>sort</mat-icon>
       </mat-form-field>
     </div>
 
