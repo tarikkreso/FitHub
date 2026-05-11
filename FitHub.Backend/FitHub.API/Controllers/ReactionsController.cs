@@ -9,7 +9,6 @@ namespace FitHub.API.Controllers;
 [Route("api/[controller]")]
 public sealed class ReactionsController(ISender sender) : ControllerBase
 {
-    [Authorize]
     [HttpPost]
     public async Task<ActionResult<object>> Create(CreateReactionCommand command, CancellationToken ct)
     {
@@ -31,7 +30,6 @@ public sealed class ReactionsController(ISender sender) : ControllerBase
         return Ok(result);
     }
 
-    [Authorize]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {

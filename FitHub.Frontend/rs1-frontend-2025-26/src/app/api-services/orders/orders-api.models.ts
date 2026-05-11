@@ -28,9 +28,7 @@ export enum OrderStatusType {
  */
 export class ListOrdersRequest extends BasePagedQuery {
   search?: string | null;
-  status?: string | null;
-  fromDate?: string | null;
-  toDate?: string | null;
+  // Future filters: status?, dateFrom?, dateTo?, userId?
   constructor() {
     super();
   }
@@ -59,21 +57,14 @@ export interface ListOrdersQueryDtoUser {
  * Corresponds to: ListOrdersQueryDto.cs
  */
 export interface ListOrdersQueryDto {
-  orderID: number;
-  createdAt: string;
-  centerID: number;
-  status: string;
+  id: number;
+  referenceNumber: string | null;
+  user: ListOrdersQueryDtoUser;
+  orderedAtUtc: string; // ISO date string
+  paidAtUtc: string | null; // ISO date string
+  status: OrderStatusType;
   totalAmount: number;
-  orderItems: ListOrderItemDto[];
-}
-
-export interface ListOrderItemDto {
-  orderItemID: number;
-  fitnessPlanID: number;
-  planTitle: string;
-  unitPrice: number;
-  quantity: number;
-  totalLineAmount: number;
+  note: string | null;
 }
 
 /**
@@ -222,11 +213,6 @@ export interface UpdateOrderCommandItem {
  * Corresponds to: UpdateOrderCommand.cs
  */
 export interface UpdateOrderCommand {
-  status?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  address?: string | null;
-  city?: string | null;
-  zipCode?: string | null;
-  country?: string | null;
+  note?: string | null;
+  items?: UpdateOrderCommandItem[];
 }

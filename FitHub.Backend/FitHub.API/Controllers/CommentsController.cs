@@ -10,7 +10,6 @@ namespace FitHub.API.Controllers;
 [Route("api/[controller]")]
 public sealed class CommentsController(ISender sender) : ControllerBase
 {
-    [Authorize]
     [HttpPost]
     public async Task<ActionResult<object>> Create(CreateCommentCommand command, CancellationToken ct)
     {
@@ -32,7 +31,6 @@ public sealed class CommentsController(ISender sender) : ControllerBase
         return Ok(result);
     }
 
-    [Authorize]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UpdateCommentCommand command, CancellationToken ct)
     {
@@ -41,7 +39,6 @@ public sealed class CommentsController(ISender sender) : ControllerBase
         return NoContent();
     }
 
-    [Authorize]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {

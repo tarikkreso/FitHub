@@ -12,7 +12,6 @@ using Stripe;
 using FitHub.Application.Modules.MachineLearning.Models;
 using FitHub.Application.Modules.Auth.Commands.ExternalLogin;
 using FitHub.Application.Modules.AIChat.Commands;
-using FitHub.API.Hubs;
 
 public partial class Program
 {
@@ -64,7 +63,6 @@ public partial class Program
                 .AddAPI(builder.Configuration, builder.Environment)
                 .AddInfrastructure(builder.Configuration, builder.Environment)
                 .AddApplication();
-            builder.Services.AddSignalR();
 
             //Captcha
             builder.Services.AddHttpClient<ICaptchaService, CaptchaService>();
@@ -78,10 +76,9 @@ public partial class Program
             {
                 options.AddPolicy("AllowAngular",
                     policy => policy
-                        .WithOrigins("http://localhost:4200", "https://localhost:4200", "http://127.0.0.1:4200")
+                        .AllowAnyOrigin()
                         .AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .AllowCredentials());
+                        .AllowAnyMethod());
             });
 
 
@@ -104,12 +101,10 @@ public partial class Program
             app.UseMiddleware<RequestResponseLoggingMiddleware>();
 
             app.UseHttpsRedirection();
-            app.UseStaticFiles();
             app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();
-            app.MapHub<ChatHub>("/hubs/chat");
 
             // Database migrations + seeding
             await app.Services.InitializeDatabaseAsync(app.Environment);

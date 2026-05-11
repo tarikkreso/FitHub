@@ -2,7 +2,16 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ListOrdersRequest, ListOrdersResponse, GetOrderByIdQueryDto, CreateOrderCommand, UpdateOrderCommand } from './orders-api.models';
+import {
+  ListOrdersRequest,
+  ListOrdersResponse,
+  ListOrdersWithItemsRequest,
+  ListOrdersWithItemsResponse,
+  GetOrderByIdQueryDto,
+  CreateOrderCommand,
+  UpdateOrderCommand,
+  OrderStatusType
+} from './orders-api.models';
 import { buildHttpParams } from '../../core/models/build-http-params';
 
 @Injectable({
@@ -21,6 +30,19 @@ export class OrdersApiService {
     const params = request ? buildHttpParams(request as any) : undefined;
 
     return this.http.get<ListOrdersResponse>(this.baseUrl, {
+      params,
+    });
+  }
+
+  /**
+   * GET /Orders/with-items
+   * List orders with items included.
+   * Use this when you need to display order items in the list.
+   */
+  listWithItems(request?: ListOrdersWithItemsRequest): Observable<ListOrdersWithItemsResponse> {
+    const params = request ? buildHttpParams(request as any) : undefined;
+
+    return this.http.get<ListOrdersWithItemsResponse>(`${this.baseUrl}/with-items`, {
       params,
     });
   }
@@ -51,7 +73,5 @@ export class OrdersApiService {
     return this.http.put<void>(`${this.baseUrl}/${id}`, payload);
   }
 
-  delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
-  }
+ 
 }

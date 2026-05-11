@@ -6,7 +6,7 @@ using CommentEntity = FitHub.Domain.Entities.Blog.Comments;
 
 namespace FitHub.Application.Modules.Blog.Comments.Commands.Create;
 
-public sealed class CreateCommentCommandHandler(IAppDbContext ctx, TimeProvider clock, IAppCurrentUser currentUser)
+public sealed class CreateCommentCommandHandler(IAppDbContext ctx, TimeProvider clock)
     : IRequestHandler<CreateCommentCommand, int>
 {
     public async Task<int> Handle(CreateCommentCommand request, CancellationToken ct)
@@ -21,13 +21,9 @@ public sealed class CreateCommentCommandHandler(IAppDbContext ctx, TimeProvider 
         if (!blogPostExists)
             throw new MarketNotFoundException($"Blog post (ID={request.BlogPostId}) doesn't exist.");
 
-        if (currentUser.UserId is null)
-            throw new UnauthorizedAccessException("Niste prijavljeni.");
-
-        var userId = currentUser.UserId.Value;
         bool userExists = await ctx.Users
             .AsNoTracking()
-            .AnyAsync(u => u.UserID == userId, ct);
+            .AnyAsync(u => u.UserID == request.UserId, ct);
         if (!userExists)
             throw new MarketNotFoundException($"User (ID={request.UserId}) doesn't exist.");
 
@@ -35,7 +31,7 @@ public sealed class CreateCommentCommandHandler(IAppDbContext ctx, TimeProvider 
         {
             CommentID = 0,
             BlogPostID = request.BlogPostId,
-            UserID = userId,
+            UserID = request.UserId,
             Content = content,
             CreatedAtUTC = clock.GetUtcNow().UtcDateTime,
             BlogPost = null!,
