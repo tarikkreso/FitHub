@@ -1,0 +1,62 @@
+<div class="processes-container">
+  <div class="header">
+    <div class="header-row">
+      <div>
+        <h1>Background Processes</h1>
+        <p>Monitor and trigger system-level jobs</p>
+      </div>
+      <button mat-raised-button (click)="refreshData()" [disabled]="isRefreshing">
+        <mat-icon>refresh</mat-icon> Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <table mat-table [dataSource]="dataSource" class="w-100">
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Process</th>
+        <td mat-cell *matCellDef="let element">
+          <div class="process-name">
+            <mat-icon>settings_system_daydream</mat-icon>
+            <span>{{element.name}}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="status-badge" [ngClass]="element.status.toLowerCase()">{{element.status}}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastRun">
+        <th mat-header-cell *matHeaderCellDef>Last Run</th>
+        <td mat-cell *matCellDef="let element">{{element.lastRun | date:'short'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="nextRun">
+        <th mat-header-cell *matHeaderCellDef>Next Run</th>
+        <td mat-cell *matCellDef="let element">{{element.nextRun | date:'short'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="duration">
+        <th mat-header-cell *matHeaderCellDef>Duration</th>
+        <td mat-cell *matCellDef="let element">{{element.duration}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let element">
+          <button mat-icon-button matTooltip="Trigger Now" (click)="triggerProcess(element)" [disabled]="element.status === 'Running'">
+            <mat-icon>play_circle</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </div>
+</div>

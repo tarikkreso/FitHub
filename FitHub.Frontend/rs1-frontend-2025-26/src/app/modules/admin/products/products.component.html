@@ -1,0 +1,28 @@
+<section class="admin-page">
+  <header class="page-header">
+    <div>
+      <h1>Products</h1>
+      <p>Manage store catalog items and availability.</p>
+    </div>
+    <mat-form-field appearance="outline">
+      <mat-label>Search products</mat-label>
+      <input matInput #searchBox (keyup.enter)="search(searchBox.value)" />
+      <button mat-icon-button matSuffix (click)="search(searchBox.value)" aria-label="Search products">
+        <mat-icon>search</mat-icon>
+      </button>
+    </mat-form-field>
+  </header>
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+  <table mat-table [dataSource]="items" class="admin-table">
+    <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Name</th><td mat-cell *matCellDef="let item">{{ item.name }}</td></ng-container>
+    <ng-container matColumnDef="category"><th mat-header-cell *matHeaderCellDef>Category</th><td mat-cell *matCellDef="let item">{{ item.categoryName }}</td></ng-container>
+    <ng-container matColumnDef="price"><th mat-header-cell *matHeaderCellDef>Price</th><td mat-cell *matCellDef="let item">{{ item.price | number:'1.2-2' }} KM</td></ng-container>
+    <ng-container matColumnDef="stock"><th mat-header-cell *matHeaderCellDef>Stock</th><td mat-cell *matCellDef="let item">{{ item.stockQuantity }}</td></ng-container>
+    <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let item"><span class="status-chip">{{ item.isEnabled ? 'Enabled' : 'Disabled' }}</span></td></ng-container>
+    <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th><td mat-cell *matCellDef="let item" class="actions"><button mat-icon-button color="warn" (click)="delete(item)" matTooltip="Delete product"><mat-icon>delete</mat-icon></button></td></ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+  <div class="empty-state" *ngIf="!loading && items.length === 0">No products found.</div>
+  <mat-paginator [length]="totalItems" [pageSize]="request.paging.pageSize" [pageSizeOptions]="[10, 25, 50]" (page)="page($event)"></mat-paginator>
+</section>

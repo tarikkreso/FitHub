@@ -6,6 +6,12 @@ import { SharedModule } from '../shared/shared-module';
 import { AdminBlogPostsComponent } from './blog/blog-posts/blog-posts.component';
 import { BlogPostsAddComponent } from './blog/blog-posts-add/blog-posts-add.component';
 import { BlogPostsEditComponent } from './blog/blog-posts-edit/blog-posts-edit.component';
+import { AdminFitnessCentersComponent } from './fitness-centers/fitness-centers.component';
+import { AdminFitnessPlansComponent } from './fitness-plans/fitness-plans.component';
+import { AdminOrdersComponent } from './orders/orders.component';
+import { AdminProductCategoriesComponent } from './product-categories/product-categories.component';
+import { AdminProductsComponent } from './products/products.component';
+import { AdminUsersComponent } from './users/users.component';
 
 @NgModule({
   declarations: [
@@ -13,6 +19,12 @@ import { BlogPostsEditComponent } from './blog/blog-posts-edit/blog-posts-edit.c
     AdminBlogPostsComponent,
     BlogPostsAddComponent,
     BlogPostsEditComponent,
+    AdminUsersComponent,
+    AdminOrdersComponent,
+    AdminProductsComponent,
+    AdminProductCategoriesComponent,
+    AdminFitnessPlansComponent,
+    AdminFitnessCentersComponent,
   ],
   imports: [
     AdminRoutingModule,

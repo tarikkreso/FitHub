@@ -1,0 +1,20 @@
+<section class="admin-page">
+  <header class="page-header">
+    <div>
+      <h1>Fitness Plans</h1>
+      <p>Review available training plans and pricing.</p>
+    </div>
+  </header>
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+  <table mat-table [dataSource]="items" class="admin-table">
+    <ng-container matColumnDef="title"><th mat-header-cell *matHeaderCellDef>Title</th><td mat-cell *matCellDef="let item">{{ item.title }}</td></ng-container>
+    <ng-container matColumnDef="type"><th mat-header-cell *matHeaderCellDef>Type</th><td mat-cell *matCellDef="let item">#{{ item.fitnessPlanTypeID }}</td></ng-container>
+    <ng-container matColumnDef="price"><th mat-header-cell *matHeaderCellDef>Price</th><td mat-cell *matCellDef="let item">{{ item.price | number:'1.2-2' }} KM</td></ng-container>
+    <ng-container matColumnDef="duration"><th mat-header-cell *matHeaderCellDef>Duration</th><td mat-cell *matCellDef="let item">{{ item.durationInWeeks || '-' }} weeks</td></ng-container>
+    <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th><td mat-cell *matCellDef="let item" class="actions"><button mat-icon-button matTooltip="Details"><mat-icon>visibility</mat-icon></button></td></ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+  <div class="empty-state" *ngIf="!loading && items.length === 0">No fitness plans found.</div>
+  <mat-paginator [length]="totalItems" [pageSize]="request.paging.pageSize" [pageSizeOptions]="[10, 25, 50]" (page)="page($event)"></mat-paginator>
+</section>

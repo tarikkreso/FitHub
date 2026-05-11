@@ -1,0 +1,69 @@
+$orange: #ff8235;
+$bg-card: #121212;
+$border: #222;
+$text: #fff;
+$text-muted: #888;
+
+.processes-container {
+  padding: 28px;
+
+  .header {
+    margin-bottom: 24px;
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      h1 { margin: 0; color: $text; font-size: 26px; font-weight: 700; }
+      p { margin: 4px 0 0; color: $text-muted; font-size: 14px; }
+      button { background: $orange !important; color: #fff !important; border-radius: 8px; }
+    }
+  }
+
+  .table-card {
+    background: $bg-card;
+    border: 1px solid $border;
+    border-radius: 10px;
+    overflow: hidden;
+
+    .w-100 { width: 100%; }
+
+    th.mat-mdc-header-cell {
+      color: $text-muted !important;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(255,255,255,0.02);
+      border-bottom-color: $border !important;
+    }
+
+    td.mat-mdc-cell {
+      color: $text-muted;
+      border-bottom-color: $border !important;
+    }
+
+    .process-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: $text;
+      mat-icon { color: $text-muted; font-size: 18px; width: 18px; height: 18px; }
+    }
+
+    .status-badge {
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+
+      &.success { background: rgba(#4caf50, 0.15); color: #4caf50; }
+      &.running { background: rgba(#2196f3, 0.15); color: #2196f3; }
+      &.failed { background: rgba(#ef4444, 0.15); color: #ef4444; }
+    }
+
+    button mat-icon { color: $orange; }
+  }
+}

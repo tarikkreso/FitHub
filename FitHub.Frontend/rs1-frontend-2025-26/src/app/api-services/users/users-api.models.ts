@@ -1,4 +1,5 @@
 // users-api.model.ts
+import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
 
 /**
  * DTO for fetching user data (maps to GetUserByIdQueryDto.cs)
@@ -16,6 +17,21 @@ export interface GetUserByIdQueryDto {
   roleID: number;
   weight?: number | null;
   height?: number | null;
+}
+
+export class ListUsersRequest extends BasePagedQuery {
+  search?: string | null;
+}
+
+export interface ListUsersQueryDto extends GetUserByIdQueryDto {}
+
+export interface ListUsersResponse {
+  items: ListUsersQueryDto[];
+  pageSize: number;
+  currentPage: number;
+  includedTotal: boolean;
+  totalItems: number;
+  totalPages: number;
 }
 
 /**

@@ -1,0 +1,86 @@
+<div class="dynamic-forms-container">
+  <div class="header">
+    <h1>Dynamic Forms</h1>
+    <p>Flexible forms that adapt to different use cases with autocomplete suggestions.</p>
+  </div>
+
+  <mat-card class="form-card">
+    <mat-card-content>
+      <form [formGroup]="dynamicForm" (ngSubmit)="onSubmit()">
+        
+        <div class="form-section">
+          <h3>Scenario Selection</h3>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Form Type</mat-label>
+            <mat-select formControlName="formType">
+              <mat-option value="user-registration">User Registration</mat-option>
+              <mat-option value="lead-capture">Lead Capture (Short)</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="form-section">
+          <h3>Personal Details</h3>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>First Name</mat-label>
+              <input matInput formControlName="firstName">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Last Name</mat-label>
+              <input matInput formControlName="lastName">
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Email Address</mat-label>
+              <input matInput type="email" formControlName="email">
+            </mat-form-field>
+            
+            <!-- Autocomplete Field -->
+            <mat-form-field appearance="outline">
+              <mat-label>City</mat-label>
+              <input type="text" matInput formControlName="city" [matAutocomplete]="auto">
+              <mat-autocomplete #auto="matAutocomplete">
+                <mat-option *ngFor="let option of filteredCities | async" [value]="option">
+                  {{option}}
+                </mat-option>
+              </mat-autocomplete>
+              <mat-icon matSuffix>location_city</mat-icon>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="form-section dynamic-section" *ngIf="selectedFormType === 'user-registration'">
+          <h3>Subscription Info</h3>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Subscription Plan</mat-label>
+            <mat-select formControlName="subscriptionPlan">
+              <mat-option value="basic">Basic Plan - 60 BAM</mat-option>
+              <mat-option value="premium">Premium Plan - 120 BAM</mat-option>
+              <mat-option value="vip">VIP Plan - 200 BAM</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="form-section">
+          <h3>Additional Notes</h3>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Notes</mat-label>
+            <textarea matInput formControlName="notes" rows="3"></textarea>
+          </mat-form-field>
+        </div>
+
+        <div class="actions">
+          <button mat-raised-button color="primary" type="submit" [disabled]="dynamicForm.invalid">
+            Save Data
+          </button>
+        </div>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
