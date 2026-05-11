@@ -1,0 +1,115 @@
+$orange: #ff8235;
+$bg-card: #121212;
+$border: #222;
+$text: #fff;
+$text-muted: #888;
+$green: #4caf50;
+$red: #ef4444;
+$blue: #2196f3;
+
+.sys-container {
+  padding: 28px;
+
+  .header {
+    margin-bottom: 28px;
+    h1 { margin: 0; color: $text; font-size: 26px; font-weight: 700; }
+    p { margin: 4px 0 0; color: $text-muted; font-size: 14px; }
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+
+    .metric-card {
+      background: $bg-card;
+      border: 1px solid $border;
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+
+      .icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba($blue, 0.15);
+        mat-icon { font-size: 22px; width: 22px; height: 22px; color: $blue; }
+      }
+
+      .info {
+        flex: 1;
+        .label { display: block; font-size: 11px; color: $text-muted; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+        .value { display: block; font-size: 22px; color: $text; font-weight: 700; margin: 2px 0 6px; }
+        mat-progress-bar { height: 4px; border-radius: 2px; }
+      }
+
+      &.uptime .icon { background: rgba($green, 0.15); mat-icon { color: $green; } }
+      &.sessions .icon { background: rgba(#9c27b0, 0.15); mat-icon { color: #ce93d8; } }
+      &.warning .icon { background: rgba($orange, 0.15); mat-icon { color: $orange; } }
+      &.danger .icon { background: rgba($red, 0.15); mat-icon { color: $red; } }
+    }
+  }
+
+  .logs-section {
+    background: $bg-card;
+    border: 1px solid $border;
+    border-radius: 10px;
+    overflow: hidden;
+
+    .logs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid $border;
+      h3 { margin: 0; color: $text; font-size: 15px; font-weight: 600; }
+      button mat-icon { color: $orange; }
+    }
+
+    .log-terminal {
+      background: #0a0a0a;
+      padding: 16px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 350px;
+      overflow-y: auto;
+      color: #d4d4d4;
+
+      &::-webkit-scrollbar { width: 4px; }
+      &::-webkit-scrollbar-thumb { background: rgba($orange, 0.2); border-radius: 2px; }
+
+      .log-entry {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 4px;
+        line-height: 1.6;
+
+        .log-time { color: #555; min-width: 75px; }
+        .log-level {
+          font-weight: 700;
+          min-width: 40px;
+          &.info { color: $green; }
+          &.warn { color: $orange; }
+          &.error { color: $red; }
+        }
+        .log-msg { flex: 1; color: #aaa; }
+      }
+
+      .cursor-blink {
+        animation: blink 1s step-end infinite;
+        color: $orange;
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}

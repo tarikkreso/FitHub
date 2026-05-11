@@ -15,6 +15,7 @@ namespace FitHub.API.Controllers
    
         [ApiController]
         [Route("api/[controller]")]
+        [Authorize]
         public class OrdersController(ISender sender) : ControllerBase
         {
             [HttpPost]
@@ -34,6 +35,7 @@ namespace FitHub.API.Controllers
             }
 
             [HttpGet]
+            [Authorize(Roles = "Admin")]
             public async Task<ActionResult<PageResult<ListOrdersQueryDto>>> GetOrders([FromQuery] ListOrdersQuery query, CancellationToken ct)
             {
                 var result = await sender.Send(query, ct);
@@ -50,6 +52,7 @@ namespace FitHub.API.Controllers
             }
 
             [HttpDelete("{id}")]
+            [Authorize(Roles = "Admin")]
             public async Task<IActionResult> DeleteOrder(int id, CancellationToken ct)
             {
                 await sender.Send(new DeleteOrderCommand { OrderID = id }, ct);

@@ -1,0 +1,342 @@
+$orange: #ff8235;
+$orange-soft: rgba(255, 130, 53, 0.14);
+$ink: #f8fafc;
+$muted: #a3a3a3;
+$line: rgba(255, 255, 255, 0.1);
+$surface: #151515;
+$surface-2: #1d1d1d;
+$page: #050505;
+
+.messages-page {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 18px;
+  min-height: calc(100vh - 24px);
+  padding: 112px 24px 24px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at top left, rgba($orange, 0.18), transparent 320px),
+    linear-gradient(135deg, #050505, #101010 55%, #070707);
+  color: $ink;
+}
+
+.chat-list,
+.thread {
+  min-height: 680px;
+  border: 1px solid $line;
+  border-radius: 18px;
+  background: rgba(21, 21, 21, 0.92);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.chat-list {
+  padding: 22px;
+  overflow-y: auto;
+}
+
+.panel-heading,
+.thread-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panel-heading {
+  margin-bottom: 18px;
+
+  mat-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: $orange-soft;
+    color: $orange;
+  }
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: $orange;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chat-list h1,
+.thread-header h2 {
+  margin: 0;
+  color: $ink;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.chat-list h2,
+.section-title {
+  margin: 18px 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: $muted;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.new-chat {
+  padding: 14px;
+  border: 1px solid $line;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.user-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: start;
+}
+
+.user-search mat-form-field {
+  width: 100%;
+}
+
+.user-search button {
+  height: 44px;
+  border-radius: 10px;
+  background: $orange;
+  color: #fff;
+}
+
+.user-results {
+  display: grid;
+  gap: 8px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.user-item,
+.chat-item {
+  display: block;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.user-item {
+  padding: 11px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.user-item:hover,
+.chat-item:hover {
+  border-color: rgba($orange, 0.48);
+  background: $orange-soft;
+  transform: translateY(-1px);
+}
+
+.user-item strong,
+.user-item span,
+.chat-item strong,
+.chat-item span,
+.chat-item small {
+  display: block;
+}
+
+.user-item strong,
+.chat-item strong {
+  color: $ink;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.user-item span,
+.chat-item span {
+  margin-top: 4px;
+  color: $muted;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-item {
+  margin-bottom: 8px;
+  padding: 13px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.chat-item.active {
+  border-color: rgba($orange, 0.58);
+  background: linear-gradient(135deg, rgba($orange, 0.22), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 12px 32px rgba(255, 130, 53, 0.12);
+}
+
+.chat-item small {
+  width: fit-content;
+  margin-top: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: $orange;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.thread {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+}
+
+.thread-header {
+  min-height: 84px;
+  padding: 20px 28px;
+  border-bottom: 1px solid $line;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.status-pill {
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.13);
+  color: #34d399;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.message-list {
+  padding: 28px;
+  overflow: auto;
+}
+
+.message {
+  max-width: min(680px, 86%);
+  margin-bottom: 14px;
+  padding: 13px 15px;
+  border: 1px solid $line;
+  border-radius: 14px 14px 14px 4px;
+  background: $surface-2;
+  color: $ink;
+}
+
+.message.mine {
+  margin-left: auto;
+  border-color: rgba($orange, 0.22);
+  border-radius: 14px 14px 4px 14px;
+  background: linear-gradient(135deg, $orange, #ff9b5d);
+  color: #fff;
+}
+
+.message p {
+  margin: 0 0 7px;
+  line-height: 1.45;
+}
+
+.message time {
+  color: $muted;
+  font-size: 12px;
+}
+
+.message.mine time {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  gap: 12px;
+  align-items: start;
+  padding: 18px 28px;
+  border-top: 1px solid $line;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.composer button {
+  height: 56px;
+  min-width: 56px;
+  border-radius: 14px;
+  background: $orange !important;
+  color: #fff !important;
+
+  mat-icon {
+    margin: 0;
+  }
+}
+
+.empty,
+.empty-state {
+  color: $muted;
+}
+
+.thread-empty {
+  padding: 24px 28px;
+}
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 320px;
+  text-align: center;
+
+  mat-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 56px;
+    color: rgba($orange, 0.72);
+  }
+
+  h3 {
+    margin: 0;
+    color: $ink;
+    font-size: 20px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+:host ::ng-deep {
+  .mat-mdc-form-field {
+    --mat-form-field-container-text-color: #f8fafc;
+    --mat-form-field-container-hint-text-color: #a3a3a3;
+    --mdc-outlined-text-field-label-text-color: #a3a3a3;
+    --mdc-outlined-text-field-input-text-color: #f8fafc;
+    --mdc-outlined-text-field-outline-color: rgba(255, 255, 255, 0.16);
+    --mdc-outlined-text-field-hover-outline-color: rgba(255, 130, 53, 0.7);
+    --mdc-outlined-text-field-focus-outline-color: #ff8235;
+    --mdc-outlined-text-field-caret-color: #ff8235;
+  }
+
+  input.mat-mdc-input-element {
+    color: #f8fafc !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .messages-page {
+    grid-template-columns: 1fr;
+    padding: 96px 14px 18px;
+  }
+
+  .chat-list,
+  .thread {
+    min-height: auto;
+  }
+
+  .thread-header,
+  .message-list,
+  .composer {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
