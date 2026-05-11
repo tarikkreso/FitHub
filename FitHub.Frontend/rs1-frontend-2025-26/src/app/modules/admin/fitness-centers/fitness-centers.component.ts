@@ -1,9 +1,10 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable } from 'rxjs';
 import { FitnessCentersService } from '../../../api-services/fitness-centers/fitness-centers-api.service';
-import { ListFitnessCentersQueryDto, ListFitnessCentersRequest } from '../../../api-services/fitness-centers/fitness-centers-api.model';
+import { ListFitnessCentersQueryDto, ListFitnessCentersRequest, UpsertFitnessCenterCommand } from '../../../api-services/fitness-centers/fitness-centers-api.model';
 import { DialogHelperService } from '../../shared/services/dialog-helper.service';
 import { DialogButton } from '../../shared/models/dialog-config.model';
 
@@ -16,8 +17,8 @@ import { DialogButton } from '../../shared/models/dialog-config.model';
 export class AdminFitnessCentersComponent implements OnInit {
   private centersApi = inject(FitnessCentersService);
   private snackBar = inject(MatSnackBar);
-  private fb = inject(FormBuilder);
   private dialog = inject(DialogHelperService);
+  private matDialog = inject(MatDialog);
 
   displayedColumns = ['id', 'name', 'location', 'capacity', 'actions'];
   request = new ListFitnessCentersRequest();
@@ -25,13 +26,6 @@ export class AdminFitnessCentersComponent implements OnInit {
   totalItems = 0;
   loading = false;
   saving = false;
-  editingId: number | null = null;
-
-  form = this.fb.group({
-    name: ['', [Validators.required, Validators.maxLength(120)]],
-    location: ['', [Validators.maxLength(200)]],
-    capacity: [null as number | null, [Validators.min(1)]],
-  });
 
   ngOnInit(): void {
     this.load();
@@ -52,47 +46,21 @@ export class AdminFitnessCentersComponent implements OnInit {
     });
   }
 
-  edit(item: ListFitnessCentersQueryDto): void {
-    this.editingId = item.id;
-    this.form.patchValue({
-      name: item.name,
-      location: item.location ?? '',
-      capacity: item.capacity ?? null,
+  create(): void {
+    this.openForm();
+  }
+
+  details(item: ListFitnessCentersQueryDto): void {
+    this.centersApi.getById(item.id).subscribe({
+      next: (details) => this.openForm(details, false),
+      error: () => this.snackBar.open('Failed to load fitness center details.', 'Close', { duration: 3000 }),
     });
   }
 
-  cancel(): void {
-    this.editingId = null;
-    this.form.reset({ name: '', location: '', capacity: null });
-  }
-
-  save(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    this.saving = true;
-    const payload = {
-      name: this.form.value.name?.trim() ?? '',
-      location: this.form.value.location?.trim() || null,
-      capacity: this.form.value.capacity ?? null,
-    };
-    const request$: Observable<unknown> = this.editingId
-      ? this.centersApi.update(this.editingId, payload)
-      : this.centersApi.create(payload);
-
-    request$.subscribe({
-      next: () => {
-        this.saving = false;
-        this.snackBar.open(this.editingId ? 'Fitness center updated.' : 'Fitness center created.', 'Close', { duration: 2500 });
-        this.cancel();
-        this.load();
-      },
-      error: () => {
-        this.saving = false;
-        this.snackBar.open('Failed to save fitness center.', 'Close', { duration: 3000 });
-      },
+  edit(item: ListFitnessCentersQueryDto): void {
+    this.centersApi.getById(item.id).subscribe({
+      next: (details) => this.openForm(details, true),
+      error: () => this.snackBar.open('Failed to load fitness center details.', 'Close', { duration: 3000 }),
     });
   }
 
@@ -107,6 +75,76 @@ export class AdminFitnessCentersComponent implements OnInit {
         },
         error: () => this.snackBar.open('Failed to deactivate fitness center.', 'Close', { duration: 3000 }),
       });
+    });
+  }
+
+  private openForm(center?: ListFitnessCentersQueryDto, editMode = true): void {
+    const ref = this.matDialog.open(AdminFitnessCenterDialogComponent, {
+      width: '640px',
+      maxWidth: 'calc(100vw - 32px)',
+      data: { center, editMode },
+      panelClass: 'admin-dialog-panel',
+    });
+
+    ref.afterClosed().subscribe((result?: { action: 'save'; payload: UpsertFitnessCenterCommand }) => {
+      if (result?.action !== 'save') return;
+
+      this.saving = true;
+      const request$: Observable<unknown> = center
+        ? this.centersApi.update(center.id, result.payload)
+        : this.centersApi.create(result.payload);
+
+      request$.subscribe({
+        next: () => {
+          this.saving = false;
+          this.snackBar.open(center ? 'Fitness center updated.' : 'Fitness center created.', 'Close', { duration: 2500 });
+          this.load();
+        },
+        error: () => {
+          this.saving = false;
+          this.snackBar.open('Failed to save fitness center.', 'Close', { duration: 3000 });
+        },
+      });
+    });
+  }
+}
+
+@Component({
+  selector: 'app-admin-fitness-center-dialog',
+  standalone: false,
+  templateUrl: './fitness-center-dialog.component.html',
+  styleUrl: './fitness-center-dialog.component.scss',
+})
+export class AdminFitnessCenterDialogComponent {
+  private fb = inject(FormBuilder);
+  private dialogRef = inject(MatDialogRef<AdminFitnessCenterDialogComponent>);
+  data = inject<{ center?: ListFitnessCentersQueryDto; editMode: boolean }>(MAT_DIALOG_DATA);
+  editMode = this.data.editMode;
+
+  form = this.fb.group({
+    name: [this.data.center?.name ?? '', [Validators.required, Validators.maxLength(120)]],
+    location: [this.data.center?.location ?? '', [Validators.maxLength(200)]],
+    capacity: [this.data.center?.capacity ?? null as number | null, [Validators.min(1)]],
+  });
+
+  close(): void {
+    this.dialogRef.close();
+  }
+
+  save(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const value = this.form.getRawValue();
+    this.dialogRef.close({
+      action: 'save',
+      payload: {
+        name: value.name?.trim() ?? '',
+        location: value.location?.trim() || null,
+        capacity: value.capacity ?? null,
+      } satisfies UpsertFitnessCenterCommand,
     });
   }
 }
