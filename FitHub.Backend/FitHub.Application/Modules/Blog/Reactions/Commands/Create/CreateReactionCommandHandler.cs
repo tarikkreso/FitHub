@@ -6,7 +6,7 @@ using ReactionEntity = FitHub.Domain.Entities.Blog.Reactions;
 
 namespace FitHub.Application.Modules.Blog.Reactions.Commands.Create;
 
-public sealed class CreateReactionCommandHandler(IAppDbContext ctx, TimeProvider clock)
+public sealed class CreateReactionCommandHandler(IAppDbContext ctx, TimeProvider clock, IAppCurrentUser currentUser)
     : IRequestHandler<CreateReactionCommand, int>
 {
     private static readonly string[] ValidReactionTypes = { "like", "love", "insightful", "celebrate" };
@@ -23,16 +23,20 @@ public sealed class CreateReactionCommandHandler(IAppDbContext ctx, TimeProvider
         if (!blogPostExists)
             throw new MarketNotFoundException($"Blog post (ID={request.BlogPostId}) doesn't exist.");
 
+        if (currentUser.UserId is null)
+            throw new UnauthorizedAccessException("Niste prijavljeni.");
+
+        var userId = currentUser.UserId.Value;
         bool userExists = await ctx.Users
             .AsNoTracking()
-            .AnyAsync(u => u.UserID == request.UserId, ct);
+            .AnyAsync(u => u.UserID == userId, ct);
         if (!userExists)
             throw new MarketNotFoundException($"User (ID={request.UserId}) doesn't exist.");
 
         // Check if user already reacted to this post
         var existingReaction = await ctx.Reactions
             .FirstOrDefaultAsync(r => r.BlogPostID == request.BlogPostId 
-                                      && r.UserID == request.UserId 
+                                      && r.UserID == userId
                                       && !r.IsDeleted, ct);
 
         if (existingReaction is not null)
@@ -48,7 +52,7 @@ public sealed class CreateReactionCommandHandler(IAppDbContext ctx, TimeProvider
         {
             ReactionID = 0,
             BlogPostID = request.BlogPostId,
-            UserID = request.UserId,
+            UserID = userId,
             Type = type,
             DateTimeAddedUTC = clock.GetUtcNow().UtcDateTime,
             BlogPost = null!,

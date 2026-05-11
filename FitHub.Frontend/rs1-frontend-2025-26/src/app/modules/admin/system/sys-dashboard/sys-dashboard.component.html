@@ -1,0 +1,62 @@
+<div class="sys-container">
+  <div class="header">
+    <h1>System Processes</h1>
+    <p>Real application status and latest audit activity.</p>
+  </div>
+
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+  <div class="empty-state" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="metrics-grid" *ngIf="status">
+    <div class="metric-card uptime">
+      <div class="icon"><mat-icon>dns</mat-icon></div>
+      <div class="info">
+        <span class="label">Environment</span>
+        <span class="value">{{ status.environmentName }}</span>
+      </div>
+    </div>
+
+    <div class="metric-card" [class.danger]="!status.databaseReachable">
+      <div class="icon"><mat-icon>storage</mat-icon></div>
+      <div class="info">
+        <span class="label">Database</span>
+        <span class="value">{{ status.databaseReachable ? 'Online' : 'Offline' }}</span>
+      </div>
+    </div>
+
+    <div class="metric-card sessions">
+      <div class="icon"><mat-icon>group</mat-icon></div>
+      <div class="info">
+        <span class="label">Users</span>
+        <span class="value">{{ status.usersCount }}</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="icon"><mat-icon>receipt_long</mat-icon></div>
+      <div class="info">
+        <span class="label">Orders</span>
+        <span class="value">{{ status.ordersCount }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="logs-section" *ngIf="status">
+    <div class="logs-header">
+      <h3>Latest Audit</h3>
+      <button mat-icon-button (click)="refresh()" matTooltip="Refresh"><mat-icon>refresh</mat-icon></button>
+    </div>
+    <div class="log-terminal">
+      <div class="log-entry">
+        <span class="log-time">{{ formatDate(status.latestAudit?.dateTimeUtc || status.serverTimeUtc) }}</span>
+        <span class="log-level info">{{ status.latestAudit?.type || 'STATUS' }}</span>
+        <span class="log-msg">{{ status.latestAudit?.content || 'No audit entries available.' }}</span>
+      </div>
+      <div class="log-entry">
+        <span class="log-time">{{ formatDate(status.serverTimeUtc) }}</span>
+        <span class="log-level info">HEALTH</span>
+        <span class="log-msg">System status refreshed from backend API.</span>
+      </div>
+    </div>
+  </div>
+</div>

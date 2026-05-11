@@ -22,13 +22,13 @@ body {
   // Default the application to a light color theme. This can be changed to
   // `dark` to enable the dark color theme, or to `light dark` to defer to the
   // user's system settings.
-  color-scheme: light;
+  color-scheme: dark;
 
   // Set a default background, font and text colors for the application using
   // Angular Material's system-level CSS variables. Learn more about these
   // variables at https://material.angular.dev/guide/system-variables
- background-color: #0a0a0a;
-  color: var(--mat-sys-on-surface);
+  background-color: #0a0a0a;
+  color: #f8fafc;
   font: var(--mat-sys-body-medium);
 
   // Reset the user agent margin.
@@ -106,5 +106,196 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
   .mat-mdc-button {
     color: white !important;
+  }
+}
+
+// ===========================
+// ADMIN PANEL DARK OVERRIDES
+// ===========================
+app-admin-layout {
+  color: #f8fafc;
+
+  .mat-mdc-list-item {
+    --mdc-list-list-item-label-text-color: #cbd5e1;
+    --mdc-list-list-item-supporting-text-color: #94a3b8;
+    --mdc-list-list-item-leading-icon-color: #94a3b8;
+    --mdc-list-list-item-hover-label-text-color: #ffffff;
+    --mdc-list-list-item-hover-leading-icon-color: #ffffff;
+    --mdc-list-list-item-focus-label-text-color: #ffffff;
+    --mdc-list-list-item-focus-leading-icon-color: #ffffff;
+  }
+
+  .mat-mdc-list-item.active {
+    --mdc-list-list-item-label-text-color: #ff8235;
+    --mdc-list-list-item-leading-icon-color: #ff8235;
+  }
+
+  .mat-mdc-list-item .mdc-list-item__primary-text,
+  .mat-mdc-list-item mat-icon {
+    color: inherit !important;
+  }
+
+  // Table background
+  .mat-mdc-table {
+    background: transparent !important;
+  }
+
+  // Table header/cell text
+  .mat-mdc-header-cell {
+    color: #888888 !important;
+    border-bottom-color: #222222 !important;
+  }
+
+  .mat-mdc-cell {
+    color: #cccccc !important;
+    border-bottom-color: #222222 !important;
+  }
+
+  .mat-mdc-row:hover {
+    background: rgba(255,255,255,0.03) !important;
+  }
+
+  // mat-card — force dark
+  mat-card,
+  .mat-mdc-card {
+    background: #121212 !important;
+    color: #ffffff !important;
+    border: 1px solid #222222 !important;
+    box-shadow: none !important;
+  }
+
+  mat-card-title,
+  .mat-mdc-card-title {
+    color: #ffffff !important;
+  }
+
+  mat-card-subtitle,
+  .mat-mdc-card-subtitle {
+    color: #888888 !important;
+  }
+
+  mat-card-content p {
+    color: #aaaaaa !important;
+  }
+
+  // Sidenav content
+  .mat-drawer-content {
+    background: #000000 !important;
+  }
+
+  // Select dropdown
+  .mat-mdc-select-panel {
+    background: #1a1a1a !important;
+
+    .mat-mdc-option {
+      color: #cccccc !important;
+    }
+
+    .mat-mdc-option:hover {
+      background: rgba(255,255,255,0.05) !important;
+    }
+
+    .mat-mdc-option.mdc-list-item--selected {
+      color: #ff8235 !important;
+      background: rgba(255,130,53,0.1) !important;
+    }
+  }
+
+  // Autocomplete
+  .mat-mdc-autocomplete-panel {
+    background: #1a1a1a !important;
+
+    .mat-mdc-option {
+      color: #cccccc !important;
+    }
+
+    .mat-mdc-option:hover {
+      background: rgba(255,255,255,0.05) !important;
+    }
+  }
+
+  // Form field input text
+  .mat-mdc-form-field {
+    --mat-form-field-container-text-color: #f8fafc;
+    --mat-form-field-outlined-label-text-color: #cbd5e1;
+    --mat-form-field-outlined-hover-label-text-color: #ffffff;
+    --mat-form-field-outlined-focus-label-text-color: #ff8235;
+    --mat-form-field-outlined-input-text-color: #f8fafc;
+    --mat-form-field-outlined-caret-color: #ff8235;
+    --mat-form-field-outlined-outline-color: #333333;
+    --mat-form-field-outlined-hover-outline-color: #666666;
+    --mat-form-field-outlined-focus-outline-color: #ff8235;
+  }
+
+  .mat-mdc-form-field-infix input,
+  .mat-mdc-form-field-infix textarea {
+    color: #ffffff !important;
+  }
+
+  .mat-mdc-select-value,
+  .mat-mdc-select-value-text,
+  .mat-mdc-select-arrow,
+  .mat-mdc-floating-label,
+  .mdc-text-field--outlined .mdc-floating-label {
+    color: #f8fafc !important;
+  }
+
+  // Icon buttons
+  .mat-mdc-icon-button[color='primary'] mat-icon {
+    color: #ff8235 !important;
+  }
+
+  .mat-mdc-icon-button[color='warn'] mat-icon {
+    color: #ef4444 !important;
+  }
+
+  // mat-paginator
+  .mat-mdc-paginator {
+    background: transparent !important;
+    color: #888888 !important;
+  }
+
+  // Progress bar orange
+  .mat-mdc-progress-bar {
+    --mdc-linear-progress-active-indicator-color: #ff8235;
+  }
+}
+
+// Angular Material overlays are rendered outside app-admin-layout, so dark admin
+// dropdown/menu text must be fixed globally.
+.cdk-overlay-container {
+  .mat-mdc-select-panel,
+  .mat-mdc-menu-panel,
+  .mat-mdc-autocomplete-panel {
+    background: #1a1a1a !important;
+    color: #f8fafc !important;
+    border: 1px solid #333333 !important;
+  }
+
+  .mat-mdc-option,
+  .mat-mdc-menu-item {
+    color: #f8fafc !important;
+    --mdc-list-list-item-label-text-color: #f8fafc;
+    --mdc-list-list-item-leading-icon-color: #cbd5e1;
+    --mdc-list-list-item-trailing-icon-color: #cbd5e1;
+  }
+
+  .mat-mdc-option .mdc-list-item__primary-text,
+  .mat-mdc-menu-item .mdc-list-item__primary-text,
+  .mat-mdc-option span,
+  .mat-mdc-menu-item span {
+    color: #f8fafc !important;
+  }
+
+  .mat-mdc-option:hover,
+  .mat-mdc-option.mdc-list-item--selected,
+  .mat-mdc-menu-item:hover {
+    background: rgba(255, 130, 53, 0.18) !important;
+  }
+
+  .mat-mdc-option.mdc-list-item--selected .mdc-list-item__primary-text,
+  .mat-mdc-option.mdc-list-item--selected span,
+  .mat-pseudo-checkbox-minimal.mat-pseudo-checkbox-checked::after {
+    color: #ff8235 !important;
   }
 }

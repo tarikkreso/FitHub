@@ -1,0 +1,70 @@
+$orange: #ff8235;
+$bg-card: #121212;
+$border: #222;
+$text: #fff;
+$text-muted: #888;
+
+.workflows-container {
+  padding: 28px;
+
+  .header {
+    margin-bottom: 28px;
+    h1 { margin: 0; color: $text; font-size: 26px; font-weight: 700; }
+    p { margin: 4px 0 0; color: $text-muted; font-size: 14px; }
+  }
+
+  .actions-bar {
+    margin-bottom: 24px;
+    button { border-radius: 8px; background: $orange !important; color: #fff !important; }
+  }
+
+  .workflows-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+
+    .workflow-card {
+      background: $bg-card;
+      border: 1px solid $border;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      color: $text;
+
+      .icon-avatar {
+        background-color: rgba($orange, 0.15);
+        color: $orange;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+
+        &.warning { background-color: rgba(#ffc107, 0.15); color: #ffc107; }
+        &.inactive { background-color: rgba(#666, 0.15); color: #666; }
+      }
+
+      mat-card-title { font-size: 15px; font-weight: 600; color: $text; }
+      mat-card-subtitle { color: $text-muted !important; }
+
+      mat-card-content {
+        flex-grow: 1;
+        p { color: $text-muted; font-size: 13px; margin-bottom: 16px; }
+
+        .status {
+          display: inline-block;
+          padding: 3px 10px;
+          border-radius: 4px;
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+
+          &.active { background: rgba(#4caf50, 0.15); color: #4caf50; }
+          &.paused { background: rgba(#ef4444, 0.15); color: #ef4444; }
+        }
+      }
+
+      mat-card-actions { padding: 8px; border-top: 1px solid $border; }
+    }
+  }
+}

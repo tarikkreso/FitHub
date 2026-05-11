@@ -1,4 +1,4 @@
-﻿using FitHub.Domain.Entities.Catalog;
+using FitHub.Domain.Entities.Catalog;
 using FitHub.Domain.Entities.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -111,11 +111,11 @@ public static class DynamicDataSeeder
                 },
                 new Roles
                 {
-                    Name = "Admin"
+                    Name = "Manager"
                 },
                 new Roles
                 {
-                    Name = "Coach"
+                    Name = "Admin"
                 }
                 );
 
@@ -139,10 +139,28 @@ public static class DynamicDataSeeder
     /// </summary>
     private static async Task SeedUsersAsync(DatabaseContext context)
     {
+        var hasher = new PasswordHasher<MarketUserEntity>();
+
+        if (!await context.Users.AnyAsync(u => u.Email == "admin@fithub.com"))
+        {
+            var admin = new Users 
+            { 
+                Email = "admin@fithub.com", 
+                PasswordHash = hasher.HashPassword(null!, "Admin123!"), 
+                Name = "Admin", 
+                Surname = "User", 
+                RoleID = 3, 
+                CenterID = 1, 
+                Gender = true, 
+                IsDeleted = false, 
+                Status = "Active" 
+            };
+            context.Users.Add(admin);
+            await context.SaveChangesAsync();
+        }
+
         if (await context.Users.AnyAsync())
             return;
-
-        var hasher = new PasswordHasher<MarketUserEntity>();
 
         var users = new List<Users>
         {
@@ -155,8 +173,6 @@ public static class DynamicDataSeeder
 
         context.Set<Users>().AddRange(users);
         await context.SaveChangesAsync();
-
-         
     }
 
     private static async Task SeedReviewsAsync(DatabaseContext context)

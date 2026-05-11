@@ -9,6 +9,7 @@ import { OrderSuccessPageComponent } from './order-success-page/order-success-pa
 import { WishlistPageComponent } from './wishlist-page/wishlist-page.component';
 import { SettingsComponent } from './settings/settings.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
+import { MessagesComponent } from './messages/messages.component';
 
 const routes: Routes = [
   {
@@ -38,6 +39,10 @@ const routes: Routes = [
         {
           path: 'dashboard',
           component: DashboardComponent,
+        },
+        {
+          path: 'messages',
+          component: MessagesComponent,
         },
   
         {
