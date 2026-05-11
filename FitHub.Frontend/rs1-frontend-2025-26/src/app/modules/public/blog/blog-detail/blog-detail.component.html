@@ -59,26 +59,42 @@
       <div class="reactions-section">
         <h4>Did you find this article helpful?</h4>
         <div class="reaction-buttons">
-          <button mat-stroked-button class="reaction-btn" [class.active]="getReactionCount('like') > 0"
-            (click)="onReact('like')" [disabled]="!isLoggedIn">
+          <button
+            mat-stroked-button
+            class="reaction-btn"
+            [class.active]="getReactionCount('like') > 0"
+            (click)="onReact('like')"
+            [disabled]="!isLoggedIn">
             <mat-icon>thumb_up</mat-icon>
             <span>Like</span>
             <span class="count" *ngIf="getReactionCount('like') > 0">{{ getReactionCount('like') }}</span>
           </button>
-          <button mat-stroked-button class="reaction-btn" [class.active]="getReactionCount('love') > 0"
-            (click)="onReact('love')" [disabled]="!isLoggedIn">
+          <button
+            mat-stroked-button
+            class="reaction-btn"
+            [class.active]="getReactionCount('love') > 0"
+            (click)="onReact('love')"
+            [disabled]="!isLoggedIn">
             <mat-icon>favorite</mat-icon>
             <span>Love</span>
             <span class="count" *ngIf="getReactionCount('love') > 0">{{ getReactionCount('love') }}</span>
           </button>
-          <button mat-stroked-button class="reaction-btn" [class.active]="getReactionCount('insightful') > 0"
-            (click)="onReact('insightful')" [disabled]="!isLoggedIn">
+          <button
+            mat-stroked-button
+            class="reaction-btn"
+            [class.active]="getReactionCount('insightful') > 0"
+            (click)="onReact('insightful')"
+            [disabled]="!isLoggedIn">
             <mat-icon>lightbulb</mat-icon>
             <span>Insightful</span>
             <span class="count" *ngIf="getReactionCount('insightful') > 0">{{ getReactionCount('insightful') }}</span>
           </button>
-          <button mat-stroked-button class="reaction-btn" [class.active]="getReactionCount('celebrate') > 0"
-            (click)="onReact('celebrate')" [disabled]="!isLoggedIn">
+          <button
+            mat-stroked-button
+            class="reaction-btn"
+            [class.active]="getReactionCount('celebrate') > 0"
+            (click)="onReact('celebrate')"
+            [disabled]="!isLoggedIn">
             <mat-icon>celebration</mat-icon>
             <span>Celebrate</span>
             <span class="count" *ngIf="getReactionCount('celebrate') > 0">{{ getReactionCount('celebrate') }}</span>
@@ -100,9 +116,16 @@
         <div class="comment-form" *ngIf="isLoggedIn">
           <mat-form-field appearance="outline" class="comment-input">
             <mat-label>Write a comment...</mat-label>
-            <textarea matInput [(ngModel)]="newCommentContent" rows="3" placeholder="Share your thoughts..."></textarea>
+            <textarea
+              matInput
+              [(ngModel)]="newCommentContent"
+              rows="3"
+              placeholder="Share your thoughts..."></textarea>
           </mat-form-field>
-          <button mat-raised-button color="primary" [disabled]="!newCommentContent.trim() || isSubmittingComment"
+          <button
+            mat-raised-button
+            color="primary"
+            [disabled]="!newCommentContent.trim() || isSubmittingComment"
             (click)="onSubmitComment()">
             <mat-icon>send</mat-icon>
             Post Comment
@@ -127,40 +150,9 @@
             <div class="comment-content">
               <div class="comment-header">
                 <span class="comment-author">{{ comment.authorName }}</span>
-                <div class="comment-header-right">
-                  <span class="comment-date">{{ formatDateTime(comment.createdAtUtc) }}</span>
-                  <!-- Edit/Delete buttons (owner only) -->
-                  <div class="comment-actions"
-                    *ngIf="isLoggedIn && currentUserId === comment.userId && editingCommentId !== comment.id">
-                    <button mat-icon-button (click)="onEditComment(comment)" matTooltip="Edit">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button mat-icon-button (click)="onDeleteComment(comment)" matTooltip="Delete">
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                  </div>
-                </div>
+                <span class="comment-date">{{ formatDateTime(comment.createdAtUtc) }}</span>
               </div>
-
-              <!-- Display mode -->
-              <p class="comment-text" *ngIf="editingCommentId !== comment.id">{{ comment.content }}</p>
-
-              <!-- Edit mode -->
-              <div class="comment-edit-form" *ngIf="editingCommentId === comment.id">
-                <mat-form-field appearance="outline" class="edit-input">
-                  <textarea matInput [(ngModel)]="editingCommentContent" rows="3"></textarea>
-                </mat-form-field>
-                <div class="edit-actions">
-                  <button mat-stroked-button (click)="onCancelEdit()" [disabled]="isSavingComment">
-                    Cancel
-                  </button>
-                  <button mat-raised-button color="primary" (click)="onSaveEdit(comment)"
-                    [disabled]="!editingCommentContent.trim() || isSavingComment">
-                    <mat-icon>save</mat-icon>
-                    Save
-                  </button>
-                </div>
-              </div>
+              <p class="comment-text">{{ comment.content }}</p>
             </div>
           </div>
 

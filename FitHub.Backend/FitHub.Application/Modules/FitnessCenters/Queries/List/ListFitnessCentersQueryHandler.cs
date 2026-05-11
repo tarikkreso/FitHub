@@ -13,19 +13,18 @@ namespace FitHub.Application.Modules.FitnessCenters.Queries.List
         public async Task<PageResult<ListFitnessCentersQueryDto>> Handle(
        ListFitnessCentersQuery request, CancellationToken ct)
         {
-            var q = ctx.FitnessCenters.AsNoTracking().Where(x => !x.IsDeleted);
+            var q = ctx.FitnessCenters.AsNoTracking();
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
-                q = q.Where(x => x.Name.Contains(request.Search) || (x.Location != null && x.Location.Contains(request.Search)));
+                q = q.Where(x => x.Name.Contains(request.Search));
             }
 
             var projectedQuery = q.OrderBy(x => x.Name)
                 .Select(x => new ListFitnessCentersQueryDto
                 {
                     Id = x.CenterID,
-                    Name = x.Name,
-                    Location = x.Location,
-                    Capacity = x.Capacity
+                    Name = x.Name
+
                 });
 
             return await PageResult<ListFitnessCentersQueryDto>.FromQueryableAsync(projectedQuery, request.Paging, ct);

@@ -13,15 +13,13 @@ import { WishlistPageComponent } from './wishlist-page/wishlist-page.component';
 import { SettingsComponent } from './settings/settings.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DashboardComponent } from './dashboard/dashboard.component';
-import { MessagesComponent } from './messages/messages.component';
 
 
 @NgModule({
   declarations: [
     ClientLayoutComponent,
     SettingsComponent,
-    DashboardComponent,
-    MessagesComponent
+    DashboardComponent
   ],
   imports: [
     SharedModule,

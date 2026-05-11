@@ -12,7 +12,6 @@ namespace FitHub.API.Controllers;
 public sealed class BlogPostsController(ISender sender) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<object>> Create(CreateBlogPostCommand command, CancellationToken ct)
     {
         var id = await sender.Send(command, ct);
@@ -36,7 +35,6 @@ public sealed class BlogPostsController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id, UpdateBlogPostCommand command, CancellationToken ct)
     {
         command.Id = id;
@@ -45,7 +43,6 @@ public sealed class BlogPostsController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         await sender.Send(new DeleteBlogPostCommand { Id = id }, ct);
