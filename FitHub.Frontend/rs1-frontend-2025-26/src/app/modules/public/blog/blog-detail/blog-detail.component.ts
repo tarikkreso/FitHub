@@ -153,7 +153,7 @@ export class BlogDetailComponent implements OnInit {
   }
 
   formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString('bs-BA', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -161,7 +161,7 @@ export class BlogDetailComponent implements OnInit {
   }
 
   formatDateTime(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString('bs-BA', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
