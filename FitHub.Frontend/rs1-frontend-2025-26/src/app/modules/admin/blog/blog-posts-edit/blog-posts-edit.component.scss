@@ -1,0 +1,143 @@
+// Same as blog-posts-add — FitHub Dark Theme
+$orange: #ff8235;
+$bg-dark: #000000;
+$bg-card: #121212;
+$bg-elevated: #1a1a1a;
+$border: #222;
+$text: #ffffff;
+$text-secondary: #aaaaaa;
+$text-muted: #666;
+$error: #ef4444;
+
+.container {
+  padding: 28px;
+  max-width: 900px;
+  margin: 0 auto;
+  background: $bg-dark;
+  min-height: 100vh;
+}
+
+.header-card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 12px;
+  padding: 20px 28px;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    color: $text;
+  }
+}
+
+.form-card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 12px;
+  padding: 28px;
+  position: relative;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .error-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba($error, 0.1);
+      border: 1px solid rgba($error, 0.3);
+      border-radius: 8px;
+      color: $error;
+      font-weight: 500;
+
+      mat-icon { font-size: 22px; width: 22px; height: 22px; color: $error; }
+    }
+
+    .loading-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 10;
+      backdrop-filter: blur(4px);
+
+      p { color: $text-secondary; font-size: 15px; margin: 0; }
+    }
+
+    .full-width { width: 100%; }
+    .half-width { flex: 1; min-width: 0; }
+    .form-row { display: flex; gap: 16px; @media (max-width: 768px) { flex-direction: column; } }
+
+    ::ng-deep {
+      .mat-mdc-text-field-wrapper { background: $bg-elevated !important; border-radius: 8px; }
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing { border-color: $border !important; }
+      input, textarea { color: $text !important; }
+      .mat-mdc-floating-label { color: $text-secondary !important; }
+      .mat-mdc-form-field-icon-prefix mat-icon,
+      .mat-mdc-form-field-icon-suffix mat-icon { color: $text-secondary; }
+      .mat-mdc-select-value-text { color: $text !important; }
+      .mat-mdc-form-field-error { color: $error !important; }
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid $border;
+
+      button {
+        min-width: 140px;
+        height: 44px;
+        font-weight: 600;
+        border-radius: 10px;
+
+        mat-icon { margin-right: 8px; }
+
+        &[mat-stroked-button] {
+          border-color: $border !important;
+          color: $text-secondary !important;
+          &:hover { background: rgba(255,255,255,0.05) !important; color: $text !important; }
+        }
+
+        &[mat-raised-button] {
+          background: $orange !important;
+          color: white !important;
+          &:hover { background: #ff9654 !important; }
+          &[disabled] { opacity: 0.5; }
+        }
+      }
+
+      @media (max-width: 480px) { flex-direction: column-reverse; button { width: 100%; } }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .container { padding: 16px; }
+  .form-card { padding: 20px; }
+}
+
+::ng-deep .mat-mdc-select-panel {
+  background: $bg-elevated !important;
+  border: 1px solid $border !important;
+  border-radius: 10px !important;
+
+  .mat-mdc-option {
+    color: $text-secondary !important;
+    &:hover { background: rgba(255,255,255,0.05) !important; }
+    &.mdc-list-item--selected { background: rgba($orange, 0.1) !important; color: $orange !important; }
+  }
+}

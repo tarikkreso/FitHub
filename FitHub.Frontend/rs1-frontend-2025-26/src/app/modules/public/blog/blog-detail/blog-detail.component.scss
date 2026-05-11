@@ -312,9 +312,37 @@ $text-muted: #aaaaaa;
             color: $text-light;
           }
 
-          .comment-date {
-            font-size: 12px;
-            color: $text-muted;
+          .comment-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            .comment-date {
+              font-size: 12px;
+              color: $text-muted;
+            }
+
+            .comment-actions {
+              display: flex;
+              gap: 2px;
+
+              button {
+                width: 32px;
+                height: 32px;
+                color: $text-muted;
+                transition: color 0.2s ease;
+
+                mat-icon {
+                  font-size: 18px;
+                  width: 18px;
+                  height: 18px;
+                }
+
+                &:hover {
+                  color: $orange-primary;
+                }
+              }
+            }
           }
         }
 
@@ -322,6 +350,74 @@ $text-muted: #aaaaaa;
           color: $text-muted;
           line-height: 1.6;
           margin: 0;
+        }
+
+        .comment-edit-form {
+          margin-top: 8px;
+
+          .edit-input {
+            width: 100%;
+
+            ::ng-deep {
+              .mat-mdc-text-field-wrapper {
+                background: $bg-input;
+                border-radius: 8px;
+              }
+
+              textarea {
+                color: $text-light;
+              }
+
+              .mdc-floating-label {
+                color: $text-muted !important;
+              }
+
+              .mdc-notched-outline__leading,
+              .mdc-notched-outline__notch,
+              .mdc-notched-outline__trailing {
+                border-color: rgba($text-muted, 0.3) !important;
+              }
+
+              &.mat-focused {
+
+                .mdc-notched-outline__leading,
+                .mdc-notched-outline__notch,
+                .mdc-notched-outline__trailing {
+                  border-color: $orange-primary !important;
+                }
+              }
+            }
+          }
+
+          .edit-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+
+            button[mat-stroked-button] {
+              color: $text-muted;
+              border-color: rgba($text-muted, 0.3);
+
+              &:hover:not([disabled]) {
+                border-color: $text-muted;
+              }
+            }
+
+            button[mat-raised-button] {
+              background: $orange-primary;
+
+              mat-icon {
+                margin-right: 4px;
+                font-size: 18px;
+                width: 18px;
+                height: 18px;
+              }
+
+              &:hover:not([disabled]) {
+                background: $orange-hover;
+              }
+            }
+          }
         }
       }
     }

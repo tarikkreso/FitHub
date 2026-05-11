@@ -1,0 +1,78 @@
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav mode="side" opened class="sidenav">
+    <div class="sidebar-header">
+      <div class="logo-area">
+        <span class="logo-text">Fit<span class="accent">Hub</span></span>
+        <span class="admin-badge">ADMIN</span>
+      </div>
+
+      <div class="user-info">
+        <div class="user-avatar"><mat-icon>account_circle</mat-icon></div>
+        <div class="user-details">
+          <div class="user-email">{{ auth.currentUser()?.email }}</div>
+          <div class="user-role">
+            @if (auth.isAdmin()) {
+              <span class="role-chip admin"><mat-icon>admin_panel_settings</mat-icon>Admin</span>
+            } @else if (auth.isManager()) {
+              <span class="role-chip manager"><mat-icon>manage_accounts</mat-icon>Manager</span>
+            } @else if (auth.isEmployee()) {
+              <span class="role-chip employee"><mat-icon>badge</mat-icon>Employee</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <mat-nav-list>
+      <div class="nav-section-title">Overview</div>
+      <a mat-list-item routerLink="/admin/analytics/dashboard" routerLinkActive="active">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>Dashboard</span>
+      </a>
+
+      <mat-divider></mat-divider>
+      <div class="nav-section-title">Operations</div>
+      <a mat-list-item routerLink="/admin/users" routerLinkActive="active">
+        <mat-icon matListItemIcon>group</mat-icon>
+        <span matListItemTitle>Users</span>
+      </a>
+      <a mat-list-item routerLink="/admin/orders" routerLinkActive="active">
+        <mat-icon matListItemIcon>receipt_long</mat-icon>
+        <span matListItemTitle>Orders</span>
+      </a>
+      <a mat-list-item routerLink="/admin/products" routerLinkActive="active">
+        <mat-icon matListItemIcon>inventory_2</mat-icon>
+        <span matListItemTitle>Products</span>
+      </a>
+      <a mat-list-item routerLink="/admin/product-categories" routerLinkActive="active">
+        <mat-icon matListItemIcon>category</mat-icon>
+        <span matListItemTitle>Product Categories</span>
+      </a>
+      <a mat-list-item routerLink="/admin/fitness-plans" routerLinkActive="active">
+        <mat-icon matListItemIcon>fitness_center</mat-icon>
+        <span matListItemTitle>Fitness Plans</span>
+      </a>
+      <a mat-list-item routerLink="/admin/fitness-centers" routerLinkActive="active">
+        <mat-icon matListItemIcon>location_city</mat-icon>
+        <span matListItemTitle>Fitness Centers</span>
+      </a>
+
+      <mat-divider></mat-divider>
+      <div class="nav-section-title">Content</div>
+      <a mat-list-item routerLink="/admin/blog-posts" routerLinkActive="active">
+        <mat-icon matListItemIcon>article</mat-icon>
+        <span matListItemTitle>Blog Posts</span>
+      </a>
+
+      <mat-divider></mat-divider>
+      <a mat-list-item routerLink="/auth/logout" routerLinkActive="active" class="logout-item">
+        <mat-icon matListItemIcon>logout</mat-icon>
+        <span matListItemTitle>Logout</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-content">
+    <router-outlet></router-outlet>
+  </mat-sidenav-content>
+</mat-sidenav-container>

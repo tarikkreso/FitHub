@@ -14,6 +14,7 @@ namespace FitHub.API.Controllers
     public class FitnessPlansController(ISender sender) : ControllerBase
     {
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<int>> CreateFitnessPlan(CreateFitnessPlanCommand command, CancellationToken ct)
         {
             int id = await sender.Send(command, ct);
@@ -40,6 +41,7 @@ namespace FitHub.API.Controllers
 
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateFitnessPlan(int id, UpdateFitnessPlanCommand command, CancellationToken ct)
         {
             command.Id = id;
@@ -48,6 +50,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteFitnessPlan(int id, CancellationToken ct)
         {
             await sender.Send(new DeleteFitnessPlanCommand { Id = id }, ct);

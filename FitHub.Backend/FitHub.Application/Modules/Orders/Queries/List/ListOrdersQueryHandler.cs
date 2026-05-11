@@ -18,7 +18,7 @@ namespace FitHub.Application.Modules.Orders.Queries.List
 
             query = query.Where(x => !x.IsDeleted);
 
-            if (user.UserId != null) 
+            if (user.UserId != null && user.RoleId != 3) 
             {
                 query = query.Where(x => x.UserID == user.UserId);
             }
