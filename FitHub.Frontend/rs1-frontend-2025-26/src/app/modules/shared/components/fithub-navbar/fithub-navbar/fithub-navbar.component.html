@@ -28,6 +28,9 @@
 
         <button class="wishlist-btn" routerLink="/client/messages" title="Messages">
           <i class="far fa-comment-dots"></i>
+          <span class="badge" *ngIf="unreadMessages > 0">
+            {{ unreadMessages }}
+          </span>
         </button>
 
         <button class="wishlist-btn" routerLink="/client/wishlist" title="My Wishlist">

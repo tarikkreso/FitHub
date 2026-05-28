@@ -3,6 +3,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import imageCompression from 'browser-image-compression';
 import { environment } from '../../../../../environments/environment';
 import { MediaAssetDto, MediaAssetsApiService } from '../../../../api-services/admin/media-assets-api.service';
+import { DialogButton } from '../../../shared/models/dialog-config.model';
+import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
 
 export interface MediaItem {
   id: string;
@@ -24,8 +26,9 @@ export interface MediaItem {
 export class GalleryComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private mediaApi = inject(MediaAssetsApiService);
+  private dialog = inject(DialogHelperService);
 
-  categories = ['All', 'Gym Tour', 'Equipment', 'Before/After', 'Promos'];
+  categories = ['All', 'Gym Tour', 'Equipment', 'Before/After', 'Promos', 'Video'];
   activeCategory = 'All';
 
   allItems: MediaItem[] = [];
@@ -103,6 +106,11 @@ export class GalleryComponent implements OnInit {
   }
 
   private handleFile(file: File) {
+    if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+      this.snackBar.open('Only image and video files are supported.', 'OK', { duration: 3000 });
+      return;
+    }
+
     this.selectedFile = file;
     this.originalSize = +(file.size / 1024 / 1024).toFixed(2);
     this.compressedFile = null;
@@ -117,18 +125,20 @@ export class GalleryComponent implements OnInit {
 
   async compressAndUpload() {
     if (!this.selectedFile) return;
-    this.isCompressing = true;
-    try {
-      this.compressedFile = await imageCompression(this.selectedFile, {
-        maxSizeMB: 1, maxWidthOrHeight: 1920, useWebWorker: true
-      });
-      this.compressedSize = +(this.compressedFile.size / 1024 / 1024).toFixed(2);
-    } catch {
-      this.snackBar.open('Compression failed', 'OK', { duration: 3000 });
+    if (this.selectedFile.type.startsWith('image/')) {
+      this.isCompressing = true;
+      try {
+        this.compressedFile = await imageCompression(this.selectedFile, {
+          maxSizeMB: 1, maxWidthOrHeight: 1920, useWebWorker: true
+        });
+        this.compressedSize = +(this.compressedFile.size / 1024 / 1024).toFixed(2);
+      } catch {
+        this.snackBar.open('Compression failed', 'OK', { duration: 3000 });
+        this.isCompressing = false;
+        return;
+      }
       this.isCompressing = false;
-      return;
     }
-    this.isCompressing = false;
 
     this.isUploading = true;
     this.uploadProgress = 30;
@@ -160,13 +170,17 @@ export class GalleryComponent implements OnInit {
 
   deleteItem(item: MediaItem, event: Event) {
     event.stopPropagation();
-    this.mediaApi.delete(item.id).subscribe({
-      next: () => {
-        this.allItems = this.allItems.filter(i => i.id !== item.id);
-        this.filterItems();
-        this.snackBar.open('Item removed from library', 'OK', { duration: 2000 });
-      },
-      error: () => this.snackBar.open('Failed to remove item', 'OK', { duration: 3000 }),
+    this.dialog.confirmDelete(item.name).subscribe(result => {
+      if (result?.button !== DialogButton.DELETE) return;
+
+      this.mediaApi.delete(item.id).subscribe({
+        next: () => {
+          this.allItems = this.allItems.filter(i => i.id !== item.id);
+          this.filterItems();
+          this.snackBar.open('Item removed from library', 'OK', { duration: 2000 });
+        },
+        error: () => this.snackBar.open('Failed to remove item', 'OK', { duration: 3000 }),
+      });
     });
   }
 
@@ -177,7 +191,7 @@ export class GalleryComponent implements OnInit {
       name: item.fileName,
       category: item.category,
       size: this.formatSize(item.sizeBytes),
-      type: 'image',
+      type: item.contentType.startsWith('video/') ? 'video' : 'image',
       uploadedAt: new Date(item.uploadedAtUtc)
     };
   }

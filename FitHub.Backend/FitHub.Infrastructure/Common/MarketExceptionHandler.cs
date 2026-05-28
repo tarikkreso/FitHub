@@ -41,6 +41,10 @@ public sealed class MarketExceptionHandler(
         ctx.Response.StatusCode = ex switch
         {
             MarketNotFoundException => StatusCodes.Status404NotFound,
+            KeyNotFoundException => StatusCodes.Status404NotFound,
+            UnauthorizedAccessException => ctx.User.Identity?.IsAuthenticated == true
+                ? StatusCodes.Status403Forbidden
+                : StatusCodes.Status401Unauthorized,
             MarketConflictException or MarketBusinessRuleException => StatusCodes.Status409Conflict,
             ValidationException => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status500InternalServerError
@@ -60,16 +64,20 @@ public sealed class MarketExceptionHandler(
         switch (ex)
         {
             case MarketNotFoundException:
+            case KeyNotFoundException:
             case MarketConflictException:
             case MarketBusinessRuleException:
+            case UnauthorizedAccessException:
                 code = "entity.error";
                 message = ex.Message;
                 break;
 
             case ValidationException vex:
                 code = "validation.error";
-                message = "Validation failed: " +
-                          string.Join("; ", vex.Errors.Select(e => $"{e.PropertyName}: {e.ErrorMessage}"));
+                var validationErrors = vex.Errors?.Select(e => $"{e.PropertyName}: {e.ErrorMessage}").ToList() ?? [];
+                message = validationErrors.Count > 0
+                    ? "Validation failed: " + string.Join("; ", validationErrors)
+                    : ex.Message;
                 break;
         }
 

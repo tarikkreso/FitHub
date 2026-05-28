@@ -4,6 +4,7 @@ using FitHub.Application.Modules.Reviews.Commands.Update;
 using FitHub.Application.Modules.Reviews.Queries.GetById;
 using FitHub.Application.Modules.Reviews.Queries.GetByPlanId;
 using FitHub.Application.Modules.Reviews.Queries.List;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FitHub.API.Controllers
@@ -13,6 +14,7 @@ namespace FitHub.API.Controllers
     public class ReviewsController(ISender sender) : ControllerBase
     {
         [HttpPost]
+        [Authorize]
         public async Task<ActionResult<int>> CreateReview(CreateReviewCommand command, CancellationToken ct)
         {
             int id = await sender.Send(command, ct);
@@ -35,6 +37,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdateReview(int id, UpdateReviewCommand command, CancellationToken ct)
         {
             command.ReviewID = id;
@@ -43,6 +46,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteReview(int id, CancellationToken ct)
         {
             await sender.Send(new DeleteReviewCommand { ReviewID = id }, ct);

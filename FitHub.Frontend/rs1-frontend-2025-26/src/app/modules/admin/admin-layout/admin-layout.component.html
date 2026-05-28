@@ -29,6 +29,10 @@
         <mat-icon matListItemIcon>dashboard</mat-icon>
         <span matListItemTitle>Dashboard</span>
       </a>
+      <a mat-list-item routerLink="/admin/analytics/pdf-report" routerLinkActive="active">
+        <mat-icon matListItemIcon>picture_as_pdf</mat-icon>
+        <span matListItemTitle>Reports</span>
+      </a>
 
       <mat-divider></mat-divider>
       <div class="nav-section-title">Operations</div>
@@ -62,6 +66,21 @@
       <a mat-list-item routerLink="/admin/blog-posts" routerLinkActive="active">
         <mat-icon matListItemIcon>article</mat-icon>
         <span matListItemTitle>Blog Posts</span>
+      </a>
+      <a mat-list-item routerLink="/admin/media/gallery" routerLinkActive="active">
+        <mat-icon matListItemIcon>perm_media</mat-icon>
+        <span matListItemTitle>Media Library</span>
+      </a>
+
+      <mat-divider></mat-divider>
+      <div class="nav-section-title">System</div>
+      <a mat-list-item routerLink="/admin/system" routerLinkActive="active">
+        <mat-icon matListItemIcon>monitor_heart</mat-icon>
+        <span matListItemTitle>System Status</span>
+      </a>
+      <a mat-list-item routerLink="/admin/fitness-center/background-processes" routerLinkActive="active">
+        <mat-icon matListItemIcon>sync_alt</mat-icon>
+        <span matListItemTitle>Processes</span>
       </a>
 
       <mat-divider></mat-divider>

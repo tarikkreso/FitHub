@@ -7,7 +7,7 @@ namespace FitHub.API.Controllers;
 [Authorize(Roles = "Admin")]
 public sealed class MediaAssetsController(IWebHostEnvironment env, IConfiguration config) : ControllerBase
 {
-    private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
+    private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm", ".mov"];
 
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<MediaAssetDto>>> List(CancellationToken ct)
@@ -16,7 +16,7 @@ public sealed class MediaAssetsController(IWebHostEnvironment env, IConfiguratio
     }
 
     [HttpPost]
-    [RequestSizeLimit(10_000_000)]
+    [RequestSizeLimit(100_000_000)]
     public async Task<ActionResult<MediaAssetDto>> Upload([FromForm] IFormFile file, [FromForm] string? category, CancellationToken ct)
     {
         if (file.Length == 0)
@@ -24,7 +24,7 @@ public sealed class MediaAssetsController(IWebHostEnvironment env, IConfiguratio
 
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (!AllowedExtensions.Contains(extension))
-            return BadRequest("Only image files are allowed.");
+            return BadRequest("Only image and video files are allowed.");
 
         var folder = GetMediaFolder();
         Directory.CreateDirectory(folder);

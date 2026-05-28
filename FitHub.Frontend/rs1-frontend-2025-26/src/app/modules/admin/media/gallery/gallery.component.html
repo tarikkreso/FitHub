@@ -21,12 +21,12 @@
       <div class="drop-zone" [class.drag-over]="isDragOver" [class.has-file]="selectedFile"
            (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
            (click)="!selectedFile && fileInput.click()">
-        <input type="file" #fileInput (change)="onFileSelected($event)" style="display:none" accept="image/*">
+        <input type="file" #fileInput (change)="onFileSelected($event)" style="display:none" accept="image/*,video/*">
 
         <!-- Empty state -->
         <div class="drop-empty" *ngIf="!selectedFile && !isCompressing">
           <mat-icon>add_photo_alternate</mat-icon>
-          <p>Drop image here<br><span>or click to browse</span></p>
+          <p>Drop image or video here<br><span>or click to browse</span></p>
         </div>
 
         <!-- Compressing state -->
@@ -43,12 +43,13 @@
 
         <!-- Preview -->
         <div class="drop-preview" *ngIf="selectedFile && previewUrl && !isUploading && !isCompressing">
-          <img [src]="previewUrl" alt="Preview">
+          <img *ngIf="selectedFile.type.startsWith('image/')" [src]="previewUrl" alt="Preview">
+          <video *ngIf="selectedFile.type.startsWith('video/')" [src]="previewUrl" controls muted></video>
           <div class="preview-meta">
             <span class="file-name">{{ selectedFile.name }}</span>
             <span class="file-size" *ngIf="!compressedSize">{{ originalSize }} MB</span>
             <span class="file-size compressed" *ngIf="compressedSize">
-              <s>{{ originalSize }} MB</s> → {{ compressedSize }} MB
+              <s>{{ originalSize }} MB</s> -> {{ compressedSize }} MB
               ({{ ((originalSize - compressedSize) / originalSize * 100).toFixed(0) }}% saved)
             </span>
           </div>
@@ -94,7 +95,8 @@
       <div class="gallery-grid" *ngIf="!isLoading && filteredItems.length > 0">
         <div class="gallery-item" *ngFor="let item of filteredItems">
           <div class="img-wrapper">
-            <img [src]="item.url" [alt]="item.name">
+            <img *ngIf="item.type === 'image'" [src]="item.url" [alt]="item.name">
+            <video *ngIf="item.type === 'video'" [src]="item.url" controls muted></video>
             <div class="overlay">
               <span class="item-name">{{ item.name }}</span>
               <button mat-icon-button class="delete-btn" (click)="deleteItem(item, $event)" matTooltip="Remove">

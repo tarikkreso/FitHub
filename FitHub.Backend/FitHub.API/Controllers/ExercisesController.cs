@@ -4,6 +4,7 @@ using FitHub.Application.Modules.Workout.Exercises.Commands.Update;
 using FitHub.Application.Modules.Workout.Exercises.Queries.GetById;
 using FitHub.Application.Modules.Workout.Exercises.Queries.List;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FitHub.API.Controllers
@@ -13,6 +14,7 @@ namespace FitHub.API.Controllers
     public class ExercisesController(ISender sender) : ControllerBase
     {
         [HttpPost]
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<ActionResult<int>> CreateExercise(CreateExerciseCommand command, CancellationToken ct)
         {
             int id = await sender.Send(command, ct);
@@ -36,6 +38,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> UpdateExercise(int id, UpdateExerciseCommand command, CancellationToken ct)
         {
             command.Id = id;
@@ -44,6 +47,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> DeleteExercise(int id, CancellationToken ct)
         {
             await sender.Send(new DeleteExerciseCommand { Id = id }, ct);

@@ -23,7 +23,14 @@ public sealed class MessagesController(ISender sender) : ControllerBase
     [HttpGet("users")]
     public async Task<ActionResult<PageResult<ListUsersQueryDto>>> Users([FromQuery] ListUsersQuery query, CancellationToken ct)
     {
-        return Ok(await sender.Send(query, ct));
+        return Ok(await sender.Send(new ListUsersQuery
+        {
+            Search = query.Search,
+            Paging = query.Paging,
+            ExcludeRoleId = 3,
+            ActiveOnly = true,
+            ChatEligibleOnly = true
+        }, ct));
     }
 
     [HttpPost("chats")]

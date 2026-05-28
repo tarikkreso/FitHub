@@ -13,6 +13,7 @@ using FitHub.Application.Modules.MachineLearning.Models;
 using FitHub.Application.Modules.Auth.Commands.ExternalLogin;
 using FitHub.Application.Modules.AIChat.Commands;
 using FitHub.API.Hubs;
+using FitHub.API.Services;
 
 public partial class Program
 {
@@ -65,6 +66,8 @@ public partial class Program
                 .AddInfrastructure(builder.Configuration, builder.Environment)
                 .AddApplication();
             builder.Services.AddSignalR();
+            builder.Services.AddSingleton<SystemProcessScheduler>();
+            builder.Services.AddHostedService(sp => sp.GetRequiredService<SystemProcessScheduler>());
 
             //Captcha
             builder.Services.AddHttpClient<ICaptchaService, CaptchaService>();

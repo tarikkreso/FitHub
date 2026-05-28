@@ -7,19 +7,75 @@ using System.Threading.Tasks;
 
 namespace FitHub.Application.Modules.Users.Queries.List
 {
-    public class ListUsersQueryHandler(IAppDbContext ctx)
+    public class ListUsersQueryHandler(IAppDbContext ctx, IAppCurrentUser currentUser)
         : IRequestHandler<ListUsersQuery, PageResult<ListUsersQueryDto>>
     {
         public async Task<PageResult<ListUsersQueryDto>> Handle(
        ListUsersQuery request, CancellationToken ct)
         {
-            var q = ctx.Users.AsNoTracking();
+            var q = ctx.Users.AsNoTracking().Where(x => !x.IsDeleted);
 
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
-                q = q.Where(x => x.Name.Contains(request.Search));
+                var search = request.Search.Trim();
+                q = q.Where(x =>
+                    x.Name.Contains(search) ||
+                    x.Surname.Contains(search) ||
+                    x.Email.Contains(search));
             }
 
+            if (request.RoleId.HasValue)
+            {
+                q = q.Where(x => x.RoleID == request.RoleId.Value);
+            }
+
+            if (request.ExcludeRoleId.HasValue)
+            {
+                q = q.Where(x => x.RoleID != request.ExcludeRoleId.Value);
+            }
+
+            if (request.ActiveOnly)
+            {
+                q = q.Where(x => x.Status == "Active");
+            }
+
+            if (request.ChatEligibleOnly)
+            {
+                if (currentUser.UserId is null)
+                {
+                    q = q.Where(_ => false);
+                }
+                else
+                {
+                    var currentUserId = currentUser.UserId.Value;
+                    var currentRoleId = await ctx.Users
+                        .AsNoTracking()
+                        .Where(x => x.UserID == currentUserId && !x.IsDeleted && x.Status == "Active")
+                        .Select(x => (int?)x.RoleID)
+                        .FirstOrDefaultAsync(ct);
+
+                    if (currentRoleId == 1)
+                    {
+                        q = q.Where(x => x.RoleID == 2 && ctx.Orders.Any(order =>
+                            !order.IsDeleted &&
+                            order.UserID == currentUserId &&
+                            (order.Status == "Paid" || order.Status == "Completed") &&
+                            order.Items.Any(item => item.FitnessPlan.UserID == x.UserID)));
+                    }
+                    else if (currentRoleId == 2)
+                    {
+                        q = q.Where(x => x.RoleID == 1 && ctx.Orders.Any(order =>
+                            !order.IsDeleted &&
+                            order.UserID == x.UserID &&
+                            (order.Status == "Paid" || order.Status == "Completed") &&
+                            order.Items.Any(item => item.FitnessPlan.UserID == currentUserId)));
+                    }
+                    else
+                    {
+                        q = q.Where(_ => false);
+                    }
+                }
+            }
 
             var projectedQuery = q.OrderBy(x => x.Name)
                 .Select(x => new ListUsersQueryDto

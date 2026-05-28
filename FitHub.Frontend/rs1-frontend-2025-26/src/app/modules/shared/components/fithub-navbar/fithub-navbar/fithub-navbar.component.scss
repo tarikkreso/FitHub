@@ -141,6 +141,7 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Semi-transparent dark color
 /* Buttons are now unrestricted and styles will apply */
 
 .wishlist-btn {
+  position: relative;
   background: transparent !important; /* Forsira uklanjanje defaultne sive/bijele pozadine */
   border: none;
   color: #fff; 

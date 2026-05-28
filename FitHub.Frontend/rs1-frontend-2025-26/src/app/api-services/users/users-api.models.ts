@@ -21,6 +21,9 @@ export interface GetUserByIdQueryDto {
 
 export class ListUsersRequest extends BasePagedQuery {
   search?: string | null;
+  roleId?: number | null;
+  excludeRoleId?: number | null;
+  activeOnly?: boolean;
 }
 
 export interface ListUsersQueryDto extends GetUserByIdQueryDto {}

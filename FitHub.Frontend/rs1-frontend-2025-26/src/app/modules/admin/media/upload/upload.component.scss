@@ -63,6 +63,11 @@ $text-muted: #888;
       p { margin: 0 0 8px; font-weight: 600; color: $orange; font-size: 13px; }
     }
 
+    .category-field {
+      width: 100%;
+      margin-bottom: 18px;
+    }
+
     .actions {
       display: flex;
       justify-content: flex-end;
@@ -70,5 +75,16 @@ $text-muted: #888;
       button:first-child { color: $text-muted !important; }
       button:last-child { background: $orange !important; color: #fff !important; border-radius: 8px; }
     }
+  }
+}
+
+::ng-deep {
+  .upload-container .mat-mdc-text-field-wrapper {
+    background: #1a1a1a !important;
+  }
+
+  .upload-container .mat-mdc-select-value,
+  .upload-container .mat-mdc-floating-label {
+    color: #fff !important;
   }
 }

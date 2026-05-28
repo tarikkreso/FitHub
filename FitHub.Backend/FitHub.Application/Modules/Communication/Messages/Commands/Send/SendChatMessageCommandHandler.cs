@@ -23,7 +23,7 @@ public sealed class SendChatMessageCommandHandler(IAppDbContext ctx, IAppCurrent
 
         var user = await ctx.Users.FirstOrDefaultAsync(x => x.UserID == userId && !x.IsDeleted, ct);
         if (user is null)
-            throw new UnauthorizedAccessException("Korisnik nije pronađen.");
+            throw new UnauthorizedAccessException("Korisnik nije pronadjen.");
 
         var message = new FitHub.Domain.Entities.Communication.Messages
         {
