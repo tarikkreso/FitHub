@@ -6,13 +6,13 @@ public sealed class MarkChatMessagesReadCommandHandler(IAppDbContext ctx, IAppCu
     public async Task<int> Handle(MarkChatMessagesReadCommand request, CancellationToken ct)
     {
         if (currentUser.UserId is null)
-            throw new UnauthorizedAccessException("Niste prijavljeni.");
+            throw new MarketUnauthorizedException("Authentication is required.");
 
         var userId = currentUser.UserId.Value;
         var isAdmin = currentUser.RoleId == 3;
         var canAccess = isAdmin || await ctx.ChatsUsers.AnyAsync(x => x.ChatID == request.ChatId && x.UserID == userId && !x.IsDeleted, ct);
         if (!canAccess)
-            throw new UnauthorizedAccessException("Nemate pristup ovom razgovoru.");
+            throw new MarketUnauthorizedException("You do not have access to this chat.");
 
         var messages = await ctx.Messages
             .Where(x => x.ChatID == request.ChatId && !x.IsDeleted && x.UserSenderID != userId && x.Status != "Read")

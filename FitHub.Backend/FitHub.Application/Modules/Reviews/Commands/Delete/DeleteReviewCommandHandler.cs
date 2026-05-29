@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,17 +15,17 @@ namespace FitHub.Application.Modules.Reviews.Commands.Delete
 
             if (review == null)
             {
-                throw new KeyNotFoundException($"Recenzija sa ID-em {request.ReviewID} ne postoji.");
+                throw new MarketNotFoundException($"Review with ID {request.ReviewID} was not found.");
             }
 
             if (review.IsDeleted)
             {
-                throw new MarketNotFoundException("Ova recenzija je već obrisana.");
+                throw new MarketNotFoundException("Review is already deleted.");
             }
 
             if (review.UserID != user.UserId)
             {
-                throw new UnauthorizedAccessException("Možete brisati samo svoje recenzije.");
+                throw new MarketUnauthorizedException("You can delete only your own reviews.");
             }
 
             review.IsDeleted = true;

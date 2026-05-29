@@ -41,8 +41,7 @@ public sealed class MarketExceptionHandler(
         ctx.Response.StatusCode = ex switch
         {
             MarketNotFoundException => StatusCodes.Status404NotFound,
-            KeyNotFoundException => StatusCodes.Status404NotFound,
-            UnauthorizedAccessException => ctx.User.Identity?.IsAuthenticated == true
+            MarketUnauthorizedException => ctx.User.Identity?.IsAuthenticated == true
                 ? StatusCodes.Status403Forbidden
                 : StatusCodes.Status401Unauthorized,
             MarketConflictException or MarketBusinessRuleException => StatusCodes.Status409Conflict,
@@ -64,10 +63,9 @@ public sealed class MarketExceptionHandler(
         switch (ex)
         {
             case MarketNotFoundException:
-            case KeyNotFoundException:
+            case MarketUnauthorizedException:
             case MarketConflictException:
             case MarketBusinessRuleException:
-            case UnauthorizedAccessException:
                 code = "entity.error";
                 message = ex.Message;
                 break;

@@ -21,6 +21,17 @@
             RuleFor(x => x.PhoneNumber)
                 .NotEmpty().WithMessage("Phone number is required.")
                 .Matches(@"^\+?\d{9,15}$").WithMessage("Invalid phone number.");
+
+            RuleFor(x => x.CenterID)
+                .GreaterThan(0);
+
+            RuleFor(x => x.RoleID)
+                .InclusiveBetween(1, 3);
+
+            RuleFor(x => x.Status)
+                .NotEmpty()
+                .Must(x => x is "Active" or "Inactive" or "Suspended")
+                .WithMessage("Status is invalid.");
         }
     }
 }

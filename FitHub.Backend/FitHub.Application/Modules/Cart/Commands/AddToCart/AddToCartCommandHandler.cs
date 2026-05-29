@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore; // Obavezno dodati za Include i FirstOrDefaultAsync
+using Microsoft.EntityFrameworkCore; // Obavezno dodati za Include i FirstOrDefaultAsync
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +12,7 @@ namespace FitHub.Application.Modules.Cart.Commands.AddToCart
         public async Task<int> Handle(AddToCartCommand request, CancellationToken cancellationToken)
         {
             var userID = user.UserId;
-            if (userID == null) throw new UnauthorizedAccessException("Korisnik nije prijavljen.");
+            if (userID == null) throw new MarketUnauthorizedException("Authentication is required.");
 
             // FIXED (Item 27): Asynchronous call
             var CenterID = await ctx.Users

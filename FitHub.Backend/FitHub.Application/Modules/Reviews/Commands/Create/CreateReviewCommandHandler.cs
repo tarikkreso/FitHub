@@ -11,10 +11,9 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
     {
         public async Task<int> Handle(CreateReviewCommand request, CancellationToken cancellationToken)
         {
-            var userId = user.UserId ?? throw new UnauthorizedAccessException("User not logged in.");
+            var userId = user.UserId ?? throw new MarketUnauthorizedException("Authentication is required.");
             
-            // FIXED (Item 29): Removed fallback value 1
-            var centerId = user.CenterId ?? throw new InvalidOperationException("Nije moguće utvrditi pripadnost fitness centru. CenterID nedostaje u tokenu.");
+            var centerId = user.CenterId ?? throw new MarketBusinessRuleException("review.center_missing", "Cannot determine the user's fitness center.");
 
             bool hasPurchased = await ctx.Orders
                                         .Where(o => o.UserID == userId && !o.IsDeleted)
@@ -23,7 +22,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
 
             if (!hasPurchased)
             {
-                throw new InvalidOperationException("You have to buy the plan in order to review it.");
+                throw new MarketBusinessRuleException("review.purchase_required", "You have to buy the plan in order to review it.");
             }
 
             var review = new Domain.Entities.Training.Reviews
@@ -32,7 +31,6 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
                 Comment = request.Comment,
                 FitnessPlanID = request.FitnessPlanID,
                 
-                // FIXED: Now we use validated centerId without "?? 1"
                 CenterID = centerId,
                 
                 UserID = userId,

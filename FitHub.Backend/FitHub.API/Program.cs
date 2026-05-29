@@ -14,6 +14,7 @@ using FitHub.Application.Modules.Auth.Commands.ExternalLogin;
 using FitHub.Application.Modules.AIChat.Commands;
 using FitHub.API.Hubs;
 using FitHub.API.Services;
+using FitHub.Application.Modules.Admin.System.Processes;
 
 public partial class Program
 {
@@ -55,9 +56,6 @@ public partial class Program
            builder.Services.AddPredictionEnginePool<FitnessPlanRating, FitnessPlanPrediction>()
             .FromFile(filePath: "FitnessRecommender.zip", watchForChanges: true);
 
-            // Registracija PasswordHashera za Users entitet
-            builder.Services.AddScoped<IPasswordHasher<Users>, PasswordHasher<Users>>();
-
             // ---------------------------------------------------------
             // 3. Layer registrations
             // ---------------------------------------------------------
@@ -67,6 +65,7 @@ public partial class Program
                 .AddApplication();
             builder.Services.AddSignalR();
             builder.Services.AddSingleton<SystemProcessScheduler>();
+            builder.Services.AddSingleton<ISystemProcessScheduler>(sp => sp.GetRequiredService<SystemProcessScheduler>());
             builder.Services.AddHostedService(sp => sp.GetRequiredService<SystemProcessScheduler>());
 
             //Captcha
@@ -80,11 +79,16 @@ public partial class Program
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowAngular",
-                    policy => policy
-                        .WithOrigins("http://localhost:4200", "https://localhost:4200", "http://127.0.0.1:4200")
+                    policy =>
+                    {
+                        var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                            ?? [builder.Configuration["FrontendUrl"] ?? "http://localhost:4200"];
+                        policy
+                        .WithOrigins(origins)
                         .AllowAnyHeader()
                         .AllowAnyMethod()
-                        .AllowCredentials());
+                        .AllowCredentials();
+                    });
             });
 
 
@@ -107,9 +111,9 @@ public partial class Program
             app.UseMiddleware<RequestResponseLoggingMiddleware>();
 
             app.UseHttpsRedirection();
-            app.UseStaticFiles();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseStaticFiles();
 
             app.MapControllers();
             app.MapHub<ChatHub>("/hubs/chat");

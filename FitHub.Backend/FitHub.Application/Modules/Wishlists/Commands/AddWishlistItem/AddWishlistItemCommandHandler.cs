@@ -12,12 +12,12 @@ namespace FitHub.Application.Modules.Wishlists.Commands.AddWishlistItem
     {
         public async Task<int> Handle(AddWishListItemCommand request, CancellationToken cancellationToken)
         {
-            var userId = user.UserId ?? throw new UnauthorizedAccessException("Niste prijavljeni.");
+            var userId = user.UserId ?? throw new MarketUnauthorizedException("Authentication is required.");
 
             var plan = await ctx.FitnessPlans
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x => x.PlanID == request.FitnessPlanID, cancellationToken)
-                ?? throw new KeyNotFoundException("Fitness plan does not exist.");
+                ?? throw new MarketNotFoundException("Fitness plan does not exist.");
 
             var wishList = await ctx.WishLists
                 .FirstOrDefaultAsync(w => w.UserID == userId && !w.IsDeleted, cancellationToken);
@@ -42,7 +42,7 @@ namespace FitHub.Application.Modules.Wishlists.Commands.AddWishlistItem
 
             if (alreadyExists)
             {
-                throw new InvalidOperationException("This plan is already in your wishlist.");
+                throw new MarketConflictException("This plan is already in your wishlist.");
             }
 
             var newItem = new WishListItems

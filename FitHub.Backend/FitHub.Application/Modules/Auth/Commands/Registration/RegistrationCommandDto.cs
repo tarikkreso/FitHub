@@ -16,8 +16,7 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
         public int CenterID { get; set; }
         public string? PhoneNumber { get; set; }
         public string? Address { get; set; }
-        public int RoleID { get; set; }
 
-        public string CaptchaToken { get; set; } 
+        public string CaptchaToken { get; set; } = string.Empty;
     }
 }

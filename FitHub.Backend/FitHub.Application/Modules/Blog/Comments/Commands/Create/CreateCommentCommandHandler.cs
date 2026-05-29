@@ -22,7 +22,7 @@ public sealed class CreateCommentCommandHandler(IAppDbContext ctx, TimeProvider 
             throw new MarketNotFoundException($"Blog post (ID={request.BlogPostId}) doesn't exist.");
 
         if (currentUser.UserId is null)
-            throw new UnauthorizedAccessException("Niste prijavljeni.");
+            throw new MarketUnauthorizedException("Authentication is required.");
 
         var userId = currentUser.UserId.Value;
         bool userExists = await ctx.Users

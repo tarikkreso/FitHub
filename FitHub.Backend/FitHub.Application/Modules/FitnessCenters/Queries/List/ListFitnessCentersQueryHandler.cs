@@ -16,7 +16,10 @@ namespace FitHub.Application.Modules.FitnessCenters.Queries.List
             var q = ctx.FitnessCenters.AsNoTracking().Where(x => !x.IsDeleted);
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
-                q = q.Where(x => x.Name.Contains(request.Search) || (x.Location != null && x.Location.Contains(request.Search)));
+                var pattern = SearchPattern.Contains(request.Search);
+                q = q.Where(x =>
+                    EF.Functions.Like(x.Name, pattern, @"\") ||
+                    (x.Location != null && EF.Functions.Like(x.Location, pattern, @"\")));
             }
 
             var projectedQuery = q.OrderBy(x => x.Name)

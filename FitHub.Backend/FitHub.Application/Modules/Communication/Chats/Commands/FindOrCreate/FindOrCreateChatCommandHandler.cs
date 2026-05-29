@@ -9,7 +9,7 @@ public sealed class FindOrCreateChatCommandHandler(IAppDbContext ctx, IAppCurren
     public async Task<ChatListItemDto> Handle(FindOrCreateChatCommand request, CancellationToken ct)
     {
         if (currentUser.UserId is null)
-            throw new UnauthorizedAccessException("Niste prijavljeni.");
+            throw new MarketUnauthorizedException("Authentication is required.");
 
         var currentUserId = currentUser.UserId.Value;
         if (request.ParticipantUserId == currentUserId)
@@ -21,7 +21,7 @@ public sealed class FindOrCreateChatCommandHandler(IAppDbContext ctx, IAppCurren
             .Select(x => new { x.UserID, x.RoleID })
             .FirstOrDefaultAsync(ct);
         if (current is null)
-            throw new UnauthorizedAccessException("Korisnik nije pronadjen.");
+            throw new MarketUnauthorizedException("User was not found.");
 
         var participant = await ctx.Users
             .AsNoTracking()
@@ -29,10 +29,10 @@ public sealed class FindOrCreateChatCommandHandler(IAppDbContext ctx, IAppCurren
             .Select(x => new { x.UserID, x.RoleID })
             .FirstOrDefaultAsync(ct);
         if (participant is null)
-            throw new KeyNotFoundException($"User with ID {request.ParticipantUserId} was not found.");
+            throw new MarketNotFoundException($"User with ID {request.ParticipantUserId} was not found.");
 
         if (!await CanCreateTrainerClientChat(current.UserID, current.RoleID, participant.UserID, participant.RoleID, ct))
-            throw new UnauthorizedAccessException("Razgovor je dozvoljen samo izmedju trenera i klijenta koji je kupio trenerov plan.");
+            throw new MarketUnauthorizedException("Chat is allowed only between a trainer and a client who bought that trainer's plan.");
 
         var chatId = await ctx.ChatsUsers
             .Where(x => !x.IsDeleted)

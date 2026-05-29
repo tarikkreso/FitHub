@@ -16,6 +16,6 @@ public sealed class GetFitnessCenterByIdQueryHandler(IAppDbContext ctx)
                 Capacity = x.Capacity
             })
             .FirstOrDefaultAsync(ct)
-            ?? throw new KeyNotFoundException($"Fitness center with ID {request.Id} was not found.");
+            ?? throw new MarketNotFoundException($"Fitness center with ID {request.Id} was not found.");
     }
 }

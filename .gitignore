@@ -541,3 +541,6 @@ http-client.private.env.json
 .idea/.cache/.Apifox_Helper
 .idea/ApifoxUploaderProjectSetting.xml
 dokumenti/Izvjestaj_dorade_client.docx
+.appdata/
+.dotnet/
+AGENTS.md

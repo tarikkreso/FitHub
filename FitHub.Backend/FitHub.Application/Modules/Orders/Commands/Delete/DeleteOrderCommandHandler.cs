@@ -13,7 +13,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Delete
         public async Task Handle(DeleteOrderCommand request, CancellationToken cancellationToken)
         {
             if (appCurrentUser.UserId is null)
-                throw new UnauthorizedAccessException("Niste prijavljeni.");
+                throw new MarketUnauthorizedException("Authentication is required.");
 
             var order = await ctx.Orders
                 .FirstOrDefaultAsync(x => x.OrderID == request.OrderID, cancellationToken);
@@ -22,12 +22,12 @@ namespace FitHub.Application.Modules.Orders.Commands.Delete
 
             if (order == null || (order.UserID != appCurrentUser.UserId && !isAdmin))
             {
-                throw new KeyNotFoundException($"Order with ID {request.OrderID} does not exist.");
+                throw new MarketNotFoundException($"Order with ID {request.OrderID} does not exist.");
             }
 
             if (order.IsDeleted)
             {
-                 throw new InvalidOperationException("Order already deleted.");
+                throw new MarketBusinessRuleException("order.already_deleted", "Order is already deleted.");
             }
 
             order.IsDeleted = true;

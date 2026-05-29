@@ -11,7 +11,6 @@ namespace FitHub.Application.Modules.Users.Commands.Update
 {
     public sealed class UpdateUserCommandHandler(
         IAppDbContext ctx,
-        IPasswordHasher<FitHub.Domain.Entities.Identity.Users> hasher,
         IAppCurrentUser currentUser) 
             : IRequestHandler<UpdateUserCommand, Unit>
     {
@@ -25,11 +24,11 @@ namespace FitHub.Application.Modules.Users.Commands.Update
             // If user edits someone else's profile and is not admin, reject request
             if (!isSelfUpdate && !isAdmin)
             {
-                throw new UnauthorizedAccessException("Nemate pravo mijenjati tuđi profil.");
+                throw new MarketUnauthorizedException("You cannot update another user's profile.");
             }
 
             var entity = await ctx.Users
-                .Where(x => x.UserID == request.Id)
+                .Where(x => x.UserID == request.Id && !x.IsDeleted)
                 .FirstOrDefaultAsync(ct);
 
             if (entity is null)
@@ -39,42 +38,42 @@ namespace FitHub.Application.Modules.Users.Commands.Update
             {
                 if (!isAdmin)
                 {
-                    throw new UnauthorizedAccessException("Samo administratori mogu mijenjati uloge, statuse i centre.");
+                    throw new MarketUnauthorizedException("Only administrators can change roles, statuses and centers.");
                 }
                 else
                 {
-                    // Primjenjujemo promjene samo ako je pozivalac zaista admin
+                    var previousRoleId = entity.RoleID;
                     entity.RoleID = request.RoleID ?? entity.RoleID;
                     entity.Status = request.Status ?? entity.Status;
                     entity.CenterID = request.CenterID ?? entity.CenterID;
+                    if (previousRoleId != entity.RoleID)
+                    {
+                        entity.TokenVersion = (entity.TokenVersion ?? 0) + 1;
+                    }
                 }
             }
 
             if (!string.IsNullOrWhiteSpace(request.Email))
             {
+                var normalizedEmail = request.Email.Trim().ToLowerInvariant();
                 var exists = await ctx.Users
-                    .AnyAsync(x => x.UserID != request.Id && x.Email.ToLower() == request.Email.ToLower(), ct);
+                    .AnyAsync(x => x.UserID != request.Id && !x.IsDeleted && x.Email == normalizedEmail, ct);
 
                 if (exists)
                     throw new MarketConflictException("Email already exists.");
 
-                entity.Email = request.Email.Trim();
+                entity.Email = normalizedEmail;
             }
 
-            entity.Name = request.Name ?? entity.Name;
-            entity.Surname = request.Surname ?? entity.Surname;
+            entity.Name = request.Name?.Trim() ?? entity.Name;
+            entity.Surname = request.Surname?.Trim() ?? entity.Surname;
             entity.Gender = request.Gender ?? entity.Gender;
-            entity.Address = request.Address ?? entity.Address;
-            entity.PhoneNumber = request.PhoneNumber ?? entity.PhoneNumber;
+            entity.Address = request.Address?.Trim() ?? entity.Address;
+            entity.PhoneNumber = request.PhoneNumber?.Trim() ?? entity.PhoneNumber;
             entity.BadgeID = request.BadgeID ?? entity.BadgeID;
             entity.Weight = request.Weight ?? entity.Weight;
             entity.Height = request.Height ?? entity.Height;
             entity.FitnessPlanTypeID = request.FitnessPlanTypeID ?? entity.FitnessPlanTypeID;
-
-            if (!string.IsNullOrWhiteSpace(request.Password))
-            {
-                entity.PasswordHash = hasher.HashPassword(null, request.Password);
-            }
 
             await ctx.SaveChangesAsync(ct);
 

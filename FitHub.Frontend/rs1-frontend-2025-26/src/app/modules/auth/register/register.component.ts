@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { RegisterCommand } from '../../../api-services/auth/auth-api.model';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
 import { ToasterService } from '../../../core/services/toaster.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-register',
@@ -24,6 +25,7 @@ export class RegisterComponent extends BaseComponent {
   fitnessCenters: ListFitnessCentersQueryDto[] = [];
   
   captchaToken: string|null = null;
+  captchaEnabled = !!environment.recaptchaSiteKey;
 
   resolved(token: string | null) {
     this.captchaToken = token;
@@ -55,7 +57,6 @@ export class RegisterComponent extends BaseComponent {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
     fitnessCenter: [null, Validators.required],
-    isTrainer: [false],
     });
 
   onSubmit(): void {
@@ -63,10 +64,12 @@ export class RegisterComponent extends BaseComponent {
 
     this.startLoading();
 
-    const isTrainer = this.form.value.isTrainer ?? false;
-    const roleID = isTrainer ? 3 : 1;
+    if(this.captchaEnabled && !this.captchaToken) {
+      this.errorMessage = 'Please complete CAPTCHA verification.';
+      this.stopLoading();
+      return;
+    }
 
-    if(this.captchaToken) {
         const payload:any = {
           dto : {
             name: this.form.value.firstName ?? '',
@@ -76,8 +79,7 @@ export class RegisterComponent extends BaseComponent {
             password: this.form.value.password ?? '',
             centerID: Number(this.form.value.fitnessCenter) ?? 0,
             phoneNumber: '001230000', 
-            roleID: roleID,
-            captchaToken: this.captchaToken
+            captchaToken: this.captchaToken ?? ''
           }
       }
     
@@ -95,7 +97,6 @@ export class RegisterComponent extends BaseComponent {
           this.stopLoading();
         }
       });
-    }
   }
 
 }

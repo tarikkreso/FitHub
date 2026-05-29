@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,7 +11,7 @@ namespace FitHub.Application.Modules.Wishlists.Commands.Remove
     {
         public async Task Handle(RemoveWishListItemCommand request, CancellationToken cancellationToken)
         {
-            var userId = user.UserId ?? throw new UnauthorizedAccessException("Please sign in.");
+            var userId = user.UserId ?? throw new MarketUnauthorizedException("Authentication is required.");
 
             var itemToRemove = await ctx.WishListItems
                 .FirstOrDefaultAsync(i => i.FitnessPlanID == request.FitnessPlanID
@@ -21,7 +21,7 @@ namespace FitHub.Application.Modules.Wishlists.Commands.Remove
 
             if (itemToRemove == null)
             {
-                throw new KeyNotFoundException("This plan is not in your wishlist.");
+                throw new MarketNotFoundException("This plan is not in your wishlist.");
             }
 
             ctx.WishListItems.Remove(itemToRemove);

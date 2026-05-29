@@ -1,9 +1,13 @@
-﻿using FitHub.Infrastructure.Common;
+using FitHub.Application.Abstractions;
+using FitHub.Infrastructure.Common;
 using FitHub.Shared.Dtos;
 using FitHub.Shared.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Security.Claims;
 using System.Text;
 
 namespace FitHub.API;
@@ -15,7 +19,6 @@ public static class DependencyInjection
         IConfiguration configuration,
         IHostEnvironment env)
     {
-        // Controllers + uniform BadRequest
         services.AddControllers()
             .ConfigureApiBehaviorOptions(opts =>
             {
@@ -34,19 +37,22 @@ public static class DependencyInjection
                 };
             });
 
-        // Typed options + validation on startup
+        services.Configure<FormOptions>(options =>
+        {
+            options.MultipartBodyLengthLimit = configuration.GetValue<long?>("Media:MaxUploadBytes") ?? 100_000_000;
+        });
+
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        // JWT auth (reads from IOptions<JwtOptions>)
         services.AddAuthentication(o =>
         {
             o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
             o.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
         })
-        .AddJwtBearer((o) =>
+        .AddJwtBearer(o =>
         {
             var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
 
@@ -74,6 +80,33 @@ public static class DependencyInjection
                     }
 
                     return Task.CompletedTask;
+                },
+                OnTokenValidated = async context =>
+                {
+                    var userIdValue = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                    var tokenVersionValue = context.Principal?.FindFirstValue("TokenVersion");
+
+                    if (!int.TryParse(userIdValue, out var userId) ||
+                        !int.TryParse(tokenVersionValue, out var tokenVersion))
+                    {
+                        context.Fail("Invalid token identity.");
+                        return;
+                    }
+
+                    var db = context.HttpContext.RequestServices.GetRequiredService<IAppDbContext>();
+                    var userState = await db.Users
+                        .AsNoTracking()
+                        .Where(x => x.UserID == userId)
+                        .Select(x => new { x.IsDeleted, x.Status, x.TokenVersion })
+                        .FirstOrDefaultAsync(context.HttpContext.RequestAborted);
+
+                    if (userState is null ||
+                        userState.IsDeleted ||
+                        userState.Status == "Inactive" ||
+                        (userState.TokenVersion ?? 0) != tokenVersion)
+                    {
+                        context.Fail("Token is no longer valid.");
+                    }
                 }
             };
         });
@@ -85,7 +118,6 @@ public static class DependencyInjection
                 .Build();
         });
 
-        // Swagger with Bearer auth
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(c =>
         {
@@ -97,7 +129,7 @@ public static class DependencyInjection
             var bearer = new OpenApiSecurityScheme
             {
                 Name = "Authorization",
-                Description = "Unesi JWT token. Format: **Bearer {token}**",
+                Description = "Enter JWT token. Format: **Bearer {token}**",
                 In = ParameterLocation.Header,
                 Type = SecuritySchemeType.Http,
                 Scheme = "bearer",

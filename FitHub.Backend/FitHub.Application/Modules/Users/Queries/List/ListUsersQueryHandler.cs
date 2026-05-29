@@ -17,11 +17,11 @@ namespace FitHub.Application.Modules.Users.Queries.List
 
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
-                var search = request.Search.Trim();
+                var search = SearchPattern.Contains(request.Search);
                 q = q.Where(x =>
-                    x.Name.Contains(search) ||
-                    x.Surname.Contains(search) ||
-                    x.Email.Contains(search));
+                    EF.Functions.Like(x.Name, search, @"\") ||
+                    EF.Functions.Like(x.Surname, search, @"\") ||
+                    EF.Functions.Like(x.Email, search, @"\"));
             }
 
             if (request.RoleId.HasValue)

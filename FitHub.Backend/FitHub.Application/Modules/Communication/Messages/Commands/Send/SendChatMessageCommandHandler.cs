@@ -9,21 +9,21 @@ public sealed class SendChatMessageCommandHandler(IAppDbContext ctx, IAppCurrent
     public async Task<MessageDto> Handle(SendChatMessageCommand request, CancellationToken ct)
     {
         if (currentUser.UserId is null)
-            throw new UnauthorizedAccessException("Niste prijavljeni.");
+            throw new MarketUnauthorizedException("Authentication is required.");
 
         var userId = currentUser.UserId.Value;
         var isAdmin = currentUser.RoleId == 3;
         var canAccess = isAdmin || await ctx.ChatsUsers.AnyAsync(x => x.ChatID == request.ChatId && x.UserID == userId && !x.IsDeleted, ct);
         if (!canAccess)
-            throw new UnauthorizedAccessException("Nemate pristup ovom razgovoru.");
+            throw new MarketUnauthorizedException("You do not have access to this chat.");
 
         var chat = await ctx.Chats.FirstOrDefaultAsync(x => x.ChatID == request.ChatId && !x.IsDeleted && x.IsActive, ct);
         if (chat is null)
-            throw new KeyNotFoundException($"Chat with ID {request.ChatId} was not found.");
+            throw new MarketNotFoundException($"Chat with ID {request.ChatId} was not found.");
 
         var user = await ctx.Users.FirstOrDefaultAsync(x => x.UserID == userId && !x.IsDeleted, ct);
         if (user is null)
-            throw new UnauthorizedAccessException("Korisnik nije pronadjen.");
+            throw new MarketUnauthorizedException("User was not found.");
 
         var message = new FitHub.Domain.Entities.Communication.Messages
         {

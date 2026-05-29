@@ -9,7 +9,8 @@ public sealed class ListProductsQueryHandler(IAppDbContext ctx)
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
-            query = query.Where(x => x.Name.Contains(request.Search));
+            var pattern = SearchPattern.Contains(request.Search);
+            query = query.Where(x => EF.Functions.Like(x.Name, pattern, @"\"));
         }
 
         var projected = query

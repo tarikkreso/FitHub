@@ -13,10 +13,11 @@ namespace FitHub.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public class UsersController(ISender sender) : ControllerBase
     {
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<int>> CreateUser(CreateUserCommand command, CancellationToken ct)
         {
             int id = await sender.Send(command, ct);
@@ -33,6 +34,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<PageResult<ListUsersQueryDto>>> GetUsers([FromQuery] ListUsersQuery query, CancellationToken ct)
         {
             var result = await sender.Send(query, ct);
@@ -48,6 +50,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteUser(int id, CancellationToken ct)
         {
             await sender.Send(new DeleteUserCommand { Id = id }, ct);

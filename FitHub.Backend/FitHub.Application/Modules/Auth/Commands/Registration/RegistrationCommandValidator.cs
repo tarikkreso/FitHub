@@ -37,7 +37,7 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
                 .GreaterThan(0).WithMessage("Fitness centar mora biti odabran.");
 
             RuleFor(x => x.CaptchaToken)
-                .NotEmpty().WithMessage("CAPTCHA verifikacije je obavezna.");
+                .MaximumLength(4096).WithMessage("CAPTCHA token nije validan.");
         }
     }
 }

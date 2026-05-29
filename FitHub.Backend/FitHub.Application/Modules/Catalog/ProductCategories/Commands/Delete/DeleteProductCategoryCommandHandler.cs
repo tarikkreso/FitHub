@@ -6,7 +6,7 @@ public class DeleteProductCategoryCommandHandler(IAppDbContext context, IAppCurr
     public async Task<Unit> Handle(DeleteProductCategoryCommand request, CancellationToken cancellationToken)
     {
         if (appCurrentUser.UserId is null)
-            throw new MarketBusinessRuleException("123", "Korisnik nije autentifikovan.");
+            throw new MarketUnauthorizedException("Authentication is required.");
 
         var category = await context.ProductCategories
             .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);

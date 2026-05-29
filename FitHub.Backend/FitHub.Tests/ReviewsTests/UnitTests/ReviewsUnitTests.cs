@@ -1,4 +1,5 @@
 ﻿using FitHub.Application.Abstractions;
+using FitHub.Application.Common.Exceptions;
 using FitHub.Application.Modules.Reviews.Commands.Create;
 using FitHub.Infrastructure.Database; // Adjust the path to your actual DatabaseContext if it differs
 using Microsoft.EntityFrameworkCore;
@@ -80,7 +81,7 @@ namespace FitHub.Tests.ReviewsTests.UnitTests
             var handler = new CreateReviewCommandHandler(context, mockUser.Object);
             var command = new CreateReviewCommand { Rating = 5, FitnessPlanID = 1 };
 
-            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            await Assert.ThrowsAsync<MarketBusinessRuleException>(() =>
                 handler.Handle(command, CancellationToken.None));
             
          }

@@ -1,4 +1,5 @@
-﻿using FitHub.Application.Modules.Auth.Commands.ExternalLogin;
+using FitHub.Application.Modules.Auth.Commands.ChangePassword;
+using FitHub.Application.Modules.Auth.Commands.ExternalLogin;
 using FitHub.Application.Modules.Auth.Commands.Login;
 using FitHub.Application.Modules.Auth.Commands.Logout;
 using FitHub.Application.Modules.Auth.Commands.Refresh;
@@ -10,7 +11,7 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
 {
     [HttpPost("registration")]
     [AllowAnonymous]
-    public async Task<ActionResult<RegistrationCommandDto>> Register([FromBody] RegistrationCommand command, CancellationToken ct )
+    public async Task<ActionResult<RegistrationCommandDto>> Register([FromBody] RegistrationCommand command, CancellationToken ct)
     {
         return Ok(await mediator.Send(command, ct));
     }
@@ -29,7 +30,6 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
         return Ok(await mediator.Send(command, ct));
     }
 
-    
     [HttpPost("logout")]
     [AllowAnonymous]
     public async Task Logout([FromBody] LogoutCommand command, CancellationToken ct)
@@ -37,18 +37,19 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
         await mediator.Send(command, ct);
     }
 
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordCommand command, CancellationToken ct)
+    {
+        await mediator.Send(command, ct);
+        return NoContent();
+    }
+
     [HttpPost("external-login")]
     [AllowAnonymous]
     public async Task<ActionResult<LoginCommandDto>> ExternalLogin([FromBody] ExternalLoginCommand command, CancellationToken ct)
     {
-        try
-        {
-            var result = await mediator.Send(command, ct);
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return Unauthorized(new { message = "Auth doesnt work", error = ex.Message });
-        }
+        var result = await mediator.Send(command, ct);
+        return Ok(result);
     }
 }

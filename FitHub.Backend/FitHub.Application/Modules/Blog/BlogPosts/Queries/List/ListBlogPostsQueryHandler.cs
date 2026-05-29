@@ -16,10 +16,10 @@ public sealed class ListBlogPostsQueryHandler(IAppDbContext ctx)
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
-            var term = request.Search.Trim();
+            var term = SearchPattern.Contains(request.Search);
             query = query.Where(b =>
-                b.Title.Contains(term) ||
-                (b.Content != null && b.Content.Contains(term)));
+                EF.Functions.Like(b.Title, term, @"\") ||
+                (b.Content != null && EF.Functions.Like(b.Content, term, @"\")));
         }
 
         if (request.CategoryId.HasValue)

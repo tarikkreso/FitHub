@@ -14,7 +14,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Update
         public async Task Handle(UpdateOrderCommand request, CancellationToken cancellationToken)
         {
             if (appCurrentUser.UserId is null)
-                throw new UnauthorizedAccessException("Niste prijavljeni.");
+                throw new MarketUnauthorizedException("Authentication is required.");
 
             var order = await ctx.Orders
                  .FirstOrDefaultAsync(x => x.OrderID == request.OrderID && !x.IsDeleted, cancellationToken);
@@ -23,7 +23,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Update
 
            if (order == null || (order.UserID != appCurrentUser.UserId && !isAdmin))
             {
-                throw new KeyNotFoundException($"Order with ID {request.OrderID} not found.");
+                throw new MarketNotFoundException($"Order with ID {request.OrderID} not found.");
             }
 
             // STATUS PROTECTION: Only admin can change order status
@@ -31,7 +31,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Update
             {
                 if (!isAdmin) 
                 {
-                    throw new UnauthorizedAccessException("Samo administrator može mijenjati status narudžbe.");
+                    throw new MarketUnauthorizedException("Only administrators can change order status.");
                 }
                 order.Status = request.Status;
             }

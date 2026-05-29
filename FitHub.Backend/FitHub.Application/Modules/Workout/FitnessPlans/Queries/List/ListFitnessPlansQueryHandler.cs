@@ -13,8 +13,10 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentU
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
-            var s = request.Search.Trim().ToLowerInvariant();
-            query = query.Where(x => x.Title.ToLower().Contains(s) || (x.Description != null && x.Description.ToLower().Contains(s)));
+            var pattern = SearchPattern.Contains(request.Search);
+            query = query.Where(x =>
+                EF.Functions.Like(x.Title, pattern, @"\") ||
+                (x.Description != null && EF.Functions.Like(x.Description, pattern, @"\")));
         }
 
         if (user != null)

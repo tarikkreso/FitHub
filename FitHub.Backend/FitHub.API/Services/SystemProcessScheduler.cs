@@ -1,12 +1,13 @@
 using System.Collections.Concurrent;
 using FitHub.Application.Abstractions;
+using FitHub.Application.Modules.Admin.System.Processes;
 using FitHub.Domain.Entities.Audit;
 using Microsoft.EntityFrameworkCore;
 
 namespace FitHub.API.Services;
 
 public sealed class SystemProcessScheduler(IServiceScopeFactory scopeFactory, ILogger<SystemProcessScheduler> logger)
-    : BackgroundService
+    : BackgroundService, ISystemProcessScheduler
 {
     private static readonly TimeSpan SchedulerInterval = TimeSpan.FromMinutes(10);
 
@@ -164,18 +165,3 @@ public sealed class SystemProcessState(
 }
 
 public sealed record SystemProcessDefinition(string Key, string Name, string Category, string Description);
-
-public sealed record SystemProcessDto(
-    string Key,
-    string Name,
-    string Category,
-    string Status,
-    DateTime? LastRunUtc,
-    DateTime? NextRunUtc,
-    string Details,
-    string Source,
-    int RunCount,
-    bool IsScheduled,
-    DateTime CheckedAtUtc);
-
-public sealed record SystemProcessTriggerResultDto(string Key, string Name, string Status, DateTime RequestedAtUtc);

@@ -1,4 +1,4 @@
-﻿using FitHub.Domain.Entities.Identity;
+using FitHub.Domain.Entities.Identity;
 using Microsoft.EntityFrameworkCore; // Obavezno za Include i ThenInclude
 using System;
 using System.Collections.Generic;
@@ -25,12 +25,12 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
 
             if (orderEntity == null)
             {
-                throw new KeyNotFoundException($"Order not found.");
+                throw new MarketNotFoundException("Order not found.");
             }
 
             if (orderEntity.UserID != user.UserId)
             {
-                throw new UnauthorizedAccessException("Nemate pristup ovoj narudžbi.");
+                throw new MarketUnauthorizedException("You do not have access to this order.");
             }
 
             var dto = new GetOrderByIdQueryDto
