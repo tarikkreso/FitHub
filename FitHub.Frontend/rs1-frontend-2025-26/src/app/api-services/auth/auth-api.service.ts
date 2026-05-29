@@ -9,7 +9,8 @@ import {
   RefreshTokenCommandDto,
   LogoutCommand,
   RegisterCommand,
-  ExternalLoginCommand
+  ExternalLoginCommand,
+  ChangePasswordCommand
 } from './auth-api.model';
 
 @Injectable({
@@ -48,6 +49,10 @@ export class AuthApiService {
 
   register(command: RegisterCommand):Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/registration`, command);
+  }
+
+  changePassword(command: ChangePasswordCommand): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/change-password`, command);
   }
 
     setLoggedIn(value: boolean) {

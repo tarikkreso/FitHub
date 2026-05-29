@@ -5,7 +5,7 @@ import { environment } from '../../../environments/environment';
 import { buildHttpParams } from '../../core/models/build-http-params';
 
 export interface AdminReportRequest {
-  reportType: 'sales' | 'plans';
+  reportType: 'sales' | 'plans' | 'users';
   startDate?: string | null;
   endDate?: string | null;
   userId?: number | null;

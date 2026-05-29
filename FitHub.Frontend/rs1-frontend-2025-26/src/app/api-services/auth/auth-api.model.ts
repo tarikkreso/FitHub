@@ -72,6 +72,10 @@ export interface RegisterCommand {
   password: string;
   centerID: number;
   captchaToken: string;
-  roleID: number;
   phoneNumber: string;
+}
+
+export interface ChangePasswordCommand {
+  currentPassword: string;
+  newPassword: string;
 }

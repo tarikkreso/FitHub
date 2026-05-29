@@ -6,7 +6,7 @@ public sealed class ListChatsQueryHandler(IAppDbContext ctx, IAppCurrentUser cur
     public async Task<IReadOnlyList<ChatListItemDto>> Handle(ListChatsQuery request, CancellationToken ct)
     {
         if (currentUser.UserId is null)
-            throw new UnauthorizedAccessException("Niste prijavljeni.");
+            throw new MarketUnauthorizedException("Authentication is required.");
 
         var userId = currentUser.UserId.Value;
         var isAdmin = currentUser.RoleId == 3;

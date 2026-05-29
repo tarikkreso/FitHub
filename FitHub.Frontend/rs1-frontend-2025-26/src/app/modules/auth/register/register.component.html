@@ -57,10 +57,6 @@
       </div>
     </div>
 
-    <div class="form-check">
-      <input type="checkbox" id="isTrainer" class="form-check-input" formControlName="isTrainer" />
-      <label for="isTrainer" class="form-check-label">I am a trainer</label>
-    </div>
 <!--
     <div class="social-login">
       <span>Or sign up with</span>
@@ -70,7 +66,7 @@
       </div>
     </div>
 -->
-    <div class="captcha-container">
+    <div class="captcha-container" *ngIf="captchaEnabled">
       <re-captcha (resolved)="resolved($any($event))"></re-captcha>
     </div>
 

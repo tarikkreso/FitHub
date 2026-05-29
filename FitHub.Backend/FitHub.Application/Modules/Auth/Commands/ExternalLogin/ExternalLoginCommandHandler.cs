@@ -16,7 +16,8 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
      IAppDbContext ctx,
      IJwtTokenService jwtService,
      IConfiguration config,
-     HttpClient httpClient)
+     HttpClient httpClient,
+     IPasswordHasher<Domain.Entities.Identity.Users> hasher)
      : IRequestHandler<ExternalLoginCommand, LoginCommandDto>
     {
         public async Task<LoginCommandDto> Handle(ExternalLoginCommand request, CancellationToken ct)
@@ -42,7 +43,10 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
             else if (request.Provider.Equals("Facebook", StringComparison.OrdinalIgnoreCase))
             {
                 var fbResponse = await httpClient.GetAsync($"https://graph.facebook.com/me?fields=email,first_name,last_name&access_token={request.IdToken}", ct);
-                if (!fbResponse.IsSuccessStatusCode) throw new UnauthorizedAccessException("Nevalidan Facebook token.");
+                if (!fbResponse.IsSuccessStatusCode)
+                {
+                    throw new MarketUnauthorizedException("Invalid Facebook token.");
+                }
 
                 var fbData = await fbResponse.Content.ReadAsStringAsync(ct);
                 using var doc = JsonDocument.Parse(fbData);
@@ -53,28 +57,32 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
             }
             else
             {
-                throw new ArgumentException("Nepoznat provider.");
+                throw new MarketBusinessRuleException("auth.provider_unsupported", "Unknown external login provider.");
             }
 
-            var user = await ctx.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
+            email = email.Trim().ToLowerInvariant();
+            firstName = firstName.Trim();
+            lastName = lastName?.Trim() ?? string.Empty;
+
+            var user = await ctx.Users.FirstOrDefaultAsync(u => !u.IsDeleted && u.Email == email, ct);
 
             if (user == null)
             {
-                var hasher = new PasswordHasher<Domain.Entities.Identity.Users>();
                 var randomPassword = Guid.NewGuid().ToString() + "A1!";
 
                 user = new Domain.Entities.Identity.Users
                 {
                     Email = email,
                     Name = firstName,
-                    Surname = lastName ?? "",
-                    PasswordHash = hasher.HashPassword(null!, randomPassword),
+                    Surname = lastName,
+                    PasswordHash = string.Empty,
                     RoleID = 1,
                     CenterID = 1,
                     Gender = true, 
                     Status = "Active",
                     IsDeleted = false
                 };
+                user.PasswordHash = hasher.HashPassword(user, randomPassword);
 
                 ctx.Users.Add(user);
                 

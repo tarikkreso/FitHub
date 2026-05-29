@@ -11,6 +11,9 @@ public sealed class GetAdminReportQueryHandler(IAppDbContext ctx)
         if (request.ReportType == "plans")
             return await BuildPlansReport(request, ct);
 
+        if (request.ReportType == "users")
+            return await BuildUsersReport(request, ct);
+
         var orders = ctx.Orders.AsNoTracking().Where(x => !x.IsDeleted);
         if (start.HasValue)
             orders = orders.Where(x => x.CreatedAt >= start.Value);
@@ -89,6 +92,73 @@ public sealed class GetAdminReportQueryHandler(IAppDbContext ctx)
                 x.Center,
                 x.Price.ToString("0.00") + " BAM",
                 x.DurationInWeeks?.ToString() ?? "-"
+            ]).ToList()
+        };
+    }
+
+    private async Task<GetAdminReportQueryDto> BuildUsersReport(GetAdminReportQuery request, CancellationToken ct)
+    {
+        var start = request.StartDate?.Date;
+        var endExclusive = request.EndDate?.Date.AddDays(1);
+
+        var users = ctx.Users.AsNoTracking().Where(x => !x.IsDeleted && x.RoleID != 3);
+        if (request.UserId.HasValue)
+            users = users.Where(x => x.UserID == request.UserId.Value);
+        if (request.CenterId.HasValue)
+            users = users.Where(x => x.CenterID == request.CenterId.Value);
+
+        var items = await users
+            .OrderBy(x => x.Name)
+            .ThenBy(x => x.Surname)
+            .Select(x => new
+            {
+                x.UserID,
+                FullName = x.Name + " " + x.Surname,
+                x.Email,
+                Center = x.FitnessCenter.Name,
+                Enrollments = ctx.Enrollments.Count(e =>
+                    !e.IsDeleted &&
+                    e.UserID == x.UserID &&
+                    (!start.HasValue || e.StartedAt >= start.Value) &&
+                    (!endExclusive.HasValue || e.StartedAt < endExclusive.Value)),
+                ActiveEnrollments = ctx.Enrollments.Count(e =>
+                    !e.IsDeleted &&
+                    e.UserID == x.UserID &&
+                    e.Status == "Active" &&
+                    (!start.HasValue || e.StartedAt >= start.Value) &&
+                    (!endExclusive.HasValue || e.StartedAt < endExclusive.Value)),
+                CompletedEnrollments = ctx.Enrollments.Count(e =>
+                    !e.IsDeleted &&
+                    e.UserID == x.UserID &&
+                    e.Status == "Completed" &&
+                    (!start.HasValue || e.StartedAt >= start.Value) &&
+                    (!endExclusive.HasValue || e.StartedAt < endExclusive.Value)),
+                LastActivityAt = ctx.Enrollments
+                    .Where(e => !e.IsDeleted && e.UserID == x.UserID)
+                    .OrderByDescending(e => e.LastActivityAt ?? e.StartedAt)
+                    .Select(e => (DateTime?)(e.LastActivityAt ?? e.StartedAt))
+                    .FirstOrDefault()
+            })
+            .ToListAsync(ct);
+
+        return new GetAdminReportQueryDto
+        {
+            Title = "User Attendance & Activity Report",
+            StartDate = request.StartDate,
+            EndDate = request.EndDate,
+            RecordsCount = items.Count,
+            RevenueTotal = 0,
+            Headers = ["User ID", "Name", "Email", "Center", "Enrollments", "Active", "Completed", "Last Activity"],
+            Rows = items.Select(x => (IReadOnlyList<string>)
+            [
+                x.UserID.ToString(),
+                x.FullName,
+                x.Email,
+                x.Center,
+                x.Enrollments.ToString(),
+                x.ActiveEnrollments.ToString(),
+                x.CompletedEnrollments.ToString(),
+                x.LastActivityAt.HasValue ? x.LastActivityAt.Value.ToString("dd.MM.yyyy") : "-"
             ]).ToList()
         };
     }

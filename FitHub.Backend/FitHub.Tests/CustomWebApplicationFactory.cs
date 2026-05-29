@@ -1,7 +1,8 @@
-﻿
-using FitHub.Application.Modules.Auth.Commands.Login;
+using FitHub.Application.Abstractions;
+using FitHub.Infrastructure.Database.Seeders;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 
 [assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
 namespace FitHub.Tests;
@@ -20,20 +21,19 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
         var client = CreateClient();
         if (string.IsNullOrEmpty(_cachedToken))
         {
-            var loginRequest = new
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+            var jwt = scope.ServiceProvider.GetRequiredService<IJwtTokenService>();
+            if (!await db.Users.AnyAsync(x => x.Email == "admin@fithub.com" && !x.IsDeleted))
             {
-                Email = "string@string.com",
-                Password = "@String123"
-            };
+                await DynamicDataSeeder.SeedAsync(db);
+            }
 
-            var response = await client.PostAsJsonAsync("api/auth/login", loginRequest);
-            response.EnsureSuccessStatusCode();
-
-            var loginResponse = await response.Content.ReadFromJsonAsync<LoginCommandDto>();
-            _cachedToken = loginResponse.AccessToken;
+            var user = await db.Users.FirstAsync(x => x.Email == "admin@fithub.com" && !x.IsDeleted);
+            _cachedToken = jwt.IssueTokens(user).AccessToken;
         }
-        client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", _cachedToken);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _cachedToken);
         return client;
     }
 }

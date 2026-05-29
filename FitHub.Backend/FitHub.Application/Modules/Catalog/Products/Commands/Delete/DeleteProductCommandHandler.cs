@@ -6,7 +6,7 @@ public sealed class DeleteProductCommandHandler(IAppDbContext ctx)
     public async Task Handle(DeleteProductCommand request, CancellationToken ct)
     {
         var product = await ctx.Products.FirstOrDefaultAsync(x => x.Id == request.Id, ct)
-            ?? throw new KeyNotFoundException($"Product with ID {request.Id} was not found.");
+            ?? throw new MarketNotFoundException($"Product with ID {request.Id} was not found.");
 
         product.IsDeleted = true;
         product.IsEnabled = false;

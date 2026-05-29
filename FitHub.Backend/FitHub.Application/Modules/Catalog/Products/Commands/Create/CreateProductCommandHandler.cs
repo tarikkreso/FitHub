@@ -9,7 +9,7 @@ public sealed class CreateProductCommandHandler(IAppDbContext ctx)
     {
         var categoryExists = await ctx.ProductCategories.AnyAsync(x => x.Id == request.CategoryId, ct);
         if (!categoryExists)
-            throw new KeyNotFoundException($"Product category with ID {request.CategoryId} was not found.");
+            throw new MarketNotFoundException($"Product category with ID {request.CategoryId} was not found.");
 
         var product = new ProductEntity
         {

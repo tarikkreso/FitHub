@@ -17,19 +17,14 @@ namespace FitHub.Application.Modules.Users.Commands.Create
         {
             var normalizedName = request.Name?.Trim();
             var normalizedSurname = request.Surname?.Trim();
-            var normalizedEmail = request.Email?.Trim();
-
-         
-            var passwordHash = hasher.HashPassword(null, request.Password);
+            var normalizedEmail = request.Email?.Trim().ToLowerInvariant();
 
             var user = new FitHub.Domain.Entities.Identity.Users
             {
                 Name = normalizedName,
                 Surname = normalizedSurname,
                 Email = normalizedEmail,
-                
-                // 3. SAVE HASHED VALUE
-                PasswordHash = passwordHash,
+                PasswordHash = string.Empty,
                 
                 Gender = request.Gender,
                 CenterID = request.CenterID,
@@ -39,6 +34,7 @@ namespace FitHub.Application.Modules.Users.Commands.Create
                 Address = request.Address,
                 IsDeleted = false
             };
+            user.PasswordHash = hasher.HashPassword(user, request.Password);
 
             context.Users.Add(user);
             await context.SaveChangesAsync(cancellationToken);

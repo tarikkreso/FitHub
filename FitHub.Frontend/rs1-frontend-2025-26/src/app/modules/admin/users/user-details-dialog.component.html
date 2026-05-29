@@ -1,0 +1,117 @@
+<header class="dialog-header">
+  <div>
+    <p class="eyebrow">User profile</p>
+    <h2>{{ user.name }} {{ user.surname }}</h2>
+  </div>
+  <button mat-icon-button type="button" (click)="close()" aria-label="Close dialog">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  <section class="summary-grid" *ngIf="!editMode">
+    <div>
+      <span>Email</span>
+      <strong>{{ user.email }}</strong>
+    </div>
+    <div>
+      <span>Role</span>
+      <strong>{{ roleLabel(user.roleID) }}</strong>
+    </div>
+    <div>
+      <span>Status</span>
+      <strong>{{ user.status }}</strong>
+    </div>
+    <div>
+      <span>Center</span>
+      <strong>#{{ user.centerID }}</strong>
+    </div>
+    <div>
+      <span>Phone</span>
+      <strong>{{ user.phoneNumber || '-' }}</strong>
+    </div>
+    <div>
+      <span>Gender</span>
+      <strong>{{ user.gender || '-' }}</strong>
+    </div>
+    <div class="wide">
+      <span>Address</span>
+      <strong>{{ user.address || '-' }}</strong>
+    </div>
+  </section>
+
+  <form class="edit-form" [formGroup]="form" *ngIf="editMode">
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" />
+      <mat-error *ngIf="form.controls.name.hasError('required')">Name is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Surname</mat-label>
+      <input matInput formControlName="surname" />
+      <mat-error *ngIf="form.controls.surname.hasError('required')">Surname is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Email</mat-label>
+      <input matInput formControlName="email" />
+      <mat-error *ngIf="form.controls.email.hasError('email')">Enter a valid email.</mat-error>
+      <mat-error *ngIf="form.controls.email.hasError('required')">Email is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Phone</mat-label>
+      <input matInput formControlName="phoneNumber" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Center ID</mat-label>
+      <input matInput type="number" formControlName="centerID" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Role</mat-label>
+      <mat-select formControlName="roleID">
+        <mat-option [value]="1">Employee</mat-option>
+        <mat-option [value]="2">Manager</mat-option>
+        <mat-option [value]="3">Admin</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="Active">Active</mat-option>
+        <mat-option value="Inactive">Inactive</mat-option>
+        <mat-option value="Suspended">Suspended</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Gender</mat-label>
+      <mat-select formControlName="gender">
+        <mat-option [value]="true">Male</mat-option>
+        <mat-option [value]="false">Female</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="wide">
+      <mat-label>Address</mat-label>
+      <input matInput formControlName="address" />
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="close()">Close</button>
+  <button mat-stroked-button type="button" *ngIf="editMode" (click)="editMode = false">Cancel edit</button>
+  <button mat-flat-button color="primary" type="button" *ngIf="!editMode" (click)="editMode = true">
+    <mat-icon>edit</mat-icon>
+    Edit
+  </button>
+  <button mat-flat-button color="primary" type="button" *ngIf="editMode" (click)="save()">
+    <mat-icon>save</mat-icon>
+    Save
+  </button>
+</mat-dialog-actions>

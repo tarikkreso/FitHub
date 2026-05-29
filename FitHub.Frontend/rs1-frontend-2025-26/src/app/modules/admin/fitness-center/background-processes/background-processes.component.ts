@@ -1,13 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { SystemProcessDto, SystemStatusApiService } from '../../../../api-services/admin/system-status-api.service';
 
 export interface BackgroundProcess {
-  id: number;
+  key: string;
   name: string;
   status: string;
-  lastRun: Date;
-  nextRun: Date;
-  duration: string;
+  lastRun: Date | null;
+  nextRun: Date | null;
+  checkedAt: Date | null;
+  category: string;
+  details: string;
+  source: string;
+  runCount: number;
+  isScheduled: boolean;
 }
 
 @Component({
@@ -17,46 +23,65 @@ export interface BackgroundProcess {
   standalone: false
 })
 export class BackgroundProcessesComponent implements OnInit {
+  private snackBar = inject(MatSnackBar);
+  private statusApi = inject(SystemStatusApiService);
 
-  displayedColumns: string[] = ['name', 'status', 'lastRun', 'nextRun', 'duration', 'actions'];
+  displayedColumns: string[] = ['name', 'status', 'lastRun', 'nextRun', 'source', 'actions'];
   dataSource: BackgroundProcess[] = [];
   isRefreshing = false;
-
-  constructor(private snackBar: MatSnackBar) {}
+  runningKey: string | null = null;
 
   ngOnInit(): void {
     this.loadProcesses();
   }
 
-  loadProcesses() {
+  loadProcesses(): void {
     this.isRefreshing = true;
-    // Simulate fetching from a real system monitoring endpoint
-    setTimeout(() => {
-      this.dataSource = [
-        { id: 1, name: 'Daily Backup', status: 'Success', lastRun: new Date(Date.now() - 3600000 * 5), nextRun: new Date(Date.now() + 3600000 * 19), duration: '2m 14s' },
-        { id: 2, name: 'Email Queue Worker', status: 'Running', lastRun: new Date(Date.now() - 300000), nextRun: new Date(Date.now() + 300000), duration: '---' },
-        { id: 3, name: 'Subscription Expiry Check', status: 'Success', lastRun: new Date(Date.now() - 3600000 * 20), nextRun: new Date(Date.now() + 3600000 * 4), duration: '12s' },
-        { id: 4, name: 'Generate Weekly Reports', status: 'Failed', lastRun: new Date(Date.now() - 86400000 * 2), nextRun: new Date(Date.now() + 86400000 * 5), duration: '4s' },
-      ];
-      this.isRefreshing = false;
-    }, 800);
+    this.statusApi.processes().subscribe({
+      next: (items) => {
+        this.dataSource = items.map((item) => this.mapProcess(item));
+        this.isRefreshing = false;
+      },
+      error: () => {
+        this.dataSource = [];
+        this.isRefreshing = false;
+        this.snackBar.open('System process status could not be loaded.', 'OK', { duration: 3000 });
+      }
+    });
   }
 
-  refreshData() {
+  refreshData(): void {
     this.loadProcesses();
-    this.snackBar.open('Refreshing process data...', '', { duration: 1500 });
   }
 
-  triggerProcess(process: BackgroundProcess) {
-    process.status = 'Running';
-    process.lastRun = new Date();
-    process.duration = '---';
-    this.snackBar.open(`Triggered: ${process.name}`, 'OK', { duration: 3000 });
+  triggerProcess(process: BackgroundProcess): void {
+    this.runningKey = process.key;
+    this.statusApi.triggerProcess(process.key).subscribe({
+      next: () => {
+        this.snackBar.open(`${process.name} trigger recorded.`, 'OK', { duration: 2500 });
+        this.runningKey = null;
+        this.loadProcesses();
+      },
+      error: () => {
+        this.runningKey = null;
+        this.snackBar.open(`${process.name} could not be triggered.`, 'OK', { duration: 3000 });
+      }
+    });
+  }
 
-    setTimeout(() => {
-      process.status = 'Success';
-      process.duration = `${Math.floor(Math.random() * 10) + 1}s`;
-      this.snackBar.open(`${process.name} completed!`, 'OK', { duration: 2000 });
-    }, 2000 + Math.random() * 3000);
+  private mapProcess(item: SystemProcessDto): BackgroundProcess {
+    return {
+      key: item.key,
+      name: item.name,
+      category: item.category,
+      status: item.status,
+      lastRun: item.lastRunUtc ? new Date(item.lastRunUtc) : null,
+      nextRun: item.nextRunUtc ? new Date(item.nextRunUtc) : null,
+      checkedAt: item.checkedAtUtc ? new Date(item.checkedAtUtc) : null,
+      details: item.details,
+      source: item.source,
+      runCount: item.runCount,
+      isScheduled: item.isScheduled
+    };
   }
 }

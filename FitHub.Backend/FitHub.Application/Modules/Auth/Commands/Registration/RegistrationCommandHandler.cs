@@ -26,34 +26,32 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
             var isCaptchaValid = await captchaService.VerifyAsync(request.Dto.CaptchaToken);
             if (!isCaptchaValid)
             {
-                throw new InvalidOperationException("CAPTCHA Verifikacija nije uspjela.");
+                throw new MarketBusinessRuleException("auth.captcha_failed", "CAPTCHA verification failed.");
             }
 
             var email = request.Dto.Email.Trim().ToLowerInvariant();
 
             var existingUser = await ctx.Users
                 .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Email.ToLower() == email, ct);
+                .FirstOrDefaultAsync(u => !u.IsDeleted && u.Email == email, ct);
             if (existingUser != null)
-                throw new InvalidOperationException("Email je već u upotrebi.");
-
-            // 3. Hashiranje lozinke
-            var passwordHash = hasher.HashPassword(null, request.Dto.Password);
+                throw new MarketConflictException("Email is already in use.");
 
             var user = new Domain.Entities.Identity.Users
             {
-                Name = request.Dto.Name,
-                Surname = request.Dto.Surname,
+                Name = request.Dto.Name.Trim(),
+                Surname = request.Dto.Surname.Trim(),
                 Email = email,
-                PasswordHash = passwordHash,
+                PasswordHash = string.Empty,
                 Gender = request.Dto.Gender,
                 CenterID = request.Dto.CenterID,
-                PhoneNumber = request.Dto.PhoneNumber,
-                Address = request.Dto.Address,
+                PhoneNumber = request.Dto.PhoneNumber?.Trim(),
+                Address = request.Dto.Address?.Trim(),
                 Status = "Active",
                 RoleID=1,
                 IsDeleted = false
             };
+            user.PasswordHash = hasher.HashPassword(user, request.Dto.Password);
 
             ctx.Users.Add(user);
             await ctx.SaveChangesAsync(ct);

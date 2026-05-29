@@ -69,7 +69,6 @@ export class SettingsComponent implements OnInit {
         },
         error: (err) => {
           this.toaster.error('Error while saving profile data', err);
-          this.toaster.error('Došlo je do greške pri spašavanju!');
         }
       });
     } else {

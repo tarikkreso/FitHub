@@ -21,6 +21,9 @@ export interface GetUserByIdQueryDto {
 
 export class ListUsersRequest extends BasePagedQuery {
   search?: string | null;
+  roleId?: number | null;
+  excludeRoleId?: number | null;
+  activeOnly?: boolean;
 }
 
 export interface ListUsersQueryDto extends GetUserByIdQueryDto {}
@@ -44,7 +47,6 @@ export interface UpdateUserCommand {
   centerID?: number | null;
   gender?: boolean | null; // Note: Here it is boolean in Update command, but string in Get command
   email?: string | null;
-  password?: string | null;
   status?: string | null;
   address?: string | null;
   phoneNumber?: string | null;

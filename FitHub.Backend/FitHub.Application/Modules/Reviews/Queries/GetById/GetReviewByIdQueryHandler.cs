@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,7 +19,7 @@ namespace FitHub.Application.Modules.Reviews.Queries.GetById
 
             if (review == null)
             {
-                throw new KeyNotFoundException("Recenzija nije pronađena.");
+                throw new MarketNotFoundException("Review was not found.");
             }
 
             return new GetReviewByIdQueryDto
@@ -40,7 +40,7 @@ namespace FitHub.Application.Modules.Reviews.Queries.GetById
     {
         public GetReviewByIdQueryValidator()
         {
-            RuleFor(x => x.Id).GreaterThan(0).WithMessage("Review ID mora biti veći od nule.");
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage("Review ID must be greater than zero.");
         }
     }
 }

@@ -1,7 +1,7 @@
 <div class="upload-container">
   <div class="header">
     <h1>Media Upload</h1>
-    <p>Upload and compress images before storing.</p>
+    <p>Upload images and videos. Images can be compressed before storing.</p>
   </div>
 
   <div class="upload-card">
@@ -14,15 +14,16 @@
 
       <div class="drop-content" *ngIf="!selectedFile">
         <mat-icon>cloud_upload</mat-icon>
-        <h3>Drop files here</h3>
+        <h3>Drop image or video here</h3>
         <p>or click to browse</p>
       </div>
 
       <div class="file-details" *ngIf="selectedFile && !compressedFile && !isCompressing">
-        <mat-icon>insert_drive_file</mat-icon>
+        <mat-icon>{{ selectedFile.type.startsWith('video/') ? 'movie' : 'insert_photo' }}</mat-icon>
         <h3>{{ selectedFile.name }}</h3>
         <p>Size: {{ originalSize }} MB</p>
-        <button mat-stroked-button (click)="$event.stopPropagation(); compressImage()">Compress</button>
+        <button mat-stroked-button *ngIf="selectedFile.type.startsWith('image/')" (click)="$event.stopPropagation(); compressImage()">Compress</button>
+        <p *ngIf="selectedFile.type.startsWith('video/')">Video will be uploaded as selected.</p>
       </div>
 
       <div class="compressing-state" *ngIf="isCompressing">
@@ -33,10 +34,21 @@
       <div class="file-details success" *ngIf="compressedFile && !isUploading">
         <mat-icon>check_circle</mat-icon>
         <h3>Ready</h3>
-        <p>{{ originalSize }} MB → <strong>{{ compressedSize }} MB</strong></p>
+        <p>{{ originalSize }} MB -> <strong>{{ compressedSize }} MB</strong></p>
         <p class="savings">Saved {{ ((originalSize - compressedSize) / originalSize * 100).toFixed(0) }}%</p>
       </div>
     </div>
+
+    <mat-form-field appearance="outline" class="category-field" *ngIf="selectedFile && !isUploading">
+      <mat-label>Category</mat-label>
+      <mat-select [(value)]="category">
+        <mat-option value="General">General</mat-option>
+        <mat-option value="Gym Tour">Gym Tour</mat-option>
+        <mat-option value="Equipment">Equipment</mat-option>
+        <mat-option value="Before/After">Before/After</mat-option>
+        <mat-option value="Promos">Promos</mat-option>
+      </mat-select>
+    </mat-form-field>
 
     <div class="upload-progress" *ngIf="isUploading">
       <p>Uploading... {{ uploadProgress }}%</p>

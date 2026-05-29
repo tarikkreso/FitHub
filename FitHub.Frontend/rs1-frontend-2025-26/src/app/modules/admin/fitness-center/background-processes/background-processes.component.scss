@@ -44,11 +44,39 @@ $text-muted: #888;
 
     .process-name {
       display: flex;
+      flex-direction: column;
       align-items: center;
       gap: 10px;
       font-weight: 600;
       color: $text;
+      align-items: flex-start;
+
       mat-icon { color: $text-muted; font-size: 18px; width: 18px; height: 18px; }
+      small { color: $text-muted; font-size: 12px; font-weight: 500; }
+    }
+
+    .process-name > span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .source-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: $text;
+
+      small {
+        color: $text-muted;
+        max-width: 420px;
+      }
+    }
+
+    button[mat-stroked-button] {
+      border-color: rgba($orange, 0.45) !important;
+      color: $orange !important;
+      border-radius: 8px;
     }
 
     .status-badge {
@@ -62,8 +90,13 @@ $text-muted: #888;
       &.success { background: rgba(#4caf50, 0.15); color: #4caf50; }
       &.running { background: rgba(#2196f3, 0.15); color: #2196f3; }
       &.failed { background: rgba(#ef4444, 0.15); color: #ef4444; }
+      &.idle { background: rgba(#888, 0.15); color: #aaa; }
     }
 
-    button mat-icon { color: $orange; }
+    .empty-state {
+      padding: 24px;
+      color: $text-muted;
+      text-align: center;
+    }
   }
 }

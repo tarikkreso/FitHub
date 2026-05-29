@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Subscription } from 'rxjs';
 import { ChatRealtimeService } from '../../../api-services/messages/chat-realtime.service';
 import { ChatListItemDto, MessageDto } from '../../../api-services/messages/messages-api.models';
@@ -17,6 +18,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
   private api = inject(MessagesApiService);
   private realtime = inject(ChatRealtimeService);
   private fb = inject(FormBuilder);
+  private snackBar = inject(MatSnackBar);
   auth = inject(AuthFacadeService);
 
   chats: ChatListItemDto[] = [];
@@ -42,8 +44,16 @@ export class MessagesComponent implements OnInit, OnDestroy {
     this.loadChats();
     this.searchUsers();
     this.sub = this.realtime.messageReceived$.subscribe((message) => {
+      const mine = this.isMine(message);
       if (message.chatId === this.selectedChatId) {
         this.messages = [...this.messages, message];
+        if (!mine) {
+          this.api.markRead(message.chatId).subscribe();
+        }
+      } else if (!mine) {
+        this.snackBar.open('Nova poruka je stigla.', 'Otvori', { duration: 5000 })
+          .onAction()
+          .subscribe(() => this.openChat(message.chatId));
       }
       this.loadChats();
     });
@@ -91,7 +101,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.creatingChat = false;
-        this.errorMessage = 'Razgovor nije moguće kreirati.';
+        this.errorMessage = 'Razgovor nije moguce kreirati. Provjerite da li klijent ima kupljen plan tog trenera.';
       }
     });
   }
@@ -112,7 +122,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.messages = [];
-        this.errorMessage = 'Razgovor nije moguće učitati.';
+        this.errorMessage = 'Razgovor nije moguce ucitati.';
         this.loading = false;
       },
     });

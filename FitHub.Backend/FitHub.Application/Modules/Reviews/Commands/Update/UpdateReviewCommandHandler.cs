@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,12 +15,12 @@ namespace FitHub.Application.Modules.Reviews.Commands.Update
 
             if (review == null)
             {
-                throw new KeyNotFoundException($"Recenzija sa ID-em {request.ReviewID} ne postoji.");
+                throw new MarketNotFoundException($"Review with ID {request.ReviewID} was not found.");
             }
 
             if (review.UserID != user.UserId)
             {
-                throw new UnauthorizedAccessException("Možete mijenjati samo svoje recenzije.");
+                throw new MarketUnauthorizedException("You can update only your own reviews.");
             }
 
             review.Rating = request.Rating;

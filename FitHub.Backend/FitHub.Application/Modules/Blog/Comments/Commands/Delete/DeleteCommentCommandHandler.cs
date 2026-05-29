@@ -14,9 +14,9 @@ public sealed class DeleteCommentCommandHandler(IAppDbContext ctx, IAppCurrentUs
             throw new MarketNotFoundException($"Comment (ID={request.Id}) doesn't exist.");
 
         if (currentUser.UserId is null)
-            throw new UnauthorizedAccessException("Niste prijavljeni.");
+            throw new MarketUnauthorizedException("Authentication is required.");
         if (currentUser.RoleId != 3 && entity.UserID != currentUser.UserId.Value)
-            throw new UnauthorizedAccessException("Nemate pravo obrisati ovaj komentar.");
+            throw new MarketUnauthorizedException("You cannot delete this comment.");
 
         entity.IsDeleted = true;
         await ctx.SaveChangesAsync(ct);

@@ -1,4 +1,5 @@
-﻿using FitHub.Application.Abstractions;
+using FitHub.Application.Abstractions;
+using FitHub.Application.Modules.Admin.MediaAssets.Services;
 using FitHub.Infrastructure.Common;
 using FitHub.Infrastructure.Database;
 using FitHub.Shared.Constants;
@@ -17,19 +18,16 @@ public static class DependencyInjection
         IConfiguration configuration,
         IHostEnvironment env)
     {
-        // Typed ConnectionStrings + validation
         services.AddOptions<ConnectionStringsOptions>()
             .Bind(configuration.GetSection(ConnectionStringsOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        // DbContext: InMemory for test environments; SQL Server otherwise
         services.AddDbContext<DatabaseContext>((sp, options) =>
         {
             if (env.IsTest())
             {
                 options.UseInMemoryDatabase("IntegrationTestsDb");
-
                 return;
             }
 
@@ -37,21 +35,13 @@ public static class DependencyInjection
             options.UseSqlServer(cs);
         });
 
-        // IAppDbContext mapping
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<DatabaseContext>());
-
-        // Identity hasher
-        services.AddScoped<IPasswordHasher<MarketUserEntity>, PasswordHasher<MarketUserEntity>>();
-
-        // Token service (reads JwtOptions via IOptions<JwtOptions>)
+        services.AddScoped<IPasswordHasher<Users>, PasswordHasher<Users>>();
         services.AddTransient<IJwtTokenService, JwtTokenService>();
 
-        // HttpContext accessor + current user
         services.AddHttpContextAccessor();
         services.AddScoped<IAppCurrentUser, AppCurrentUser>();
-
-        // TimeProvider (if used in handlers/services)
-        services.AddSingleton<TimeProvider>(TimeProvider.System);
+        services.AddScoped<IMediaAssetStorage, LocalMediaAssetStorage>();
 
         return services;
     }

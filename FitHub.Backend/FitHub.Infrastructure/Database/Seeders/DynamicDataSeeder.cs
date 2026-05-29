@@ -132,21 +132,18 @@ public static class DynamicDataSeeder
 
 
     /// <summary>
-    /// Creates demo users if they do not already exist in the database.
-    /// Note: this method previously used MarketUserEntity and the password hasher for that type.
-    /// If you want to seed application users (domain `Users`) instead, implement separate seeding
-    /// that ensures Roles and FitnessPlanTypes exist first and then create Users referencing those values.
+    /// Seeds demo users with the active Users aggregate.
     /// </summary>
     private static async Task SeedUsersAsync(DatabaseContext context)
     {
-        var hasher = new PasswordHasher<MarketUserEntity>();
+        var hasher = new PasswordHasher<Users>();
 
         if (!await context.Users.AnyAsync(u => u.Email == "admin@fithub.com"))
         {
             var admin = new Users 
             { 
                 Email = "admin@fithub.com", 
-                PasswordHash = hasher.HashPassword(null!, "Admin123!"), 
+                PasswordHash = string.Empty, 
                 Name = "Admin", 
                 Surname = "User", 
                 RoleID = 3, 
@@ -155,6 +152,7 @@ public static class DynamicDataSeeder
                 IsDeleted = false, 
                 Status = "Active" 
             };
+            admin.PasswordHash = hasher.HashPassword(admin, "Admin123!");
             context.Users.Add(admin);
             await context.SaveChangesAsync();
         }
@@ -164,12 +162,18 @@ public static class DynamicDataSeeder
 
         var users = new List<Users>
         {
-            new Users { Email = "string@string.com", PasswordHash = hasher.HashPassword(null!, "@String123"), Name="String", Surname="String", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
-            new Users { Email = "marko@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Marko", Surname="Marić", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
-            new Users { Email = "ana@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Ana", Surname="Anić", RoleID = 1, CenterID=2, Gender=false, IsDeleted=false, Status="Active" },
-            new Users { Email = "ivan@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Ivan", Surname="Ivanić", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
-            new Users { Email = "jasmina@test.com", PasswordHash = hasher.HashPassword(null!, "Test1234!"), Name="Jasmina", Surname="Jasić", RoleID = 1, CenterID=2, Gender=false, IsDeleted=false, Status="Active" }
+            new Users { Email = "string@string.com", PasswordHash = string.Empty, Name="String", Surname="String", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
+            new Users { Email = "marko@test.com", PasswordHash = string.Empty, Name="Marko", Surname="Marić", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
+            new Users { Email = "ana@test.com", PasswordHash = string.Empty, Name="Ana", Surname="Anić", RoleID = 1, CenterID=2, Gender=false, IsDeleted=false, Status="Active" },
+            new Users { Email = "ivan@test.com", PasswordHash = string.Empty, Name="Ivan", Surname="Ivanić", RoleID = 1, CenterID=1, Gender=true, IsDeleted=false, Status="Active" },
+            new Users { Email = "jasmina@test.com", PasswordHash = string.Empty, Name="Jasmina", Surname="Jasić", RoleID = 1, CenterID=2, Gender=false, IsDeleted=false, Status="Active" }
         };
+
+        foreach (var user in users)
+        {
+            var password = user.Email == "string@string.com" ? "@String123" : "Test1234!";
+            user.PasswordHash = hasher.HashPassword(user, password);
+        }
 
         context.Set<Users>().AddRange(users);
         await context.SaveChangesAsync();

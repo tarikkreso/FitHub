@@ -14,6 +14,7 @@ import {materialModules} from './modules/shared/material-modules';
 import {SharedModule} from './modules/shared/shared-module';
 import { RECAPTCHA_SETTINGS, RecaptchaModule, RecaptchaSettings } from 'ng-recaptcha';
 import {NgxStripeModule} from 'ngx-stripe';
+import { environment } from '../environments/environment';
 
 @NgModule({
   declarations: [
@@ -23,7 +24,7 @@ import {NgxStripeModule} from 'ngx-stripe';
     RecaptchaModule,
     BrowserModule,
     SocialLoginModule,
-    NgxStripeModule.forRoot('pk_test_51T1vPo2LCbuFvsAXVoOtTWqpcBJtnVlqhR0bIRWzGaR5v7p0QbbJW6Z5ZfuO6QRbesyg571t1lFpqukGvvCCFxFW003rPy1Jb2'),
+    NgxStripeModule.forRoot(environment.stripePublishableKey),
     AppRoutingModule,
     TranslateModule.forRoot({
       loader: {
@@ -38,21 +39,21 @@ import {NgxStripeModule} from 'ngx-stripe';
   providers: [
     {
       provide: RECAPTCHA_SETTINGS,
-      useValue: { siteKey: '6LehBTcsAAAAADyEOgNjsjRuE6bgtileinGp0eY9' } as RecaptchaSettings,
+      useValue: { siteKey: environment.recaptchaSiteKey } as RecaptchaSettings,
     },
     
     {
-      provide: 'SocialAuthServiceConfig', // <-- I konfiguraciju prebacujemo ovdje!
+      provide: 'SocialAuthServiceConfig',
       useValue: {
         autoLogin: false,
         providers: [
           {
             id: GoogleLoginProvider.PROVIDER_ID,
-            provider: new GoogleLoginProvider('638693312621-rinh0mhb00cj633infu3n96nsf0nccp2.apps.googleusercontent.com')
+            provider: new GoogleLoginProvider(environment.googleClientId)
           },
           {
             id: FacebookLoginProvider.PROVIDER_ID,
-            provider: new FacebookLoginProvider('1420849872479873')
+            provider: new FacebookLoginProvider(environment.facebookAppId)
           }
         ],
         onError: (err) => {

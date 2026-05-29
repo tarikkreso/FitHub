@@ -76,8 +76,8 @@ export class LoginComponent extends BaseComponent {
   
 
   form = this.fb.group({
-    email: ['string@string.com', [Validators.required, Validators.email]],
-    password: ['@String123', [Validators.required]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]],
     fitnessCenters: [null, Validators.required],
     rememberMe: [false],
   });

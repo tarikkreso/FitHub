@@ -1,4 +1,4 @@
-﻿using FitHub.Application.Modules.MachineLearning.Models;
+using FitHub.Application.Modules.MachineLearning.Models;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
 using Microsoft.Extensions.ML;
 using System;
@@ -18,7 +18,7 @@ namespace FitHub.Application.Modules.Workout.FitnessPlans.Queries.Recommendation
     {
         public async Task<List<ListFitnessPlansQueryDto>> Handle(GetRecommendedPlansQuery request, CancellationToken ct)
         {
-            var userId = user.UserId ?? throw new UnauthorizedAccessException();
+            var userId = user.UserId ?? throw new MarketUnauthorizedException("Authentication is required.");
 
             var unreadPlans = await ctx.FitnessPlans
                 .Where(p => !p.IsDeleted && p.CenterID==user.CenterId) 

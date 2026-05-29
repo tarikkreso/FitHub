@@ -5,57 +5,33 @@
   </div>
 
   <div class="actions-bar">
-    <button mat-raised-button color="primary">
+    <button mat-raised-button color="primary" (click)="createNewWorkflow()">
       <mat-icon>add</mat-icon> Create New Workflow
     </button>
   </div>
 
   <div class="workflows-grid">
-    <mat-card class="workflow-card">
+    <mat-card class="workflow-card" *ngFor="let workflow of workflows">
       <mat-card-header>
-        <div mat-card-avatar class="icon-avatar"><mat-icon>email</mat-icon></div>
-        <mat-card-title>New User Welcome Email</mat-card-title>
-        <mat-card-subtitle>Triggered on registration</mat-card-subtitle>
+        <div mat-card-avatar class="icon-avatar" [class.inactive]="!workflow.active">
+          <mat-icon>{{ workflow.icon }}</mat-icon>
+        </div>
+        <mat-card-title>{{ workflow.title }}</mat-card-title>
+        <mat-card-subtitle>{{ workflow.subtitle }}</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
-        <p>Sends a welcome email with onboarding instructions and a discount code to newly registered users.</p>
-        <div class="status active">Active</div>
+        <p>{{ workflow.description }}</p>
+        <div class="status" [class.active]="workflow.active" [class.paused]="!workflow.active">
+          {{ workflow.active ? 'Active' : 'Paused' }}
+        </div>
       </mat-card-content>
       <mat-card-actions align="end">
-        <button mat-icon-button color="primary"><mat-icon>edit</mat-icon></button>
-        <button mat-icon-button color="warn"><mat-icon>pause</mat-icon></button>
-      </mat-card-actions>
-    </mat-card>
-
-    <mat-card class="workflow-card">
-      <mat-card-header>
-        <div mat-card-avatar class="icon-avatar warning"><mat-icon>payment</mat-icon></div>
-        <mat-card-title>Subscription Renewal Reminder</mat-card-title>
-        <mat-card-subtitle>Triggered 3 days before expiry</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>
-        <p>Sends an SMS and Email reminder to users whose subscription is about to expire.</p>
-        <div class="status active">Active</div>
-      </mat-card-content>
-      <mat-card-actions align="end">
-        <button mat-icon-button color="primary"><mat-icon>edit</mat-icon></button>
-        <button mat-icon-button color="warn"><mat-icon>pause</mat-icon></button>
-      </mat-card-actions>
-    </mat-card>
-
-    <mat-card class="workflow-card">
-      <mat-card-header>
-        <div mat-card-avatar class="icon-avatar inactive"><mat-icon>backup</mat-icon></div>
-        <mat-card-title>Daily Database Backup</mat-card-title>
-        <mat-card-subtitle>Scheduled every night at 03:00</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>
-        <p>Automated backup of the production database to secure cloud storage.</p>
-        <div class="status paused">Paused</div>
-      </mat-card-content>
-      <mat-card-actions align="end">
-        <button mat-icon-button color="primary"><mat-icon>edit</mat-icon></button>
-        <button mat-icon-button color="accent"><mat-icon>play_arrow</mat-icon></button>
+        <button mat-icon-button color="primary" matTooltip="Test workflow" (click)="testWorkflow(workflow)" [disabled]="runningKey === workflow.key">
+          <mat-icon>{{ runningKey === workflow.key ? 'hourglass_empty' : 'play_arrow' }}</mat-icon>
+        </button>
+        <button mat-icon-button [color]="workflow.active ? 'warn' : 'accent'" matTooltip="Toggle workflow" (click)="toggleWorkflow(workflow)">
+          <mat-icon>{{ workflow.active ? 'pause' : 'play_arrow' }}</mat-icon>
+        </button>
       </mat-card-actions>
     </mat-card>
   </div>

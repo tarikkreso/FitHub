@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import imageCompression from 'browser-image-compression';
+import { MediaAssetsApiService } from '../../../../api-services/admin/media-assets-api.service';
 
 @Component({
   selector: 'app-upload',
@@ -10,6 +11,7 @@ import imageCompression from 'browser-image-compression';
 })
 export class UploadComponent {
   private snackBar = inject(MatSnackBar);
+  private mediaApi = inject(MediaAssetsApiService);
 
   selectedFile: File | null = null;
   compressedFile: File | null = null;
@@ -19,6 +21,7 @@ export class UploadComponent {
   originalSize = 0;
   compressedSize = 0;
   isDragOver = false;
+  category = 'General';
 
   onDragOver(event: DragEvent) {
     event.preventDefault();
@@ -43,6 +46,11 @@ export class UploadComponent {
   }
 
   private handleFile(file: File) {
+    if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+      this.snackBar.open('Only image and video files are supported.', 'OK', { duration: 3000 });
+      return;
+    }
+
     this.selectedFile = file;
     this.originalSize = +(file.size / 1024 / 1024).toFixed(2);
     this.compressedFile = null;
@@ -51,13 +59,17 @@ export class UploadComponent {
 
   async compressImage() {
     if (!this.selectedFile) return;
+    if (!this.selectedFile.type.startsWith('image/')) {
+      this.snackBar.open('Video upload keeps the original encoded file.', 'OK', { duration: 3000 });
+      return;
+    }
     this.isCompressing = true;
     try {
       this.compressedFile = await imageCompression(this.selectedFile, {
         maxSizeMB: 1, maxWidthOrHeight: 1920, useWebWorker: true
       });
       this.compressedSize = +(this.compressedFile.size / 1024 / 1024).toFixed(2);
-      this.snackBar.open(`Compressed: ${this.originalSize}MB → ${this.compressedSize}MB`, 'OK', { duration: 3000 });
+      this.snackBar.open(`Compressed: ${this.originalSize}MB -> ${this.compressedSize}MB`, 'OK', { duration: 3000 });
     } catch (error) {
       this.snackBar.open('Compression failed', 'OK', { duration: 3000 });
     } finally {
@@ -68,18 +80,21 @@ export class UploadComponent {
   uploadFile() {
     if (!this.compressedFile && !this.selectedFile) return;
     this.isUploading = true;
-    this.uploadProgress = 0;
-    const interval = setInterval(() => {
-      this.uploadProgress += Math.floor(Math.random() * 15) + 5;
-      if (this.uploadProgress >= 100) {
+    this.uploadProgress = 30;
+
+    this.mediaApi.upload(this.compressedFile ?? this.selectedFile!, this.category).subscribe({
+      next: () => {
         this.uploadProgress = 100;
-        clearInterval(interval);
-        setTimeout(() => {
-          this.isUploading = false;
-          this.snackBar.open('Upload complete!', 'OK', { duration: 3000 });
-        }, 500);
+        this.isUploading = false;
+        this.snackBar.open('Upload complete. The file is now in the media library.', 'OK', { duration: 3000 });
+        this.cancelUpload();
+      },
+      error: () => {
+        this.isUploading = false;
+        this.uploadProgress = 0;
+        this.snackBar.open('Upload failed.', 'OK', { duration: 3000 });
       }
-    }, 200);
+    });
   }
 
   cancelUpload() {

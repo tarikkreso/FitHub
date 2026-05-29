@@ -1,4 +1,8 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.myapp.com' // actual production route
+  apiUrl: 'https://api.myapp.com',
+  stripePublishableKey: '',
+  recaptchaSiteKey: '',
+  googleClientId: '',
+  facebookAppId: ''
 };

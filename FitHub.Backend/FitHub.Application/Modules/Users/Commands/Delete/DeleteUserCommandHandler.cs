@@ -1,4 +1,4 @@
-﻿using FitHub.Application.Modules.Catalog.ProductCategories.Commands.Delete;
+using FitHub.Application.Modules.Catalog.ProductCategories.Commands.Delete;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,14 +14,14 @@ namespace FitHub.Application.Modules.Users.Commands.Delete
         public async Task<Unit> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
         {
             if (appCurrentUser.UserId is null)
-                throw new MarketBusinessRuleException("123", "Not authenticated.");
+                throw new MarketUnauthorizedException("Authentication is required.");
 
             bool isSelfDelete = appCurrentUser.UserId == request.Id;
             
             bool isAdmin = appCurrentUser.RoleId == 3; if (!isSelfDelete && !isAdmin)
             {
                 
-                throw new UnauthorizedAccessException("Nemate dozvolu za brisanje ovog naloga.");
+                throw new MarketUnauthorizedException("You do not have permission to delete this account.");
             }
 
             var user = await context.Users

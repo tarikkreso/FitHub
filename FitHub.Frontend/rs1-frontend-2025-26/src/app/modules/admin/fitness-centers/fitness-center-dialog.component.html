@@ -1,0 +1,61 @@
+<header class="dialog-header">
+  <div>
+    <p class="eyebrow">{{ data.center ? 'Fitness center' : 'New fitness center' }}</p>
+    <h2>{{ data.center?.name || 'Add Center' }}</h2>
+  </div>
+  <button mat-icon-button type="button" (click)="close()" aria-label="Close dialog">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  <section class="summary-grid" *ngIf="data.center && !editMode">
+    <div>
+      <span>ID</span>
+      <strong>#{{ data.center.id }}</strong>
+    </div>
+    <div>
+      <span>Name</span>
+      <strong>{{ data.center.name }}</strong>
+    </div>
+    <div>
+      <span>Location</span>
+      <strong>{{ data.center.location || '-' }}</strong>
+    </div>
+    <div>
+      <span>Capacity</span>
+      <strong>{{ data.center.capacity || '-' }}</strong>
+    </div>
+  </section>
+
+  <form class="edit-form" [formGroup]="form" *ngIf="editMode">
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" />
+      <mat-error *ngIf="form.controls.name.hasError('required')">Name is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Location</mat-label>
+      <input matInput formControlName="location" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Capacity</mat-label>
+      <input matInput type="number" formControlName="capacity" />
+      <mat-error *ngIf="form.controls.capacity.hasError('min')">Capacity must be greater than 0.</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="close()">Close</button>
+  <button mat-flat-button color="primary" type="button" *ngIf="data.center && !editMode" (click)="editMode = true">
+    <mat-icon>edit</mat-icon>
+    Edit
+  </button>
+  <button mat-flat-button color="primary" type="button" *ngIf="editMode" (click)="save()">
+    <mat-icon>save</mat-icon>
+    {{ data.center ? 'Save' : 'Create' }}
+  </button>
+</mat-dialog-actions>

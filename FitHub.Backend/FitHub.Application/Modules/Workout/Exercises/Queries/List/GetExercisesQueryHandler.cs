@@ -8,7 +8,10 @@ namespace FitHub.Application.Modules.Workout.Exercises.Queries.List
 
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
-                query = query.Where(e => e.Title.Contains(request.Search) || (e.Description != null && e.Description.Contains(request.Search)));
+                var pattern = SearchPattern.Contains(request.Search);
+                query = query.Where(e =>
+                    EF.Functions.Like(e.Title, pattern, @"\") ||
+                    (e.Description != null && EF.Functions.Like(e.Description, pattern, @"\")));
             }
 
             if (request.CenterID.HasValue)

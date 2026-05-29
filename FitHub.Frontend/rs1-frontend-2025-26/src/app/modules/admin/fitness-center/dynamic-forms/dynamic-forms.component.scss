@@ -20,6 +20,7 @@ $text-muted: #888;
     border: 1px solid $border;
     border-radius: 10px;
     padding: 24px;
+    margin-bottom: 18px;
 
     .form-section {
       padding: 16px 0;
@@ -30,12 +31,46 @@ $text-muted: #888;
     mat-divider { background-color: $border; margin: 8px 0; }
     .full-width { width: 100%; }
 
+    .definition-description {
+      color: $text-muted;
+      margin: 0;
+      font-size: 13px;
+    }
+
     .actions {
       display: flex;
       justify-content: flex-end;
       margin-top: 16px;
       button { height: 44px; padding: 0 28px; border-radius: 8px; font-weight: 600; background: $orange !important; color: #fff !important; }
     }
+  }
+
+  .submission-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid $border;
+
+    &:last-child { border-bottom: 0; }
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    strong { color: $text; }
+    span, small { color: $text-muted; }
+  }
+
+  .error-state {
+    color: #ef4444;
+    background: rgba(#ef4444, 0.1);
+    border: 1px solid rgba(#ef4444, 0.25);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
   }
 }
 

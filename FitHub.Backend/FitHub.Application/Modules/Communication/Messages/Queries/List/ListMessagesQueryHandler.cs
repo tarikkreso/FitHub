@@ -6,13 +6,13 @@ public sealed class ListMessagesQueryHandler(IAppDbContext ctx, IAppCurrentUser 
     public async Task<IReadOnlyList<MessageDto>> Handle(ListMessagesQuery request, CancellationToken ct)
     {
         if (currentUser.UserId is null)
-            throw new UnauthorizedAccessException("Niste prijavljeni.");
+            throw new MarketUnauthorizedException("Authentication is required.");
 
         var userId = currentUser.UserId.Value;
         var isAdmin = currentUser.RoleId == 3;
         var canAccess = isAdmin || await ctx.ChatsUsers.AnyAsync(x => x.ChatID == request.ChatId && x.UserID == userId && !x.IsDeleted, ct);
         if (!canAccess)
-            throw new UnauthorizedAccessException("Nemate pristup ovom razgovoru.");
+            throw new MarketUnauthorizedException("You do not have access to this chat.");
 
         return await ctx.Messages
             .AsNoTracking()

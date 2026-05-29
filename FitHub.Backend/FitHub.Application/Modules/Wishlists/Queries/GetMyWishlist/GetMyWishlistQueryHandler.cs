@@ -1,4 +1,4 @@
-﻿using FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
+using FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +12,7 @@ namespace FitHub.Application.Modules.Wishlists.Queries.GetMyWishlist
     {
         public async Task<PageResult<GetMyWishlistQueryDto>> Handle(GetMyWishlistQuery request, CancellationToken cancellationToken)
         {
-            var userId = user.UserId ?? throw new UnauthorizedAccessException("Please sign in.");
+            var userId = user.UserId ?? throw new MarketUnauthorizedException("Authentication is required.");
 
             var query = ctx.WishListItems
                 .AsNoTracking()

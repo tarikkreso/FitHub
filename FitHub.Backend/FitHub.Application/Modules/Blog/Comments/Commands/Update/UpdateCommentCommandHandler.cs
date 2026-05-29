@@ -15,9 +15,9 @@ public sealed class UpdateCommentCommandHandler(IAppDbContext ctx, TimeProvider 
             throw new MarketNotFoundException($"Comment (ID={request.Id}) doesn't exist.");
 
         if (currentUser.UserId is null)
-            throw new UnauthorizedAccessException("Niste prijavljeni.");
+            throw new MarketUnauthorizedException("Authentication is required.");
         if (currentUser.RoleId != 3 && entity.UserID != currentUser.UserId.Value)
-            throw new UnauthorizedAccessException("Nemate pravo urediti ovaj komentar.");
+            throw new MarketUnauthorizedException("You cannot edit this comment.");
 
         var content = request.Content?.Trim();
         if (string.IsNullOrWhiteSpace(content))

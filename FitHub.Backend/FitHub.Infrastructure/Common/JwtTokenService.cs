@@ -1,5 +1,4 @@
 ﻿using FitHub.Application.Abstractions;
-using FitHub.Domain.Entities.Identity; // Pretpostavljam da ti treba za Users entitet
 using FitHub.Shared.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -28,7 +27,6 @@ public sealed class JwtTokenService : IJwtTokenService
         var accessExpires = nowInstant.AddMinutes(_jwt.AccessTokenMinutes).UtcDateTime;
         var refreshExpires = nowInstant.AddDays(_jwt.RefreshTokenDays).UtcDateTime;
 
-        // 1. MAPIRANJE ULOGA (RoleID 3 = Admin, 2 = Manager, 1 = Employee)
         bool isAdmin = user.RoleID == 3; 
         bool isManager = user.RoleID == 2;
         bool isEmployee = user.RoleID == 1;
@@ -42,8 +40,9 @@ public sealed class JwtTokenService : IJwtTokenService
             new(ClaimTypes.Email, user.Email ?? ""),
             new("CenterId", user.CenterID.ToString() ?? ""),
             new("RoleId", user.RoleID.ToString()),
+            new("TokenVersion", (user.TokenVersion ?? 0).ToString()),
+            new("ver", (user.TokenVersion ?? 0).ToString()),
             
-            // 2. CUSTOM CLAIM-OVI ZA FRONTEND (Angular facade)
             new("is_admin",    isAdmin.ToString().ToLowerInvariant()),
             new("is_manager",  isManager.ToString().ToLowerInvariant()),
             new("is_employee", isEmployee.ToString().ToLowerInvariant()),
@@ -53,7 +52,6 @@ public sealed class JwtTokenService : IJwtTokenService
             new(JwtRegisteredClaimNames.Aud, _jwt.Audience)
         };
 
-        // 3. STANDARDNI CLAIM-OVI ZA BACKEND ([Authorize(Roles = "Admin")])
         if (isAdmin) claims.Add(new Claim(ClaimTypes.Role, "Admin"));
         if (isManager) claims.Add(new Claim(ClaimTypes.Role, "Manager"));
         if (isEmployee) claims.Add(new Claim(ClaimTypes.Role, "Employee"));

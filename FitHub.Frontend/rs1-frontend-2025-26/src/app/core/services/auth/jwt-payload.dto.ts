@@ -5,7 +5,8 @@ export interface JwtPayloadDto {
   is_admin: string;
   is_manager: string;
   is_employee: string;
-  ver: string;
+  ver?: string;
+  TokenVersion?: string;
   iat: number;
   exp: number;
   aud: string;

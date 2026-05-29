@@ -1,4 +1,8 @@
 export const environment = {
-  production: false,     // staging is usually not "production"
-  apiUrl: 'https://staging.api.myapp.com'
+  production: false,
+  apiUrl: 'https://staging.api.myapp.com',
+  stripePublishableKey: '',
+  recaptchaSiteKey: '',
+  googleClientId: '',
+  facebookAppId: ''
 };

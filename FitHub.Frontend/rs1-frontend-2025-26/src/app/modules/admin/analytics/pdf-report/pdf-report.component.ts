@@ -38,7 +38,9 @@ export class PdfReportComponent {
       reportType,
       startDate,
       endDate,
-      userId: reportType === 'sales' && specificId ? Number(specificId) : null,
+      userId: (reportType === 'sales' || reportType === 'users')
+        ? specificId ? Number(specificId) : null
+        : null,
       fitnessPlanId: reportType === 'plans' && specificId ? Number(specificId) : null,
     }).subscribe({
       next: (report) => this.buildPdf(report),

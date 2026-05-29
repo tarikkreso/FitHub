@@ -21,6 +21,6 @@ public sealed class GetProductByIdQueryHandler(IAppDbContext ctx)
             })
             .FirstOrDefaultAsync(ct);
 
-        return product ?? throw new KeyNotFoundException($"Product with ID {request.Id} was not found.");
+        return product ?? throw new MarketNotFoundException($"Product with ID {request.Id} was not found.");
     }
 }
