@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Formats.Asn1;
 using System.Linq;
@@ -13,18 +13,18 @@ namespace FitHub.Application.Modules.Cart.Commands.DeleteFromCart
         {
             var userID=user.UserId;
 
-            var cart = ctx.Carts
+            var cart = await ctx.Carts
                 .Where(x => x.UserID == userID && !x.IsDeleted)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (cart is null)
             {
                 throw new MarketNotFoundException("Cart not found for the current user.");
             }
 
-            var cartItem = ctx.CartItems
+            var cartItem = await ctx.CartItems
                 .Where(x => x.CartItemID == request.CartItemID && !x.IsDeleted && x.CartID == cart.CartID)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (cartItem is null)
             {

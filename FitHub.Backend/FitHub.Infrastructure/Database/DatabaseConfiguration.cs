@@ -1,4 +1,4 @@
-﻿using FitHub.Domain.Common;
+using FitHub.Domain.Common;
 using FitHub.Domain.Entities.Audit;
 using FitHub.Domain.Entities.Blog;
 using FitHub.Domain.Entities.Store;
@@ -124,13 +124,14 @@ public partial class DatabaseContext
 
     private void ApplyGlobalFielters(ModelBuilder modelBuilder)
     {
-        // Apply a global filter to all entities inheriting from BaseEntity
+        // Apply a global filter to all entities containing IsDeleted property
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
-            if (typeof(BaseEntity).IsAssignableFrom(entityType.ClrType))
+            var isDeletedProp = entityType.ClrType.GetProperty("IsDeleted");
+            if (isDeletedProp != null && isDeletedProp.PropertyType == typeof(bool))
             {
                 var parameter = Expression.Parameter(entityType.ClrType, "e");
-                var prop = Expression.Property(parameter, nameof(BaseEntity.IsDeleted));
+                var prop = Expression.Property(parameter, isDeletedProp);
                 var compare = Expression.Equal(prop, Expression.Constant(false));
                 var lambda = Expression.Lambda(compare, parameter);
 
