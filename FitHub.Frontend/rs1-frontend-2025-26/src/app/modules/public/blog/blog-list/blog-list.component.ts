@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { Subject, Subscription, of } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError } from 'rxjs/operators';
+import { environment } from '../../../../../environments/environment';
 
 export interface CategoryFilter {
   id: number | null;
@@ -23,6 +24,8 @@ export type SortOption = 'newest' | 'oldest' | 'title-asc' | 'title-desc';
 export class BlogListComponent
   extends BaseListPagedComponent<BlogPostListItemDto, ListBlogPostsRequest>
   implements OnInit, OnDestroy {
+
+  readonly fallbackImageUrl = '/images/findyourfit.jpg';
 
   private api = inject(BlogPostsApiService);
   private router = inject(Router);
@@ -157,5 +160,30 @@ export class BlogListComponent
       month: 'long',
       day: 'numeric'
     });
+  }
+
+  getPostImageUrl(post: BlogPostListItemDto): string {
+    return this.resolveImageUrl(post.imageUrl);
+  }
+
+  onImageError(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    image.src = this.fallbackImageUrl;
+  }
+
+  private resolveImageUrl(imageUrl?: string | null): string {
+    if (!imageUrl?.trim()) {
+      return this.fallbackImageUrl;
+    }
+
+    if (/^(https?:)?\/\//i.test(imageUrl) || imageUrl.startsWith('data:')) {
+      return imageUrl;
+    }
+
+    if (imageUrl.startsWith('/')) {
+      return `${environment.apiUrl}${imageUrl}`;
+    }
+
+    return `${environment.apiUrl}/${imageUrl}`;
   }
 }

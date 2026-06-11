@@ -2,12 +2,14 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable, of } from 'rxjs';
-import { catchError, map, startWith } from 'rxjs/operators';
+import { catchError, debounceTime, startWith, switchMap } from 'rxjs/operators';
 import {
   DynamicFormDefinitionDto,
   DynamicFormFieldDto,
+  DynamicFormSubmissionDto,
   DynamicFormSummaryDto,
-  DynamicFormsApiService
+  DynamicFormsApiService,
+  ListDynamicFormSubmissionsRequest
 } from '../../../../api-services/admin/dynamic-forms-api.service';
 
 @Component({
@@ -29,8 +31,9 @@ export class DynamicFormsComponent implements OnInit {
   availableForms: DynamicFormSummaryDto[] = [];
   currentDefinition: DynamicFormDefinitionDto | null = null;
   filteredOptions: Record<string, Observable<string[]>> = {};
-  savedSubmissions: Array<{ formType: string; summary: string; submittedAt: Date }> = [];
+  savedSubmissions: DynamicFormSubmissionDto[] = [];
   isLoading = false;
+  isSaving = false;
   errorMessage = '';
 
   ngOnInit(): void {
@@ -63,6 +66,7 @@ export class DynamicFormsComponent implements OnInit {
         this.currentDefinition = definition;
         this.dynamicForm = this.buildForm(definition);
         this.configureAutocomplete(definition);
+        this.loadSubmissions(definition.key);
         this.isLoading = false;
       },
       error: () => {
@@ -86,18 +90,20 @@ export class DynamicFormsComponent implements OnInit {
     }
 
     const value = this.dynamicForm.value;
-    const summary = [value.firstName, value.lastName, value.email]
-      .filter(Boolean)
-      .join(' ');
+    this.isSaving = true;
 
-    this.savedSubmissions.unshift({
-      formType: this.currentDefinition.title,
-      summary: summary || this.currentDefinition.title,
-      submittedAt: new Date()
+    this.dynamicFormsApi.submit(this.currentDefinition.key, { values: value }).subscribe({
+      next: () => {
+        this.isSaving = false;
+        this.snackBar.open('Server-driven form submission saved.', 'OK', { duration: 3000 });
+        this.dynamicForm.reset();
+        this.loadSubmissions(this.currentDefinition!.key);
+      },
+      error: () => {
+        this.isSaving = false;
+        this.snackBar.open('Form submission failed validation on the server.', 'OK', { duration: 4000 });
+      }
     });
-
-    this.snackBar.open('Server-driven form submission saved.', 'OK', { duration: 3000 });
-    this.dynamicForm.reset();
   }
 
   private buildForm(definition: DynamicFormDefinitionDto): FormGroup {
@@ -123,8 +129,30 @@ export class DynamicFormsComponent implements OnInit {
       const options = field.options ?? [];
       this.filteredOptions[field.name] = this.dynamicForm.get(field.name)!.valueChanges.pipe(
         startWith(''),
-        map(value => options.filter(option => option.toLowerCase().includes((value || '').toLowerCase())))
+        debounceTime(250),
+        switchMap(value => {
+          const term = (value || '').trim();
+
+          if (field.autocompleteSource) {
+            return this.dynamicFormsApi.searchOptions(field.autocompleteSource, term).pipe(
+              catchError(() => of([]))
+            );
+          }
+
+          return of(options.filter(option => option.toLowerCase().includes(term.toLowerCase())));
+        })
       );
     }
+  }
+
+  private loadSubmissions(key: string): void {
+    const request = new ListDynamicFormSubmissionsRequest();
+    request.paging.pageSize = 5;
+
+    this.dynamicFormsApi.listSubmissions(key, request).pipe(
+      catchError(() => of({ items: [], total: 0 } as any))
+    ).subscribe(response => {
+      this.savedSubmissions = response.items ?? [];
+    });
   }
 }

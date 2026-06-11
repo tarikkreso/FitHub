@@ -44,8 +44,8 @@ export class LoginComponent extends BaseComponent {
         // Call facade with object
         this.auth.externalLogin(command).subscribe({
           next: () => {
-            
-            this.router.navigate(['/programs']);
+            const target = this.currentUser.getDefaultRoute();
+            this.router.navigate([target]);
           },
           error: (err) => {
             this.toaster.error('Login failed:', err);

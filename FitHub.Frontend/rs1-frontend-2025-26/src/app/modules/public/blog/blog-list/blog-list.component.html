@@ -66,7 +66,7 @@
     <div class="blog-grid" *ngIf="!isLoading && !errorMessage">
       <div class="blog-card" *ngFor="let post of items" (click)="onViewPost(post)">
         <div class="card-image">
-          <img src="/images/blog-placeholder.jpg" alt="{{ post.title }}">
+          <img [src]="getPostImageUrl(post)" [alt]="post.title" (error)="onImageError($event)">
           <span class="card-category">{{ post.categoryTitle }}</span>
         </div>
         <div class="card-content">

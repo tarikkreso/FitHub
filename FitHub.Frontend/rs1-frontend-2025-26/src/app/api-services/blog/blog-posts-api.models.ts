@@ -21,6 +21,7 @@ export interface BlogPostListItemDto {
   id: number;
   title: string;
   contentPreview?: string | null;
+  imageUrl?: string | null;
   categoryId: number;
   categoryTitle: string;
   userId: number;
@@ -36,6 +37,7 @@ export interface GetBlogPostByIdQueryDto {
   id: number;
   title: string;
   content?: string | null;
+  imageUrl?: string | null;
   categoryId: number;
   categoryTitle: string;
   userId: number;

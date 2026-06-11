@@ -10,6 +10,7 @@ import { AuthFacadeService } from '../../../../core/services/auth/auth-facade.se
 import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
 import { DialogButton } from '../../../shared/models/dialog-config.model';
 import { ToasterService } from '../../../../core/services/toaster.service';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-blog-detail',
@@ -28,6 +29,7 @@ export class BlogDetailComponent implements OnInit {
   private toaster = inject(ToasterService);
 
   post: GetBlogPostByIdQueryDto | null = null;
+  readonly fallbackImageUrl = '/images/findyourfit.jpg';
   comments: CommentListItemDto[] = [];
   reactionSummary: ReactionSummaryDto | null = null;
 
@@ -172,6 +174,31 @@ export class BlogDetailComponent implements OnInit {
 
   getReactionCount(type: string): number {
     return this.reactionSummary?.byType[type] || 0;
+  }
+
+  getPostImageUrl(): string {
+    return this.resolveImageUrl(this.post?.imageUrl);
+  }
+
+  onImageError(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    image.src = this.fallbackImageUrl;
+  }
+
+  private resolveImageUrl(imageUrl?: string | null): string {
+    if (!imageUrl?.trim()) {
+      return this.fallbackImageUrl;
+    }
+
+    if (/^(https?:)?\/\//i.test(imageUrl) || imageUrl.startsWith('data:')) {
+      return imageUrl;
+    }
+
+    if (imageUrl.startsWith('/')) {
+      return `${environment.apiUrl}${imageUrl}`;
+    }
+
+    return `${environment.apiUrl}/${imageUrl}`;
   }
 
   // === Comment Edit/Delete ===

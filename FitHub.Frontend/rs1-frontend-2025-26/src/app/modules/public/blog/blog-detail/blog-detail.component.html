@@ -47,7 +47,7 @@
 
       <!-- Article Image -->
       <div class="article-image">
-        <img src="/images/blog-placeholder.jpg" alt="{{ post.title }}">
+        <img [src]="getPostImageUrl()" [alt]="post.title" (error)="onImageError($event)">
       </div>
 
       <!-- Article Body -->

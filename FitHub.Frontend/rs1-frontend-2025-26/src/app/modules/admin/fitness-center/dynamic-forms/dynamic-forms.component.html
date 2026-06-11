@@ -47,6 +47,9 @@
                 </mat-option>
               </mat-autocomplete>
               <mat-icon matSuffix>location_city</mat-icon>
+              <mat-error *ngIf="dynamicForm.get(field.name)?.hasError('required')">{{ field.label }} is required.</mat-error>
+              <mat-error *ngIf="dynamicForm.get(field.name)?.hasError('minlength')">Value is too short.</mat-error>
+              <mat-error *ngIf="dynamicForm.get(field.name)?.hasError('maxlength')">Value is too long.</mat-error>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="full-width" *ngIf="field.type === 'select'">
@@ -68,8 +71,8 @@
         </div>
 
         <div class="actions">
-          <button mat-raised-button color="primary" type="submit" [disabled]="dynamicForm.invalid">
-            Save Data
+          <button mat-raised-button color="primary" type="submit" [disabled]="dynamicForm.invalid || isSaving">
+            {{ isSaving ? 'Saving...' : 'Save Data' }}
           </button>
         </div>
       </form>
@@ -79,13 +82,13 @@
   <mat-card class="form-card submissions-card" *ngIf="savedSubmissions.length > 0">
     <mat-card-content>
       <div class="form-section">
-        <h3>Recent Submissions</h3>
+        <h3>Recent Submissions From Database</h3>
         <div class="submission-row" *ngFor="let item of savedSubmissions">
           <div>
             <strong>{{ item.summary }}</strong>
-            <span>{{ item.formType }}</span>
+            <span>{{ item.submittedBy }}</span>
           </div>
-          <small>{{ item.submittedAt | date:'short':'':'bs-BA' }}</small>
+          <small>{{ item.createdAtUtc | date:'short':'':'bs-BA' }}</small>
         </div>
       </div>
     </mat-card-content>

@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { buildHttpParams } from '../../core/models/build-http-params';
+import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
+import { PageResult } from '../../core/models/paging/page-result';
 
 export interface DynamicFormSummaryDto {
   key: string;
@@ -25,6 +28,23 @@ export interface DynamicFormFieldDto {
   optionValues?: string[] | null;
   minLength?: number | null;
   maxLength?: number | null;
+  autocompleteSource?: string | null;
+}
+
+export interface SubmitDynamicFormCommand {
+  values: Record<string, string | null>;
+}
+
+export interface DynamicFormSubmissionDto {
+  id: number;
+  formKey: string;
+  summary: string;
+  values: Record<string, string | null>;
+  submittedBy: string;
+  createdAtUtc: string;
+}
+
+export class ListDynamicFormSubmissionsRequest extends BasePagedQuery {
 }
 
 @Injectable({ providedIn: 'root' })
@@ -38,5 +58,25 @@ export class DynamicFormsApiService {
 
   get(key: string): Observable<DynamicFormDefinitionDto> {
     return this.http.get<DynamicFormDefinitionDto>(`${this.baseUrl}/${key}`);
+  }
+
+  searchOptions(source: string, search?: string | null): Observable<string[]> {
+    const params = search ? { search } : undefined;
+    return this.http.get<string[]>(`${this.baseUrl}/options/${source}`, { params });
+  }
+
+  submit(key: string, payload: SubmitDynamicFormCommand): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(`${this.baseUrl}/${key}/submissions`, payload);
+  }
+
+  listSubmissions(
+    key: string,
+    request?: ListDynamicFormSubmissionsRequest
+  ): Observable<PageResult<DynamicFormSubmissionDto>> {
+    const params = request ? buildHttpParams(request as any) : undefined;
+    return this.http.get<PageResult<DynamicFormSubmissionDto>>(
+      `${this.baseUrl}/${key}/submissions`,
+      { params }
+    );
   }
 }
