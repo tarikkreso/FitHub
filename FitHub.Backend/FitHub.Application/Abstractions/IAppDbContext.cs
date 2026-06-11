@@ -1,5 +1,6 @@
 ﻿
 using FitHub.Application.Abstractions;
+using FitHub.Domain.Entities.Admin;
 using FitHub.Domain.Entities.Audit;
 using FitHub.Domain.Entities.Blog;
 using FitHub.Domain.Entities.Communication;
@@ -25,6 +26,7 @@ public interface IAppDbContext
     public DbSet<Notifications> Notifications { get; }
 
     public DbSet<AuditLog> AuditLog { get; }
+    public DbSet<DynamicFormSubmission> DynamicFormSubmissions { get; }
     public DbSet<FitnessCenters> FitnessCenters { get; }
     public DbSet<Roles> Roles { get; }
     public DbSet<UserBadges> UserBadges { get; }

@@ -1,5 +1,6 @@
 ﻿
 using FitHub.Application.Abstractions;
+using FitHub.Domain.Entities.Admin;
 using FitHub.Domain.Entities.Audit;
 using FitHub.Domain.Entities.Blog;
 using FitHub.Domain.Entities.Communication;
@@ -25,6 +26,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<Notifications> Notifications => Set<Notifications>();
 
     public DbSet<AuditLog> AuditLog => Set<AuditLog>();
+    public DbSet<DynamicFormSubmission> DynamicFormSubmissions => Set<DynamicFormSubmission>();
     public DbSet<FitnessCenters> FitnessCenters => Set<FitnessCenters>();
     public DbSet<Roles> Roles => Set<Roles>();
     public DbSet<UserBadges> UserBadges => Set<UserBadges>();

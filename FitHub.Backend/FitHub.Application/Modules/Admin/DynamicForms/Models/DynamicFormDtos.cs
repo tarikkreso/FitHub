@@ -16,4 +16,13 @@ public sealed record DynamicFormFieldDto(
     IReadOnlyList<string>? Options = null,
     IReadOnlyList<string>? OptionValues = null,
     int? MinLength = null,
-    int? MaxLength = null);
+    int? MaxLength = null,
+    string? AutocompleteSource = null);
+
+public sealed record DynamicFormSubmissionDto(
+    int Id,
+    string FormKey,
+    string Summary,
+    IReadOnlyDictionary<string, string?> Values,
+    string SubmittedBy,
+    DateTime CreatedAtUtc);

@@ -12,7 +12,8 @@ public static class DynamicFormCatalog
             "Manage core fitness center data.",
             [
                 new("name", "Name", "text", true, MinLength: 2, MaxLength: 120),
-                new("location", "Location", "text", true, MinLength: 2, MaxLength: 180),
+                new("city", "City", "autocomplete", true, MinLength: 2, MaxLength: 80, AutocompleteSource: "cities"),
+                new("location", "Address", "text", true, MinLength: 2, MaxLength: 180),
                 new("phoneNumber", "Phone number", "text", false, MaxLength: 30),
                 new("email", "Email", "email", false, MaxLength: 180)
             ]),

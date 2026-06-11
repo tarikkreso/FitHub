@@ -22,6 +22,49 @@ namespace FitHub.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("FitHub.Domain.Entities.Admin.DynamicFormSubmission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FormKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SubmittedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubmittedByUserId");
+
+                    b.HasIndex("FormKey", "CreatedAtUtc");
+
+                    b.ToTable("DynamicFormSubmissions", (string)null);
+                });
+
             modelBuilder.Entity("FitHub.Domain.Entities.Audit.AuditLog", b =>
                 {
                     b.Property<int>("LogID")
@@ -1163,6 +1206,17 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasIndex("UserID");
 
                     b.ToTable("Workouts");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Admin.DynamicFormSubmission", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "SubmittedByUser")
+                        .WithMany()
+                        .HasForeignKey("SubmittedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("SubmittedByUser");
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Audit.AuditLog", b =>
