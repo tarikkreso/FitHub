@@ -1,10 +1,14 @@
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { FormBuilder } from '@angular/forms';
 import {
     ListBlogPostsRequest,
-    BlogPostListItemDto
+    BlogPostListItemDto,
+    BlogCategoryDto
 } from '../../../../api-services/blog/blog-posts-api.models';
 import { BlogPostsApiService } from '../../../../api-services/blog/blog-posts-api.service';
+import { UsersApiService } from '../../../../api-services/users/users-api.service';
+import { ListUsersRequest } from '../../../../api-services/users/users-api.models';
 import { BaseListPagedComponent } from '../../../../core/components/base-classes/base-list-paged-component';
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
@@ -26,6 +30,19 @@ export class AdminBlogPostsComponent
     private router = inject(Router);
     private toaster = inject(ToasterService);
     private dialogHelper = inject(DialogHelperService);
+    private fb = inject(FormBuilder);
+    private usersApi = inject(UsersApiService);
+
+    categories: BlogCategoryDto[] = [];
+    authors: { id: number; name: string }[] = [];
+
+    filterForm = this.fb.group({
+        search: [''],
+        categoryId: [null as number | null],
+        userId: [null as number | null],
+        createdFrom: [null as Date | null],
+        createdTo: [null as Date | null],
+    });
 
     displayedColumns: string[] = [
         'title',
@@ -48,6 +65,56 @@ export class AdminBlogPostsComponent
     ngOnInit(): void {
         this.initList();
         this.setupAutocomplete();
+        this.loadCategories();
+        this.loadAuthors();
+    }
+
+    private loadCategories(): void {
+        this.api.categories().subscribe({
+            next: (categories) => this.categories = categories,
+            error: (err) => console.error('Load blog categories error:', err)
+        });
+    }
+
+    /** Admins (role 3) are the users who author posts. */
+    private loadAuthors(): void {
+        const request = new ListUsersRequest();
+        request.roleId = 3;
+        request.paging.pageSize = 100;
+
+        this.usersApi.list(request).subscribe({
+            next: (response) => {
+                this.authors = (response.items ?? []).map(user => ({
+                    id: user.id,
+                    name: `${user.name} ${user.surname}`.trim()
+                }));
+            },
+            error: (err) => console.error('Load authors error:', err)
+        });
+    }
+
+    /** Copies the filter form into the request and reloads from the first page. */
+    applyFilters(): void {
+        const value = this.filterForm.getRawValue();
+        this.request.search = value.search?.trim() || null;
+        this.request.categoryId = value.categoryId ?? null;
+        this.request.userId = value.userId ?? null;
+        this.request.createdFrom = value.createdFrom ?? null;
+        this.request.createdTo = value.createdTo ?? null;
+
+        this.request.paging.page = 1;
+        this.loadPagedData();
+    }
+
+    resetFilters(): void {
+        this.filterForm.reset({
+            search: '',
+            categoryId: null,
+            userId: null,
+            createdFrom: null,
+            createdTo: null,
+        });
+        this.applyFilters();
     }
 
     ngOnDestroy(): void {
@@ -79,9 +146,8 @@ export class AdminBlogPostsComponent
     }
 
     onSuggestionSelected(title: string): void {
-        this.request.search = title;
-        this.request.paging.page = 1;
-        this.loadPagedData();
+        this.filterForm.patchValue({ search: title });
+        this.applyFilters();
     }
 
     protected loadPagedData(): void {

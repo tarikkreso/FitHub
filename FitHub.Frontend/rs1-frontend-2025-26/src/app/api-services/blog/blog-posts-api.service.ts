@@ -7,7 +7,8 @@ import {
   ListBlogPostsResponse,
   GetBlogPostByIdQueryDto,
   CreateBlogPostCommand,
-  UpdateBlogPostCommand
+  UpdateBlogPostCommand,
+  BlogCategoryDto
 } from './blog-posts-api.models';
 import { buildHttpParams } from '../../core/models/build-http-params';
 
@@ -25,6 +26,14 @@ export class BlogPostsApiService {
   list(request?: ListBlogPostsRequest): Observable<ListBlogPostsResponse> {
     const params = request ? buildHttpParams(request as any) : undefined;
     return this.http.get<ListBlogPostsResponse>(this.baseUrl, { params });
+  }
+
+  /**
+   * GET /BlogPosts/categories
+   * Category lookup for post forms and the admin list filter.
+   */
+  categories(): Observable<BlogCategoryDto[]> {
+    return this.http.get<BlogCategoryDto[]>(`${this.baseUrl}/categories`);
   }
 
   /**

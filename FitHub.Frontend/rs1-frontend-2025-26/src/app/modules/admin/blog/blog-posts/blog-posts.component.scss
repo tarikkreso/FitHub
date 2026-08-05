@@ -72,6 +72,34 @@ $success: #4caf50;
   }
 }
 
+// Filters
+.filter-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  align-items: start;
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 12px;
+  padding: 20px 24px 8px;
+  margin-bottom: 24px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  // Line the buttons up with the inputs rather than the form-field labels.
+  padding-top: 8px;
+}
+
+@media (max-width: 800px) {
+  .filter-actions {
+    padding-top: 0;
+    padding-bottom: 12px;
+  }
+}
+
 // Loading
 .loading {
   display: flex;

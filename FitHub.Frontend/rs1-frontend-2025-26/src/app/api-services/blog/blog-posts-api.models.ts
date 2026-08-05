@@ -8,9 +8,24 @@ import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
  * Corresponds to: ListBlogPostsQuery.cs
  */
 export class ListBlogPostsRequest extends BasePagedQuery {
+  /** Free-text match over title and content. */
   search?: string | null;
   categoryId?: number | null;
+  /** Filter by author. */
   userId?: number | null;
+  /** Only posts created on or after this date (inclusive). */
+  createdFrom?: Date | null;
+  /** Only posts created on or before this date (inclusive, whole day). */
+  createdTo?: Date | null;
+}
+
+/**
+ * Response item for GET /BlogPosts/categories
+ * Corresponds to: BlogCategoryDto.cs
+ */
+export interface BlogCategoryDto {
+  id: number;
+  title: string;
 }
 
 /**

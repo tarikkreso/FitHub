@@ -2,14 +2,9 @@ import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BlogPostFormService } from '../services/blog-post-form.service';
 import { BaseFormComponent } from '../../../../core/components/base-classes/base-form-component';
-import { GetBlogPostByIdQueryDto, UpdateBlogPostCommand } from '../../../../api-services/blog/blog-posts-api.models';
+import { BlogCategoryDto, GetBlogPostByIdQueryDto, UpdateBlogPostCommand } from '../../../../api-services/blog/blog-posts-api.models';
 import { BlogPostsApiService } from '../../../../api-services/blog/blog-posts-api.service';
 import { ToasterService } from '../../../../core/services/toaster.service';
-
-export interface BlogCategory {
-    id: number;
-    title: string;
-}
 
 @Component({
     selector: 'app-blog-posts-edit',
@@ -30,17 +25,22 @@ export class BlogPostsEditComponent
 
     postId!: number;
 
-    categories: BlogCategory[] = [
-        { id: 1, title: 'Fitness' },
-        { id: 2, title: 'Nutrition' },
-        { id: 3, title: 'Wellness' },
-        { id: 4, title: 'Motivation' },
-        { id: 5, title: 'Training Tips' }
-    ];
+    categories: BlogCategoryDto[] = [];
 
     ngOnInit(): void {
         this.postId = +this.route.snapshot.params['id'];
         this.initForm(true); // Edit mode
+        this.loadCategories();
+    }
+
+    private loadCategories(): void {
+        this.api.categories().subscribe({
+            next: (categories) => this.categories = categories,
+            error: (err) => {
+                this.toaster.error('Failed to load categories');
+                console.error('Load blog categories error:', err);
+            }
+        });
     }
 
     protected loadData(): void {

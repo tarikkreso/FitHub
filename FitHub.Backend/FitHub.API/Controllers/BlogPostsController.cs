@@ -3,6 +3,7 @@ using FitHub.Application.Modules.Blog.BlogPosts.Commands.Delete;
 using FitHub.Application.Modules.Blog.BlogPosts.Commands.Update;
 using FitHub.Application.Modules.Blog.BlogPosts.Queries.GetById;
 using FitHub.Application.Modules.Blog.BlogPosts.Queries.List;
+using FitHub.Application.Modules.Blog.Categories.Queries.List;
 using Microsoft.AspNetCore.Authorization;
 
 namespace FitHub.API.Controllers;
@@ -17,6 +18,14 @@ public sealed class BlogPostsController(ISender sender) : ControllerBase
     {
         var id = await sender.Send(command, ct);
         return CreatedAtAction(nameof(GetById), new { id }, new { id });
+    }
+
+    /// <summary>Category lookup for post forms and the admin list filter.</summary>
+    [AllowAnonymous]
+    [HttpGet("categories")]
+    public async Task<ActionResult<IReadOnlyList<BlogCategoryDto>>> Categories(CancellationToken ct)
+    {
+        return Ok(await sender.Send(new ListBlogCategoriesQuery(), ct));
     }
 
     [AllowAnonymous]
