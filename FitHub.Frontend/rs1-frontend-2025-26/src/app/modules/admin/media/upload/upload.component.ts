@@ -1,3 +1,4 @@
+import { HttpEventType } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import imageCompression from 'browser-image-compression';
@@ -80,14 +81,24 @@ export class UploadComponent {
   uploadFile() {
     if (!this.compressedFile && !this.selectedFile) return;
     this.isUploading = true;
-    this.uploadProgress = 30;
+    this.uploadProgress = 0;
 
     this.mediaApi.upload(this.compressedFile ?? this.selectedFile!, this.category).subscribe({
-      next: () => {
-        this.uploadProgress = 100;
-        this.isUploading = false;
-        this.snackBar.open('Upload complete. The file is now in the media library.', 'OK', { duration: 3000 });
-        this.cancelUpload();
+      next: (event) => {
+        if (event.type === HttpEventType.UploadProgress) {
+          // Real byte-level progress reported by the browser.
+          this.uploadProgress = event.total
+            ? Math.round((100 * event.loaded) / event.total)
+            : 0;
+          return;
+        }
+
+        if (event.type === HttpEventType.Response) {
+          this.uploadProgress = 100;
+          this.isUploading = false;
+          this.snackBar.open('Upload complete. The file is now in the media library.', 'OK', { duration: 3000 });
+          this.cancelUpload();
+        }
       },
       error: () => {
         this.isUploading = false;

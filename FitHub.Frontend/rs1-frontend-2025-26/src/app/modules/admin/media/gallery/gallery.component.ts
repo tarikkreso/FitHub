@@ -1,14 +1,15 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { HttpEventType } from '@angular/common/http';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import imageCompression from 'browser-image-compression';
-import { environment } from '../../../../../environments/environment';
 import { MediaAssetDto, MediaAssetsApiService } from '../../../../api-services/admin/media-assets-api.service';
 import { DialogButton } from '../../../shared/models/dialog-config.model';
 import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
 
 export interface MediaItem {
   id: string;
-  url: string;
+  /** Object URL of the authorized blob, or null while it is still loading. */
+  url: string | null;
   name: string;
   category: string;
   size: string;
@@ -23,10 +24,13 @@ export interface MediaItem {
   styleUrls: ['./gallery.component.scss'],
   standalone: false
 })
-export class GalleryComponent implements OnInit {
+export class GalleryComponent implements OnInit, OnDestroy {
   private snackBar = inject(MatSnackBar);
   private mediaApi = inject(MediaAssetsApiService);
   private dialog = inject(DialogHelperService);
+
+  /** Object URLs created for fetched blobs, revoked when no longer displayed. */
+  private objectUrls = new Map<string, string>();
 
   categories = ['All', 'Gym Tour', 'Equipment', 'Before/After', 'Promos', 'Video'];
   activeCategory = 'All';
@@ -53,10 +57,16 @@ export class GalleryComponent implements OnInit {
     this.loadItems();
   }
 
+  ngOnDestroy(): void {
+    this.objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    this.objectUrls.clear();
+  }
+
   private loadItems(): void {
     this.isLoading = true;
     this.mediaApi.list().subscribe({
       next: (items) => {
+        this.allItems.forEach((item) => this.revokeObjectUrl(item.id));
         this.allItems = items.map((x) => this.mapMediaItem(x));
         this.filterItems();
         this.isLoading = false;
@@ -141,15 +151,25 @@ export class GalleryComponent implements OnInit {
     }
 
     this.isUploading = true;
-    this.uploadProgress = 30;
+    this.uploadProgress = 0;
     this.mediaApi.upload(this.compressedFile ?? this.selectedFile, this.uploadCategory).subscribe({
-      next: (item) => {
-        this.uploadProgress = 100;
-        this.allItems.unshift(this.mapMediaItem(item));
-        this.filterItems();
-        this.clearUpload();
-        this.isUploading = false;
-        this.snackBar.open('File uploaded and added to library!', 'OK', { duration: 3000 });
+      next: (event) => {
+        if (event.type === HttpEventType.UploadProgress) {
+          // Real byte-level progress reported by the browser.
+          this.uploadProgress = event.total
+            ? Math.round((100 * event.loaded) / event.total)
+            : 0;
+          return;
+        }
+
+        if (event.type === HttpEventType.Response && event.body) {
+          this.uploadProgress = 100;
+          this.allItems.unshift(this.mapMediaItem(event.body));
+          this.filterItems();
+          this.clearUpload();
+          this.isUploading = false;
+          this.snackBar.open('File uploaded and added to library!', 'OK', { duration: 3000 });
+        }
       },
       error: () => {
         this.isUploading = false;
@@ -175,6 +195,7 @@ export class GalleryComponent implements OnInit {
 
       this.mediaApi.delete(item.id).subscribe({
         next: () => {
+          this.revokeObjectUrl(item.id);
           this.allItems = this.allItems.filter(i => i.id !== item.id);
           this.filterItems();
           this.snackBar.open('Item removed from library', 'OK', { duration: 2000 });
@@ -185,15 +206,42 @@ export class GalleryComponent implements OnInit {
   }
 
   private mapMediaItem(item: MediaAssetDto): MediaItem {
-    return {
+    const mapped: MediaItem = {
       id: item.id,
-      url: item.url.startsWith('http') ? item.url : `${environment.apiUrl}${item.url}`,
+      // Filled in by loadContent: the content route is Admin-only, so the bytes
+      // must be fetched through HttpClient (Bearer token) rather than a raw src URL.
+      url: null,
       name: item.fileName,
       category: item.category,
       size: this.formatSize(item.sizeBytes),
       type: item.contentType.startsWith('video/') ? 'video' : 'image',
       uploadedAt: new Date(item.uploadedAtUtc)
     };
+
+    this.loadContent(mapped);
+    return mapped;
+  }
+
+  /** Fetches the asset as an authorized blob and exposes it as an object URL. */
+  private loadContent(item: MediaItem): void {
+    this.mediaApi.content(item.id).subscribe({
+      next: (blob) => {
+        const objectUrl = URL.createObjectURL(blob);
+        this.objectUrls.set(item.id, objectUrl);
+        item.url = objectUrl;
+      },
+      error: () => {
+        // Leave url null; the template shows a placeholder.
+      }
+    });
+  }
+
+  private revokeObjectUrl(id: string): void {
+    const url = this.objectUrls.get(id);
+    if (url) {
+      URL.revokeObjectURL(url);
+      this.objectUrls.delete(id);
+    }
   }
 
   private formatSize(bytes: number): string {

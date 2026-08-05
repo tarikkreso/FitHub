@@ -95,8 +95,12 @@
       <div class="gallery-grid" *ngIf="!isLoading && filteredItems.length > 0">
         <div class="gallery-item" *ngFor="let item of filteredItems">
           <div class="img-wrapper">
-            <img *ngIf="item.type === 'image'" [src]="item.url" [alt]="item.name">
-            <video *ngIf="item.type === 'video'" [src]="item.url" controls muted></video>
+            <!-- url is set once the authorized blob has been fetched -->
+            <img *ngIf="item.type === 'image' && item.url" [src]="item.url" [alt]="item.name">
+            <video *ngIf="item.type === 'video' && item.url" [src]="item.url" controls muted></video>
+            <div class="media-placeholder" *ngIf="!item.url">
+              <mat-icon>hourglass_empty</mat-icon>
+            </div>
             <div class="overlay">
               <span class="item-name">{{ item.name }}</span>
               <button mat-icon-button class="delete-btn" (click)="deleteItem(item, $event)" matTooltip="Remove">
