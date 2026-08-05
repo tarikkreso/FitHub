@@ -1,4 +1,5 @@
 ﻿using FitHub.Application.Common.Interfaces;
+using FitHub.Domain.Entities.Admin;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +13,8 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
     IJwtTokenService jwt,
     IPasswordHasher<FitHub.Domain.Entities.Identity.Users> hasher,
     IValidator<RegistrationCommandDto> validator,
-    ICaptchaService captchaService)
+    ICaptchaService captchaService,
+    TimeProvider clock)
     : IRequestHandler<RegistrationCommand, int> {
 
         public async Task<int> Handle(RegistrationCommand request, CancellationToken ct)
@@ -26,7 +28,7 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
             var isCaptchaValid = await captchaService.VerifyAsync(request.Dto.CaptchaToken);
             if (!isCaptchaValid)
             {
-                throw new MarketBusinessRuleException("auth.captcha_failed", "CAPTCHA verification failed.");
+                throw new MarketBusinessRuleException("auth.captcha_failed", "CAPTCHA verification failed.", statusCode: 400);
             }
 
             var email = request.Dto.Email.Trim().ToLowerInvariant();
@@ -54,6 +56,20 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
             user.PasswordHash = hasher.HashPassword(user, request.Dto.Password);
 
             ctx.Users.Add(user);
+
+            // Queue the welcome email; the "email-queue" background process delivers it.
+            ctx.OutboundEmails.Add(new OutboundEmail
+            {
+                ToAddress = user.Email,
+                Subject = "Welcome to FitHub",
+                Body =
+                    $"Hi {user.Name},{Environment.NewLine}{Environment.NewLine}" +
+                    $"Your FitHub account has been created. You can now browse fitness plans and book sessions at your center.{Environment.NewLine}{Environment.NewLine}" +
+                    "See you at the gym!",
+                Status = OutboundEmail.StatusPending,
+                CreatedAtUtc = clock.GetUtcNow().UtcDateTime
+            });
+
             await ctx.SaveChangesAsync(ct);
             return user.UserID;
         }

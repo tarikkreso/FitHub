@@ -28,6 +28,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<AuditLog> AuditLog => Set<AuditLog>();
     public DbSet<DynamicFormSubmission> DynamicFormSubmissions => Set<DynamicFormSubmission>();
     public DbSet<Workflow> Workflows => Set<Workflow>();
+    public DbSet<OutboundEmail> OutboundEmails => Set<OutboundEmail>();
     public DbSet<FitnessCenters> FitnessCenters => Set<FitnessCenters>();
     public DbSet<Roles> Roles => Set<Roles>();
     public DbSet<UserBadges> UserBadges => Set<UserBadges>();

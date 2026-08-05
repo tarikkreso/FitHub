@@ -68,7 +68,7 @@ public sealed class SystemProcessScheduler(IServiceScopeFactory scopeFactory, IL
 
         try
         {
-            await Task.Delay(TimeSpan.FromMilliseconds(250), ct);
+            var outcome = await RunWorkerAsync(state, ct);
 
             var now = DateTime.UtcNow;
             state.Status = "Success";
@@ -76,9 +76,9 @@ public sealed class SystemProcessScheduler(IServiceScopeFactory scopeFactory, IL
             state.NextRunUtc = now.Add(SchedulerInterval);
             state.RunCount++;
             state.Source = reason;
-            state.Details = $"{reason} completed for {state.Name}.";
+            state.Details = outcome;
 
-            await WriteAuditAsync(state, reason, userId, centerId, ct);
+            await WriteAuditAsync(state, reason, outcome, userId, centerId, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -93,7 +93,24 @@ public sealed class SystemProcessScheduler(IServiceScopeFactory scopeFactory, IL
         }
     }
 
-    private async Task WriteAuditAsync(SystemProcessState state, string reason, int? requestedUserId, int? requestedCenterId, CancellationToken ct)
+    /// <summary>
+    /// Resolves the worker registered for this process key and runs the real work.
+    /// </summary>
+    private async Task<string> RunWorkerAsync(SystemProcessState state, CancellationToken ct)
+    {
+        await using var scope = scopeFactory.CreateAsyncScope();
+
+        var worker = scope.ServiceProvider
+            .GetServices<ISystemProcessWorker>()
+            .FirstOrDefault(x => string.Equals(x.Key, state.Key, StringComparison.OrdinalIgnoreCase));
+
+        if (worker is null)
+            throw new InvalidOperationException($"No worker is registered for system process '{state.Key}'.");
+
+        return await worker.ExecuteAsync(ct);
+    }
+
+    private async Task WriteAuditAsync(SystemProcessState state, string reason, string outcome, int? requestedUserId, int? requestedCenterId, CancellationToken ct)
     {
         await using var scope = scopeFactory.CreateAsyncScope();
         var ctx = scope.ServiceProvider.GetRequiredService<IAppDbContext>();
@@ -119,7 +136,7 @@ public sealed class SystemProcessScheduler(IServiceScopeFactory scopeFactory, IL
         {
             LogID = 0,
             Type = $"SystemProcess:{state.Key}",
-            Content = $"{reason} completed for {state.Name}. Run #{state.RunCount}.",
+            Content = $"{reason} completed for {state.Name}. Run #{state.RunCount}. {outcome}",
             DatumVrijemeUTC = state.LastRunUtc ?? DateTime.UtcNow,
             UserID = userId.Value,
             CenterID = centerId.Value,

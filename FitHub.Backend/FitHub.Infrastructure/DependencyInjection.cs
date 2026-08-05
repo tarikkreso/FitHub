@@ -1,6 +1,8 @@
 using FitHub.Application.Abstractions;
 using FitHub.Application.Modules.Admin.DynamicForms;
 using FitHub.Application.Modules.Admin.MediaAssets.Services;
+using FitHub.Application.Modules.Admin.System.Processes;
+using FitHub.Infrastructure.Common.Processes;
 using FitHub.Infrastructure.Common;
 using FitHub.Infrastructure.Database;
 using FitHub.Shared.Constants;
@@ -44,6 +46,14 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddScoped<IAppCurrentUser, AppCurrentUser>();
         services.AddScoped<IMediaAssetStorage, LocalMediaAssetStorage>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<IDatabaseBackupService, SqlServerDatabaseBackupService>();
+
+        // Background system processes — one worker per process key.
+        services.AddScoped<ISystemProcessWorker, EmailQueueProcessWorker>();
+        services.AddScoped<ISystemProcessWorker, DatabaseBackupProcessWorker>();
+        services.AddScoped<ISystemProcessWorker, ReportGeneratorProcessWorker>();
+        services.AddScoped<ISystemProcessWorker, MediaOptimizerProcessWorker>();
 
         // Dynamic form definitions come from a JSON file, so forms can change without a rebuild.
         services.AddSingleton<IDynamicFormCatalog>(sp =>

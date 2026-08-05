@@ -3,6 +3,9 @@ using FitHub.Application.Modules.Admin.MediaAssets.Models;
 using FitHub.Application.Modules.Admin.MediaAssets.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Processing;
 using System.Text.Json;
 
 namespace FitHub.Infrastructure.Common;
@@ -23,6 +26,17 @@ public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironme
 
     private const long DefaultMaxUploadBytes = 100_000_000;
 
+    private static readonly string[] OptimizableImageExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+    private const int DefaultOptimizeMaxDimension = 1920;
+    private const int DefaultOptimizeJpegQuality = 80;
+
+    // This class is registered Scoped (a new instance per request), so the lock guarding
+    // manifest.json's read-modify-write sequence must be static to actually serialize
+    // concurrent requests. Without it, an Upload/Delete racing a running Optimize could
+    // write back a manifest that silently drops the concurrent change (whichever writer
+    // finishes last wins, using a view of the manifest read before the other's change).
+    private static readonly SemaphoreSlim ManifestLock = new(1, 1);
+
     public async Task<IReadOnlyList<MediaAssetDto>> ListAsync(CancellationToken ct)
     {
         return await ReadManifest(ct);
@@ -37,19 +51,19 @@ public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironme
         CancellationToken ct)
     {
         if (sizeBytes <= 0)
-            throw new MarketBusinessRuleException("media.empty_file", "File is empty.");
+            throw new MarketBusinessRuleException("media.empty_file", "File is empty.", statusCode: 400);
 
         var maxUploadBytes = config.GetValue<long?>("Media:MaxUploadBytes") ?? DefaultMaxUploadBytes;
         if (sizeBytes > maxUploadBytes)
-            throw new MarketBusinessRuleException("media.file_too_large", "File exceeds the configured upload limit.");
+            throw new MarketBusinessRuleException("media.file_too_large", "File exceeds the configured upload limit.", statusCode: 413);
 
         var originalFileName = Path.GetFileName(fileName);
         var extension = Path.GetExtension(originalFileName).ToLowerInvariant();
         if (!AllowedExtensions.Contains(extension))
-            throw new MarketBusinessRuleException("media.invalid_extension", "Only image and video files are allowed.");
+            throw new MarketBusinessRuleException("media.invalid_extension", "Only image and video files are allowed.", statusCode: 400);
 
         if (!AllowedContentTypes.Contains(contentType) || !await HasValidSignature(content, extension, ct))
-            throw new MarketBusinessRuleException("media.invalid_signature", "File content does not match an allowed media type.");
+            throw new MarketBusinessRuleException("media.invalid_signature", "File content does not match an allowed media type.", statusCode: 400);
 
         if (content.CanSeek)
             content.Position = 0;
@@ -65,7 +79,6 @@ public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironme
             await content.CopyToAsync(target, ct);
         }
 
-        var items = (await ReadManifest(ct)).ToList();
         var id = Guid.NewGuid().ToString("N");
         var item = new MediaAssetDto
         {
@@ -79,8 +92,18 @@ public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironme
             StorageFileName = storageFileName
         };
 
-        items.Insert(0, item);
-        await WriteManifest(items, ct);
+        await ManifestLock.WaitAsync(ct);
+        try
+        {
+            var items = (await ReadManifest(ct)).ToList();
+            items.Insert(0, item);
+            await WriteManifest(items, ct);
+        }
+        finally
+        {
+            ManifestLock.Release();
+        }
+
         return item;
     }
 
@@ -100,19 +123,164 @@ public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironme
 
     public async Task DeleteAsync(string id, CancellationToken ct)
     {
+        await ManifestLock.WaitAsync(ct);
+        try
+        {
+            var items = (await ReadManifest(ct)).ToList();
+            var item = items.FirstOrDefault(x => x.Id == id);
+            if (item is null)
+                throw new MarketNotFoundException("Media asset not found.");
+
+            items.Remove(item);
+
+            var storageFileName = ResolveStorageFileName(item);
+            var fullPath = GetSafeMediaPath(storageFileName);
+            if (File.Exists(fullPath))
+                File.Delete(fullPath);
+
+            await WriteManifest(items, ct);
+        }
+        finally
+        {
+            ManifestLock.Release();
+        }
+    }
+
+    public async Task<MediaOptimizationResultDto> OptimizeAsync(CancellationToken ct)
+    {
+        // Held for the whole pass (including per-file re-encoding) rather than just the
+        // manifest read/write, so a concurrent Upload/Delete can never be silently
+        // overwritten by the manifest this method eventually writes back. Uploads/deletes
+        // block for the duration of an optimize run; acceptable for an admin-triggered,
+        // infrequent background process.
+        await ManifestLock.WaitAsync(ct);
+        try
+        {
+            return await OptimizeCoreAsync(ct);
+        }
+        finally
+        {
+            ManifestLock.Release();
+        }
+    }
+
+    private async Task<MediaOptimizationResultDto> OptimizeCoreAsync(CancellationToken ct)
+    {
+        var maxDimension = config.GetValue<int?>("Media:OptimizeMaxDimension") ?? DefaultOptimizeMaxDimension;
+        var quality = config.GetValue<int?>("Media:OptimizeJpegQuality") ?? DefaultOptimizeJpegQuality;
+
         var items = (await ReadManifest(ct)).ToList();
-        var item = items.FirstOrDefault(x => x.Id == id);
-        if (item is null)
-            throw new MarketNotFoundException("Media asset not found.");
+        var kept = new List<MediaAssetDto>(items.Count);
 
-        items.Remove(item);
+        var inspected = 0;
+        var optimized = 0;
+        var metadataFixed = 0;
+        var missingRemoved = 0;
+        long bytesSaved = 0;
 
-        var storageFileName = ResolveStorageFileName(item);
-        var fullPath = GetSafeMediaPath(storageFileName);
-        if (File.Exists(fullPath))
-            File.Delete(fullPath);
+        foreach (var item in items)
+        {
+            ct.ThrowIfCancellationRequested();
+            inspected++;
 
-        await WriteManifest(items, ct);
+            var storageFileName = ResolveStorageFileName(item);
+            var fullPath = GetSafeMediaPath(storageFileName);
+
+            // Drop manifest rows whose file no longer exists on disk.
+            if (!File.Exists(fullPath))
+            {
+                missingRemoved++;
+                continue;
+            }
+
+            var sizeBefore = new FileInfo(fullPath).Length;
+
+            if (IsOptimizableImage(Path.GetExtension(storageFileName)))
+            {
+                if (await TryReencodeAsync(fullPath, maxDimension, quality, ct))
+                    optimized++;
+            }
+
+            var sizeAfter = new FileInfo(fullPath).Length;
+            if (sizeAfter < sizeBefore)
+                bytesSaved += sizeBefore - sizeAfter;
+
+            // Keep the recorded size in sync with the actual file.
+            if (item.SizeBytes != sizeAfter)
+            {
+                metadataFixed++;
+                kept.Add(new MediaAssetDto
+                {
+                    Id = item.Id,
+                    FileName = item.FileName,
+                    Url = item.Url,
+                    Category = item.Category,
+                    SizeBytes = sizeAfter,
+                    ContentType = item.ContentType,
+                    UploadedAtUtc = item.UploadedAtUtc,
+                    StorageFileName = storageFileName
+                });
+                continue;
+            }
+
+            kept.Add(item);
+        }
+
+        if (optimized > 0 || metadataFixed > 0 || missingRemoved > 0)
+            await WriteManifest(kept, ct);
+
+        return new MediaOptimizationResultDto(inspected, optimized, metadataFixed, missingRemoved, bytesSaved);
+    }
+
+    private static bool IsOptimizableImage(string extension) =>
+        OptimizableImageExtensions.Contains(extension.ToLowerInvariant());
+
+    /// <summary>
+    /// Downscales an image that exceeds <paramref name="maxDimension"/> and re-encodes it.
+    /// Returns true when the file on disk was actually replaced with a smaller one.
+    /// </summary>
+    private static async Task<bool> TryReencodeAsync(string fullPath, int maxDimension, int quality, CancellationToken ct)
+    {
+        using var image = await Image.LoadAsync(fullPath, ct);
+
+        var longestSide = Math.Max(image.Width, image.Height);
+        if (longestSide <= maxDimension)
+            return false;
+
+        var scale = (double)maxDimension / longestSide;
+        var width = Math.Max(1, (int)Math.Round(image.Width * scale));
+        var height = Math.Max(1, (int)Math.Round(image.Height * scale));
+
+        image.Mutate(x => x.Resize(width, height));
+
+        var extension = Path.GetExtension(fullPath).ToLowerInvariant();
+        var tempPath = fullPath + ".optimizing";
+
+        await using (var output = File.Create(tempPath))
+        {
+            switch (extension)
+            {
+                case ".png":
+                    await image.SaveAsPngAsync(output, ct);
+                    break;
+                case ".webp":
+                    await image.SaveAsWebpAsync(output, ct);
+                    break;
+                default:
+                    await image.SaveAsJpegAsync(output, new JpegEncoder { Quality = quality }, ct);
+                    break;
+            }
+        }
+
+        // Only replace the original if the rewrite actually saved space.
+        if (new FileInfo(tempPath).Length >= new FileInfo(fullPath).Length)
+        {
+            File.Delete(tempPath);
+            return false;
+        }
+
+        File.Move(tempPath, fullPath, overwrite: true);
+        return true;
     }
 
     private string GetMediaFolder()
@@ -183,7 +351,7 @@ public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironme
             : folder + Path.DirectorySeparatorChar;
         var candidate = Path.GetFullPath(Path.Combine(folder, Path.GetFileName(storageFileName)));
         if (!candidate.StartsWith(safeFolderPrefix, StringComparison.OrdinalIgnoreCase))
-            throw new MarketBusinessRuleException("media.invalid_path", "Invalid media path.");
+            throw new MarketBusinessRuleException("media.invalid_path", "Invalid media path.", statusCode: 400);
 
         return candidate;
     }
