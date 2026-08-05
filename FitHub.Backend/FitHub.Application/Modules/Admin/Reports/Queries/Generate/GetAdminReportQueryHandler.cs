@@ -14,7 +14,9 @@ public sealed class GetAdminReportQueryHandler(IAppDbContext ctx)
         if (request.ReportType == "users")
             return await BuildUsersReport(request, ct);
 
-        var orders = ctx.Orders.AsNoTracking().Where(x => !x.IsDeleted);
+        // Sales revenue counts settled payments only — see OrderStatuses.RevenueRecognized.
+        var orders = ctx.Orders.AsNoTracking()
+            .Where(x => !x.IsDeleted && OrderStatuses.RevenueRecognized.Contains(x.Status));
         if (start.HasValue)
             orders = orders.Where(x => x.CreatedAt >= start.Value);
         if (endExclusive.HasValue)
@@ -43,7 +45,8 @@ public sealed class GetAdminReportQueryHandler(IAppDbContext ctx)
             StartDate = request.StartDate,
             EndDate = request.EndDate,
             RecordsCount = items.Count,
-            RevenueTotal = items.Sum(x => x.TotalAmount),
+            SummaryLabel = "Revenue (paid & completed)",
+            SummaryValue = items.Sum(x => x.TotalAmount).ToString("0.00") + " BAM",
             Headers = ["Order ID", "Date", "Customer", "Center", "Amount", "Status"],
             Rows = items.Select(x => (IReadOnlyList<string>)
             [
@@ -83,7 +86,11 @@ public sealed class GetAdminReportQueryHandler(IAppDbContext ctx)
             StartDate = request.StartDate,
             EndDate = request.EndDate,
             RecordsCount = items.Count,
-            RevenueTotal = (decimal)items.Sum(x => x.Price),
+            // Catalog prices are not earned revenue, so this reports the average price instead.
+            SummaryLabel = "Average price",
+            SummaryValue = items.Count > 0
+                ? ((decimal)items.Average(x => x.Price)).ToString("0.00") + " BAM"
+                : "-",
             Headers = ["Plan ID", "Title", "Center", "Price", "Duration"],
             Rows = items.Select(x => (IReadOnlyList<string>)
             [
@@ -147,7 +154,9 @@ public sealed class GetAdminReportQueryHandler(IAppDbContext ctx)
             StartDate = request.StartDate,
             EndDate = request.EndDate,
             RecordsCount = items.Count,
-            RevenueTotal = 0,
+            // Attendance data carries no financial figure.
+            SummaryLabel = "Total enrollments",
+            SummaryValue = items.Sum(x => x.Enrollments).ToString(),
             Headers = ["User ID", "Name", "Email", "Center", "Enrollments", "Active", "Completed", "Last Activity"],
             Rows = items.Select(x => (IReadOnlyList<string>)
             [

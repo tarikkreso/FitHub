@@ -18,7 +18,10 @@ export interface AdminReportDto {
   startDate?: string | null;
   endDate?: string | null;
   recordsCount: number;
-  revenueTotal: number;
+  /** Per-report-type summary metric label, or null when the report has none. */
+  summaryLabel?: string | null;
+  /** Preformatted value matching summaryLabel, or null. */
+  summaryValue?: string | null;
   headers: string[];
   rows: string[][];
 }

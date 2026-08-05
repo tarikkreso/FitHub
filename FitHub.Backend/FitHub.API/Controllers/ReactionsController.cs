@@ -2,6 +2,7 @@ using FitHub.Application.Modules.Blog.Reactions.Commands.Create;
 using FitHub.Application.Modules.Blog.Reactions.Commands.Delete;
 using FitHub.Application.Modules.Blog.Reactions.Queries.GetById;
 using FitHub.Application.Modules.Blog.Reactions.Queries.List;
+using FitHub.Application.Modules.Blog.Reactions.Queries.Summary;
 
 namespace FitHub.API.Controllers;
 
@@ -17,6 +18,8 @@ public sealed class ReactionsController(ISender sender) : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id }, new { id });
     }
 
+    // Blog posts are readable anonymously, so the reactions shown alongside them must be too.
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<GetReactionByIdQueryDto>> GetById(int id, CancellationToken ct)
     {
@@ -24,6 +27,7 @@ public sealed class ReactionsController(ISender sender) : ControllerBase
         return Ok(reaction);
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<PageResult<ReactionListItemDto>>> List([FromQuery] ListReactionsQuery query, CancellationToken ct)
     {
@@ -42,22 +46,10 @@ public sealed class ReactionsController(ISender sender) : ControllerBase
     /// <summary>
     /// Get reaction counts grouped by type for a specific blog post
     /// </summary>
+    [AllowAnonymous]
     [HttpGet("summary/{blogPostId:int}")]
-    public async Task<ActionResult<object>> GetSummary(int blogPostId, CancellationToken ct)
+    public async Task<ActionResult<ReactionsSummaryDto>> GetSummary(int blogPostId, CancellationToken ct)
     {
-        var query = new ListReactionsQuery { BlogPostId = blogPostId, Paging = new PageRequest { PageSize = 1000 } };
-        var result = await sender.Send(query, ct);
-        
-        var summary = result.Items
-            .GroupBy(r => r.Type)
-            .Select(g => new { Type = g.Key, Count = g.Count() })
-            .ToDictionary(x => x.Type, x => x.Count);
-
-        return Ok(new 
-        { 
-            BlogPostId = blogPostId,
-            TotalReactions = result.Total,
-            ByType = summary
-        });
+        return Ok(await sender.Send(new GetReactionsSummaryQuery { BlogPostId = blogPostId }, ct));
     }
 }

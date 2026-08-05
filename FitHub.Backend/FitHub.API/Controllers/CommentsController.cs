@@ -18,6 +18,8 @@ public sealed class CommentsController(ISender sender) : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id }, new { id });
     }
 
+    // Blog posts are readable anonymously, so the comments shown alongside them must be too.
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<GetCommentByIdQueryDto>> GetById(int id, CancellationToken ct)
     {
@@ -25,6 +27,7 @@ public sealed class CommentsController(ISender sender) : ControllerBase
         return Ok(comment);
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<PageResult<CommentListItemDto>>> List([FromQuery] ListCommentsQuery query, CancellationToken ct)
     {

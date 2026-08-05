@@ -65,12 +65,14 @@ export class PdfReportComponent {
 
     doc.setFontSize(10);
     doc.setTextColor(150);
-    const start = report.startDate ? new Date(report.startDate).toLocaleDateString('bs-BA') : 'N/A';
-    const end = report.endDate ? new Date(report.endDate).toLocaleDateString('bs-BA') : 'N/A';
+    const start = report.startDate ? new Date(report.startDate).toLocaleDateString('en-GB') : 'N/A';
+    const end = report.endDate ? new Date(report.endDate).toLocaleDateString('en-GB') : 'N/A';
     doc.text(`Period: ${start} - ${end}`, 14, 38);
     if (specificId) doc.text(`Filter ID: ${specificId}`, 14, 44);
     doc.text(`Records: ${report.recordsCount}`, 14, specificId ? 50 : 44);
-    doc.text(`Total: ${report.revenueTotal.toFixed(2)} BAM`, 90, specificId ? 50 : 44);
+    if (report.summaryLabel && report.summaryValue) {
+      doc.text(`${report.summaryLabel}: ${report.summaryValue}`, 90, specificId ? 50 : 44);
+    }
 
     autoTable(doc, {
       startY: specificId ? 56 : 50,
@@ -87,7 +89,7 @@ export class PdfReportComponent {
       doc.setPage(i);
       doc.setFontSize(8);
       doc.setTextColor(150);
-      doc.text(`Generated: ${new Date().toLocaleString('bs-BA')}`, 14, doc.internal.pageSize.height - 10);
+      doc.text(`Generated: ${new Date().toLocaleString('en-GB')}`, 14, doc.internal.pageSize.height - 10);
       doc.text(`Page ${i}/${pageCount}`, doc.internal.pageSize.width - 30, doc.internal.pageSize.height - 10);
     }
 
