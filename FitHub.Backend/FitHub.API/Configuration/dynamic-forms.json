@@ -1,0 +1,39 @@
+{
+  "forms": [
+    {
+      "key": "fitness-center",
+      "title": "Fitness center",
+      "description": "Manage core fitness center data.",
+      "fields": [
+        { "name": "name", "label": "Name", "type": "text", "required": true, "minLength": 2, "maxLength": 120 },
+        { "name": "city", "label": "City", "type": "autocomplete", "required": true, "minLength": 2, "maxLength": 80, "autocompleteSource": "cities" },
+        { "name": "location", "label": "Address", "type": "text", "required": true, "minLength": 2, "maxLength": 180 },
+        { "name": "phoneNumber", "label": "Phone number", "type": "text", "required": false, "maxLength": 30 },
+        { "name": "email", "label": "Email", "type": "email", "required": false, "maxLength": 180 }
+      ]
+    },
+    {
+      "key": "workflow",
+      "title": "Workflow",
+      "description": "Configure operational workflow metadata.",
+      "fields": [
+        { "name": "title", "label": "Title", "type": "text", "required": true, "minLength": 2, "maxLength": 120 },
+        { "name": "category", "label": "Category", "type": "select", "required": true, "options": ["Maintenance", "Sales", "Training", "Support"] },
+        { "name": "description", "label": "Description", "type": "textarea", "required": false, "maxLength": 1000 }
+      ]
+    },
+    {
+      "key": "membership-application",
+      "title": "Membership application",
+      "description": "Collect membership requests from prospective members.",
+      "fields": [
+        { "name": "firstName", "label": "First name", "type": "text", "required": true, "minLength": 2, "maxLength": 80 },
+        { "name": "lastName", "label": "Last name", "type": "text", "required": true, "minLength": 2, "maxLength": 80 },
+        { "name": "email", "label": "Email", "type": "email", "required": true, "maxLength": 180 },
+        { "name": "city", "label": "City", "type": "autocomplete", "required": true, "minLength": 2, "maxLength": 80, "autocompleteSource": "cities" },
+        { "name": "membershipType", "label": "Membership type", "type": "select", "required": true, "options": ["Monthly", "Quarterly", "Annual"] },
+        { "name": "notes", "label": "Notes", "type": "textarea", "required": false, "maxLength": 1000 }
+      ]
+    }
+  ]
+}

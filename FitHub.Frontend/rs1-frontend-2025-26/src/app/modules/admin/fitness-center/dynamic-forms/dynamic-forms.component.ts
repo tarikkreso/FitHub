@@ -23,8 +23,9 @@ export class DynamicFormsComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private dynamicFormsApi = inject(DynamicFormsApiService);
 
+  // Left empty on purpose: the initial key is only known once the catalog loads.
   selectorForm = this.fb.group({
-    formType: ['user-registration', Validators.required]
+    formType: ['', Validators.required]
   });
 
   dynamicForm: FormGroup = this.fb.group({});
@@ -53,8 +54,18 @@ export class DynamicFormsComponent implements OnInit {
     ).subscribe(forms => {
       this.availableForms = forms;
       this.isLoading = false;
-      const selected = this.selectorForm.get('formType')?.value ?? forms[0]?.key;
-      if (selected) this.loadDefinition(selected);
+
+      // Keep the current selection only if the catalog still offers it,
+      // otherwise fall back to the first definition the backend returned.
+      const current = this.selectorForm.get('formType')?.value;
+      const selected = forms.some(form => form.key === current)
+        ? current
+        : forms[0]?.key;
+
+      if (!selected) return;
+
+      // setValue fires valueChanges, which loads the definition.
+      this.selectorForm.get('formType')?.setValue(selected);
     });
   }
 

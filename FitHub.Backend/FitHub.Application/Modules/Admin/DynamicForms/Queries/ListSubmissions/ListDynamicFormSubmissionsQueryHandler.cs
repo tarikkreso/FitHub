@@ -3,14 +3,14 @@ using FitHub.Application.Modules.Admin.DynamicForms.Models;
 
 namespace FitHub.Application.Modules.Admin.DynamicForms.Queries.ListSubmissions;
 
-public sealed class ListDynamicFormSubmissionsQueryHandler(IAppDbContext ctx)
+public sealed class ListDynamicFormSubmissionsQueryHandler(IAppDbContext ctx, IDynamicFormCatalog catalog)
     : IRequestHandler<ListDynamicFormSubmissionsQuery, PageResult<DynamicFormSubmissionDto>>
 {
     public async Task<PageResult<DynamicFormSubmissionDto>> Handle(
         ListDynamicFormSubmissionsQuery request,
         CancellationToken ct)
     {
-        if (DynamicFormCatalog.Find(request.Key) is null)
+        if (catalog.Find(request.Key) is null)
         {
             throw new MarketNotFoundException("Dynamic form was not found.");
         }

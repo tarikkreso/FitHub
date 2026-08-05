@@ -35,4 +35,9 @@
     <ProjectReference Include="..\FitHub.Shared\FitHub.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Dynamic form definitions are read from this file at runtime. -->
+    <Content Update="Configuration\dynamic-forms.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
