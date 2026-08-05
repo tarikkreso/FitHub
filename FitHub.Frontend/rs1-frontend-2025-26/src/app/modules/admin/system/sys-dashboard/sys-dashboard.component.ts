@@ -34,6 +34,6 @@ export class SysDashboardComponent implements OnInit {
   }
 
   formatDate(value?: string | null): string {
-    return value ? new Date(value).toLocaleString('bs-BA') : '-';
+    return value ? new Date(value).toLocaleString('en-GB') : '-';
   }
 }

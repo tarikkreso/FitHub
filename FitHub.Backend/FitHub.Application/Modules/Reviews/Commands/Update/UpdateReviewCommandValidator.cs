@@ -11,13 +11,13 @@ namespace FitHub.Application.Modules.Reviews.Commands.Update
         public UpdateReviewCommandValidator()
         {
             RuleFor(x => x.ReviewID)
-                .GreaterThan(0).WithMessage("ReviewID mora biti veći od 0.");
+                .GreaterThan(0).WithMessage("ReviewID must be greater than 0.");
 
             RuleFor(x => x.Rating)
-                .InclusiveBetween(1, 5).WithMessage("Ocjena mora biti između 1 i 5.");
+                .InclusiveBetween(1, 5).WithMessage("Rating must be between 1 and 5.");
 
             RuleFor(x => x.Comment)
-                .MaximumLength(500).WithMessage("Komentar ne može biti duži od 500 karaktera.");
+                .MaximumLength(500).WithMessage("Comment must not exceed 500 characters.");
         }
     }
 }

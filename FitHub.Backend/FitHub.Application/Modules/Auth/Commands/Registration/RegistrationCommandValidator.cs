@@ -11,33 +11,33 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
         public RegistrationCommandValidator()
         {
             RuleFor(x => x.Name)
-                .NotEmpty().WithMessage("Ime je obavezno.")
-                .MaximumLength(100).WithMessage("Ime ne smije biti duže od 100 karaktera.");
+                .NotEmpty().WithMessage("First name is required.")
+                .MaximumLength(100).WithMessage("First name must not exceed 100 characters.");
 
             RuleFor(x => x.Surname)
-                .NotEmpty().WithMessage("Prezime je obavezno.")
-                .MaximumLength(100).WithMessage("Prezime ne smije biti duže od 100 karaktera.");
+                .NotEmpty().WithMessage("Last name is required.")
+                .MaximumLength(100).WithMessage("Last name must not exceed 100 characters.");
 
             RuleFor(x => x.Email)
-                .NotEmpty().WithMessage("Email je obavezan.")
-                .EmailAddress().WithMessage("Email nije validan.");
+                .NotEmpty().WithMessage("Email is required.")
+                .EmailAddress().WithMessage("Email is not valid.");
 
             RuleFor(x => x.Password)
-                .NotEmpty().WithMessage("Lozinka je obavezna.")
-                .MinimumLength(8).WithMessage("Lozinka mora imati najmanje 8 karaktera.")
-                .Matches(@"[A-Z]").WithMessage("Lozinka mora sadržavati barem jedno veliko slovo.")
-                .Matches(@"[a-z]").WithMessage("Lozinka mora sadržavati barem jedno malo slovo.")
-                .Matches(@"\d").WithMessage("Lozinka mora sadržavati barem jednu cifru.")
-                .Matches(@"[\W_]").WithMessage("Lozinka mora sadržavati barem jedan specijalni karakter.");
+                .NotEmpty().WithMessage("Password is required.")
+                .MinimumLength(8).WithMessage("Password must be at least 8 characters long.")
+                .Matches(@"[A-Z]").WithMessage("Password must contain at least one uppercase letter.")
+                .Matches(@"[a-z]").WithMessage("Password must contain at least one lowercase letter.")
+                .Matches(@"\d").WithMessage("Password must contain at least one digit.")
+                .Matches(@"[\W_]").WithMessage("Password must contain at least one special character.");
 
             RuleFor(x => x.PhoneNumber)
-                .Matches(@"^\+?\d{9,15}$").WithMessage("Broj telefona nije validan.");
+                .Matches(@"^\+?\d{9,15}$").WithMessage("Phone number is not valid.");
 
             RuleFor(x => x.CenterID)
-                .GreaterThan(0).WithMessage("Fitness centar mora biti odabran.");
+                .GreaterThan(0).WithMessage("A fitness center must be selected.");
 
             RuleFor(x => x.CaptchaToken)
-                .MaximumLength(4096).WithMessage("CAPTCHA token nije validan.");
+                .MaximumLength(4096).WithMessage("CAPTCHA token is not valid.");
         }
     }
 }

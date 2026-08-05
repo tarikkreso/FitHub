@@ -11,7 +11,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Delete
         public DeleteReviewCommandValidator()
         {
             RuleFor(x => x.ReviewID)
-                .GreaterThan(0).WithMessage("ReviewID mora biti veći od 0.");
+                .GreaterThan(0).WithMessage("ReviewID must be greater than 0.");
         }
     }
 }

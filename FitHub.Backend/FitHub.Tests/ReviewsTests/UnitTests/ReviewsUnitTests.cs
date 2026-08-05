@@ -39,7 +39,7 @@ namespace FitHub.Tests.ReviewsTests.UnitTests
                 UserID = 10,
                 Email = "test@fithub.com", 
                 FirstName = "Test",       
-                LastName = "Korisnik",
+                LastName = "User",
                 IsDeleted = false,
                 Items = new List<Domain.Entities.Store.OrderItems>
             {
@@ -53,7 +53,7 @@ namespace FitHub.Tests.ReviewsTests.UnitTests
             var command = new CreateReviewCommand
             {
                 Rating = 5,
-                Comment = "Odličan plan, puno mi je pomogao!",
+                Comment = "Excellent plan, it helped me a lot!",
                 FitnessPlanID = 1
             };
 

@@ -31,8 +31,8 @@ export class ProgramDetailsComponent implements OnInit {
 
   placeholderImage = '/images/planphoto.jpg'; 
   mockReviews = [
-    { userName: 'Sarah M.', userAvatar: 'images/review1.png', rating: 5, text: 'Odličan program za početnike!' },
-    { userName: 'Emily R.', userAvatar: 'images/review2.png', rating: 4, text: 'Vježbe su super, ali mi fali malo više kardija.' }
+    { userName: 'Sarah M.', userAvatar: 'images/review1.png', rating: 5, text: 'Great program for beginners!' },
+    { userName: 'Emily R.', userAvatar: 'images/review2.png', rating: 4, text: 'The exercises are great, but I would like a bit more cardio.' }
   ];
 
    planId!: number;

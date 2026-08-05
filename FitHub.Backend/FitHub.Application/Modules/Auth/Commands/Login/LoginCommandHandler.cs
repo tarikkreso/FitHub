@@ -12,11 +12,11 @@ public sealed class LoginCommandHandler(
 
         var user = await ctx.Users
             .FirstOrDefaultAsync(x => x.Email.ToLower() == email && x.Status!="Inactive", ct)
-            ?? throw new MarketNotFoundException("Korisnik nije pronađen ili je onemogućen.");
+            ?? throw new MarketNotFoundException("The user was not found or is disabled.");
 
         var verify = hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
         if (verify == PasswordVerificationResult.Failed)
-            throw new MarketConflictException("Pogrešni kredencijali.");
+            throw new MarketConflictException("Invalid credentials.");
 
         var tokens = jwt.IssueTokens(user);
 

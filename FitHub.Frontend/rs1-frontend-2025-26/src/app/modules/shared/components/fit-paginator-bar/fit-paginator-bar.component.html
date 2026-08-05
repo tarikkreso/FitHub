@@ -41,7 +41,7 @@
           [disabled]="vm.request.paging.page <= 1 || vm.isLoading"
         >
           <mat-icon>chevron_left</mat-icon>
-          <span>Prethodna</span>
+          <span>Previous</span>
         </button>
 
         <div class="page-indicator">
@@ -54,7 +54,7 @@
           (click)="vm.nextPage()"
           [disabled]="(vm.totalPages && vm.request.paging.page >= vm.totalPages) || vm.isLoading"
         >
-          <span>Sljedeća</span>
+          <span>Next</span>
           <mat-icon>chevron_right</mat-icon>
         </button>
       </div>

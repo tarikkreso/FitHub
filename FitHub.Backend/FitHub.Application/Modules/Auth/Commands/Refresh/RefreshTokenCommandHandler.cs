@@ -22,12 +22,12 @@ public sealed class RefreshTokenCommandHandler(
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
 
         if (rt is null || rt.ExpiresAtUtc <= nowUtc)
-            throw new MarketConflictException("Refresh token je nevažeći ili je istekao.");
+            throw new MarketConflictException("The refresh token is invalid or has expired.");
 
 
         var user = rt.User;
         if (user is null)
-            throw new MarketConflictException("Korisnički nalog je nevažeći.");
+            throw new MarketConflictException("The user account is not valid.");
 
         // 3) Rotation: revoke the old one
         rt.IsRevoked = true;

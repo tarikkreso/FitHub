@@ -50,7 +50,7 @@ namespace FitHub.Tests.ReviewsTests.Integration
             var request = new
             {
                 Rating = 4,
-                Comment = "Dobar trening za početnike.",
+                Comment = "Good workout for beginners.",
                 FitnessPlanID = testPlanId
             };
 

@@ -50,13 +50,13 @@ export function buildHttpParams(obj: Record<string, any>, prefix: string = ''): 
       return;
     }
 
-    // 5) Date → pretvori u ISO string
+    // 5) Date → convert to ISO string
     if (value instanceof Date) {
       params = params.set(fullKey, value.toISOString());
       return;
     }
 
-    // 6) sve ostalo → kao string
+    // 6) everything else → as string
     params = params.set(fullKey, String(value));
   });
 

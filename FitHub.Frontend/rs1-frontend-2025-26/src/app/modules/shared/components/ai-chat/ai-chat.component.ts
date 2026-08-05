@@ -26,7 +26,7 @@ export class AiChatComponent {
     const mappedHistory = this.chatHistory
       .filter(msg => msg.sender !== 'System') // Do not send error output to the bot
       .map(msg => ({
-        role: msg.sender === 'Korisnik' ? 'user' : 'assistant',
+        role: msg.sender === 'User' ? 'user' : 'assistant',
         content: msg.text
       }));
 
@@ -37,7 +37,7 @@ export class AiChatComponent {
     };
 
     // 3. Update UI
-    this.chatHistory.push({ sender: 'Korisnik', text: messageToSend });
+    this.chatHistory.push({ sender: 'User', text: messageToSend });
     this.userMessage = ''; 
     this.isLoading = true;
 
