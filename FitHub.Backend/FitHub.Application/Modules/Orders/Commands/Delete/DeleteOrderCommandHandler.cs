@@ -27,7 +27,9 @@ namespace FitHub.Application.Modules.Orders.Commands.Delete
 
             if (order.IsDeleted)
             {
-                throw new MarketBusinessRuleException("order.already_deleted", "Order is already deleted.");
+                // Genuine state conflict rather than a plain rule violation.
+                throw new MarketBusinessRuleException("order.already_deleted", "Order is already deleted.",
+                    statusCode: 409);
             }
 
             order.IsDeleted = true;

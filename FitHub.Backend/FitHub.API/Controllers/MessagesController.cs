@@ -3,7 +3,7 @@ using FitHub.Application.Modules.Communication.Chats.Commands.FindOrCreate;
 using FitHub.Application.Modules.Communication.Messages.Commands.MarkRead;
 using FitHub.Application.Modules.Communication.Messages.Commands.Send;
 using FitHub.Application.Modules.Communication.Messages.Queries.List;
-using FitHub.Application.Modules.Users.Queries.List;
+using FitHub.Application.Modules.Communication.Users.Queries.List;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,16 +21,10 @@ public sealed class MessagesController(ISender sender) : ControllerBase
     }
 
     [HttpGet("users")]
-    public async Task<ActionResult<PageResult<ListUsersQueryDto>>> Users([FromQuery] ListUsersQuery query, CancellationToken ct)
+    public async Task<ActionResult<PageResult<ChatEligibleUserDto>>> Users(
+        [FromQuery] ListChatEligibleUsersQuery query, CancellationToken ct)
     {
-        return Ok(await sender.Send(new ListUsersQuery
-        {
-            Search = query.Search,
-            Paging = query.Paging,
-            ExcludeRoleId = 3,
-            ActiveOnly = true,
-            ChatEligibleOnly = true
-        }, ct));
+        return Ok(await sender.Send(query, ct));
     }
 
     [HttpPost("chats")]

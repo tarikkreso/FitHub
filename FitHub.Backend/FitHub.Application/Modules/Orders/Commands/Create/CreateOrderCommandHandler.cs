@@ -29,7 +29,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
 
             if (!activeItems.Any())
             {
-                throw new MarketBusinessRuleException("order.empty_cart", "Cart is empty.");
+                throw new MarketBusinessRuleException("order.empty_cart", "Cart is empty.", statusCode: 400);
             }
 
             var firstItemCenterId = activeItems.First().FitnessPlan.CenterID;
@@ -38,7 +38,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
 
             if (hasMixedCenters)
             {
-                throw new MarketBusinessRuleException("order.mixed_centers", "Please buy items from only one fitness center.");
+                throw new MarketBusinessRuleException("order.mixed_centers", "Please buy items from only one fitness center.", statusCode: 400);
             }
 
             var newOrder = new Domain.Entities.Store.Orders

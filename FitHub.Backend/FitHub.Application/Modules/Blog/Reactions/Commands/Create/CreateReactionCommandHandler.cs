@@ -31,7 +31,7 @@ public sealed class CreateReactionCommandHandler(IAppDbContext ctx, TimeProvider
             .AsNoTracking()
             .AnyAsync(u => u.UserID == userId, ct);
         if (!userExists)
-            throw new MarketNotFoundException($"User (ID={request.UserId}) doesn't exist.");
+            throw new MarketNotFoundException($"User (ID={userId}) doesn't exist.");
 
         // Check if user already reacted to this post
         var existingReaction = await ctx.Reactions

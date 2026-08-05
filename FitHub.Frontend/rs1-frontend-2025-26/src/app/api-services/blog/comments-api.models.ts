@@ -52,7 +52,6 @@ export type ListCommentsResponse = PageResult<CommentListItemDto>;
  */
 export interface CreateCommentCommand {
   blogPostId: number;
-  userId: number;
   content: string;
 }
 

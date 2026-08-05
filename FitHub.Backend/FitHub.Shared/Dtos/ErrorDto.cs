@@ -6,7 +6,9 @@
 public sealed class ErrorDto
 {
     /// <summary>
-    /// Application-level error code (e.g., "validation.error", "entity.error").
+    /// Application-level error code. Either a generic one ("validation.error",
+    /// "entity.not_found", "entity.conflict") or the specific domain code carried
+    /// by a business rule violation (e.g. "media.file_too_large").
     /// </summary>
     public string Code { get; set; } = default!;
 

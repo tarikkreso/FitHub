@@ -29,7 +29,7 @@ public sealed class CreateCommentCommandHandler(IAppDbContext ctx, TimeProvider 
             .AsNoTracking()
             .AnyAsync(u => u.UserID == userId, ct);
         if (!userExists)
-            throw new MarketNotFoundException($"User (ID={request.UserId}) doesn't exist.");
+            throw new MarketNotFoundException($"User (ID={userId}) doesn't exist.");
 
         var entity = new CommentEntity
         {

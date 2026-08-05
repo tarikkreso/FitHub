@@ -10,7 +10,7 @@ public sealed class DisableProductCategoryCommandHandler(IAppDbContext ctx)
 
         if (cat is null)
         {
-            throw new MarketNotFoundException($"Kategorija (ID={request.Id}) nije pronađena.");
+            throw new MarketNotFoundException($"Category (ID={request.Id}) was not found.");
         }
 
         if (!cat.IsEnabled) return Unit.Value; // idempotent
@@ -21,8 +21,10 @@ public sealed class DisableProductCategoryCommandHandler(IAppDbContext ctx)
 
         if (hasActiveProducts)
         {
+            // Genuine state conflict rather than a plain rule violation.
             throw new MarketBusinessRuleException("category.disable.blocked.activeProducts",
-                $"Category {cat.Name} cannot be disabled because it contains active products.");
+                $"Category {cat.Name} cannot be disabled because it contains active products.",
+                statusCode: 409);
         }
 
         cat.IsEnabled = false;

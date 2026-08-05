@@ -15,7 +15,7 @@ public sealed class ChangePasswordCommandHandler(
 
         var verification = hasher.VerifyHashedPassword(user, user.PasswordHash, request.CurrentPassword);
         if (verification == PasswordVerificationResult.Failed)
-            throw new MarketBusinessRuleException("auth.invalid_password", "Current password is not valid.");
+            throw new MarketBusinessRuleException("auth.invalid_password", "Current password is not valid.", statusCode: 400);
 
         user.PasswordHash = hasher.HashPassword(user, request.NewPassword);
         user.TokenVersion = (user.TokenVersion ?? 0) + 1;

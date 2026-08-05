@@ -3,8 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { buildHttpParams } from '../../core/models/build-http-params';
-import { ListUsersRequest, ListUsersResponse } from '../users/users-api.models';
-import { ChatListItemDto, FindOrCreateChatCommand, MessageDto, SendChatMessageCommand } from './messages-api.models';
+import {
+  ChatListItemDto,
+  FindOrCreateChatCommand,
+  ListChatEligibleUsersRequest,
+  ListChatEligibleUsersResponse,
+  MessageDto,
+  SendChatMessageCommand
+} from './messages-api.models';
 
 @Injectable({ providedIn: 'root' })
 export class MessagesApiService {
@@ -15,9 +21,9 @@ export class MessagesApiService {
     return this.http.get<ChatListItemDto[]>(`${this.baseUrl}/chats`);
   }
 
-  users(request?: ListUsersRequest): Observable<ListUsersResponse> {
+  users(request?: ListChatEligibleUsersRequest): Observable<ListChatEligibleUsersResponse> {
     const params = request ? buildHttpParams(request as any) : undefined;
-    return this.http.get<ListUsersResponse>(`${this.baseUrl}/users`, { params });
+    return this.http.get<ListChatEligibleUsersResponse>(`${this.baseUrl}/users`, { params });
   }
 
   messages(chatId: number): Observable<MessageDto[]> {

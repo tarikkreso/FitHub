@@ -44,7 +44,8 @@ public sealed class MarketExceptionHandler(
             MarketUnauthorizedException => ctx.User.Identity?.IsAuthenticated == true
                 ? StatusCodes.Status403Forbidden
                 : StatusCodes.Status401Unauthorized,
-            MarketConflictException or MarketBusinessRuleException => StatusCodes.Status409Conflict,
+            MarketConflictException => StatusCodes.Status409Conflict,
+            MarketBusinessRuleException bre => bre.StatusCode,
             ValidationException => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status500InternalServerError
         };
@@ -62,11 +63,25 @@ public sealed class MarketExceptionHandler(
 
         switch (ex)
         {
+            // Business rules carry their own domain code (e.g. "media.file_too_large"),
+            // so the client can localize and handle them individually.
+            case MarketBusinessRuleException bre:
+                code = bre.Code;
+                message = ex.Message;
+                break;
+
             case MarketNotFoundException:
+                code = "entity.not_found";
+                message = ex.Message;
+                break;
+
             case MarketUnauthorizedException:
+                code = "entity.unauthorized";
+                message = ex.Message;
+                break;
+
             case MarketConflictException:
-            case MarketBusinessRuleException:
-                code = "entity.error";
+                code = "entity.conflict";
                 message = ex.Message;
                 break;
 

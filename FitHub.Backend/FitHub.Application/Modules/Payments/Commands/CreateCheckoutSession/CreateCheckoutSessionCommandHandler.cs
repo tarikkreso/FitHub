@@ -24,7 +24,7 @@ public sealed class CreateCheckoutSessionCommandHandler(
             throw new MarketUnauthorizedException("You are not allowed to pay this order.");
 
         if (order.Items.Count == 0)
-            throw new MarketBusinessRuleException("payment.empty_order", "Order has no payable items.");
+            throw new MarketBusinessRuleException("payment.empty_order", "Order has no payable items.", statusCode: 400);
 
         var lineItems = order.Items.Select(item => new SessionLineItemOptions
         {

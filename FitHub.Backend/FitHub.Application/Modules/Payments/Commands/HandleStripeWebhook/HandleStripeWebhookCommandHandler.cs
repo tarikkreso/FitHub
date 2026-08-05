@@ -11,7 +11,9 @@ public sealed class HandleStripeWebhookCommandHandler(IAppDbContext ctx, IConfig
     {
         var webhookSecret = configuration["Stripe:WebhookSecret"];
         if (string.IsNullOrWhiteSpace(webhookSecret))
-            throw new MarketBusinessRuleException("payment.webhook_not_configured", "Stripe webhook secret is not configured.");
+            // Server misconfiguration, not something the caller (Stripe) can fix — must
+            // surface as 500, not a 4xx business-rule response.
+            throw new InvalidOperationException("Stripe webhook secret is not configured.");
 
         var stripeEvent = EventUtility.ConstructEvent(request.Payload, request.Signature, webhookSecret);
 

@@ -13,7 +13,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
         {
             var userId = user.UserId ?? throw new MarketUnauthorizedException("Authentication is required.");
             
-            var centerId = user.CenterId ?? throw new MarketBusinessRuleException("review.center_missing", "Cannot determine the user's fitness center.");
+            var centerId = user.CenterId ?? throw new MarketBusinessRuleException("review.center_missing", "Cannot determine the user's fitness center.", statusCode: 409);
 
             bool hasPurchased = await ctx.Orders
                                         .Where(o => o.UserID == userId && !o.IsDeleted)
@@ -22,7 +22,7 @@ namespace FitHub.Application.Modules.Reviews.Commands.Create
 
             if (!hasPurchased)
             {
-                throw new MarketBusinessRuleException("review.purchase_required", "You have to buy the plan in order to review it.");
+                throw new MarketBusinessRuleException("review.purchase_required", "You have to buy the plan in order to review it.", statusCode: 409);
             }
 
             var review = new Domain.Entities.Training.Reviews

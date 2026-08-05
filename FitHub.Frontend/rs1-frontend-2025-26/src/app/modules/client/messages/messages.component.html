@@ -29,7 +29,7 @@
           [disabled]="creatingChat"
           (click)="startConversation(user)">
           <strong>{{ user.name }} {{ user.surname }}</strong>
-          <span>{{ roleLabel(user.roleID) }} · {{ user.email }}</span>
+          <span>{{ roleLabel(user.roleID) }}</span>
         </button>
         <div class="empty" *ngIf="!usersLoading && users.length === 0">No users found.</div>
       </div>
@@ -63,7 +63,7 @@
     <div class="message-list" *ngIf="!errorMessage && messages.length > 0">
       <div class="message" *ngFor="let message of messages" [class.mine]="isMine(message)">
         <p>{{ message.content }}</p>
-        <time>{{ message.sentAt | date:'short':'':'bs-BA' }}</time>
+        <time>{{ message.sentAt | date:'short':'':'en-GB' }}</time>
       </div>
     </div>
 

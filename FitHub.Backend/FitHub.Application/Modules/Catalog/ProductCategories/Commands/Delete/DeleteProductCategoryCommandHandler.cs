@@ -12,7 +12,7 @@ public class DeleteProductCategoryCommandHandler(IAppDbContext context, IAppCurr
             .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
 
         if (category is null)
-            throw new MarketNotFoundException("Kategorija nije pronađena.");
+            throw new MarketNotFoundException("Category was not found.");
 
         category.IsDeleted = true; // Soft delete
         await context.SaveChangesAsync(cancellationToken);

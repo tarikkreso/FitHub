@@ -57,7 +57,7 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
             }
             else
             {
-                throw new MarketBusinessRuleException("auth.provider_unsupported", "Unknown external login provider.");
+                throw new MarketBusinessRuleException("auth.provider_unsupported", "Unknown external login provider.", statusCode: 400);
             }
 
             email = email.Trim().ToLowerInvariant();

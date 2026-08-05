@@ -118,7 +118,6 @@ export class BlogDetailComponent implements OnInit {
     this.isSubmittingComment = true;
     this.commentsApi.create({
       blogPostId: this.post.id,
-      userId: this.currentUserId,
       content: this.newCommentContent.trim()
     }).subscribe({
       next: () => {
@@ -138,7 +137,6 @@ export class BlogDetailComponent implements OnInit {
 
     this.reactionsApi.create({
       blogPostId: this.post.id,
-      userId: this.currentUserId,
       type: type
     }).subscribe({
       next: () => {
@@ -155,7 +153,7 @@ export class BlogDetailComponent implements OnInit {
   }
 
   formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('bs-BA', {
+    return new Date(dateString).toLocaleDateString('en-GB', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -163,7 +161,7 @@ export class BlogDetailComponent implements OnInit {
   }
 
   formatDateTime(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('bs-BA', {
+    return new Date(dateString).toLocaleDateString('en-GB', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

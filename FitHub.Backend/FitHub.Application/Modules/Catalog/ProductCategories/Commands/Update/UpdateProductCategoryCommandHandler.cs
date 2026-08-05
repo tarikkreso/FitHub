@@ -10,7 +10,7 @@ public sealed class UpdateProductCategoryCommandHandler(IAppDbContext ctx)
             .FirstOrDefaultAsync(ct);
 
         if (entity is null)
-            throw new MarketNotFoundException($"Kategorija (ID={request.Id}) nije pronađena.");
+            throw new MarketNotFoundException($"Category (ID={request.Id}) was not found.");
 
         // Check for duplicate name (case-insensitive, except for the same ID)
         var exists = await ctx.ProductCategories

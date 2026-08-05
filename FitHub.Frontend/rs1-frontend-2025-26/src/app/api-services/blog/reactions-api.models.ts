@@ -48,6 +48,5 @@ export interface ReactionSummaryDto {
  */
 export interface CreateReactionCommand {
   blogPostId: number;
-  userId: number;
   type: string; // 'like' | 'love' | 'insightful' | 'celebrate'
 }

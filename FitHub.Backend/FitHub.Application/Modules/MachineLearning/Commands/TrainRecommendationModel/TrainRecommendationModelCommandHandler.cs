@@ -20,7 +20,7 @@ public sealed class TrainRecommendationModelCommandHandler(IAppDbContext ctx)
             .ToListAsync(ct);
 
         if (ratings.Count == 0)
-            throw new MarketBusinessRuleException("ml.no_training_data", "No review data is available for model training.");
+            throw new MarketBusinessRuleException("ml.no_training_data", "No review data is available for model training.", statusCode: 409);
 
         var mlContext = new MLContext(seed: 1);
         var data = mlContext.Data.LoadFromEnumerable(ratings);

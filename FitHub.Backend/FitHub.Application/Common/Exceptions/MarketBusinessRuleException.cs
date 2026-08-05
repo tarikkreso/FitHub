@@ -11,17 +11,36 @@
 /// </summary>
 public sealed class MarketBusinessRuleException : Exception
 {
+    /// <summary>
+    /// Default status for a violated business rule. Kept at 409 to match this
+    /// exception's historical behavior for any call site that does not explicitly
+    /// choose a status — changing this default would silently change the response
+    /// code for every existing caller. New call sites should pass an explicit
+    /// <paramref name="statusCode"/> that matches the failure (e.g. 400 for invalid
+    /// input, 409 for a genuine state conflict) rather than relying on this default.
+    /// </summary>
+    public const int DefaultStatusCode = 409; // Conflict
+
     public string Code { get; }
 
-    public MarketBusinessRuleException(string code, string message)
+    /// <summary>
+    /// HTTP status this rule should surface as. Individual rules should pass an
+    /// explicit value that matches the failure (e.g. 400 for bad client input,
+    /// 409 for a genuine state conflict); this only exists as a safety net.
+    /// </summary>
+    public int StatusCode { get; }
+
+    public MarketBusinessRuleException(string code, string message, int statusCode = DefaultStatusCode)
         : base(message)
     {
         Code = code;
+        StatusCode = statusCode;
     }
 
-    public MarketBusinessRuleException(string code, string message, Exception? innerException)
+    public MarketBusinessRuleException(string code, string message, Exception? innerException, int statusCode = DefaultStatusCode)
         : base(message, innerException)
     {
         Code = code;
+        StatusCode = statusCode;
     }
 }

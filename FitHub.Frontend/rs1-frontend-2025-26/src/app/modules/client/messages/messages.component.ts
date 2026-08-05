@@ -3,10 +3,9 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Subscription } from 'rxjs';
 import { ChatRealtimeService } from '../../../api-services/messages/chat-realtime.service';
-import { ChatListItemDto, MessageDto } from '../../../api-services/messages/messages-api.models';
+import { ChatEligibleUserDto, ChatListItemDto, MessageDto } from '../../../api-services/messages/messages-api.models';
 import { MessagesApiService } from '../../../api-services/messages/messages-api.service';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
-import { ListUsersQueryDto } from '../../../api-services/users/users-api.models';
 
 @Component({
   selector: 'app-client-messages',
@@ -28,7 +27,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
   errorMessage: string | null = null;
   creatingChat = false;
   userSearch = '';
-  users: ListUsersQueryDto[] = [];
+  users: ChatEligibleUserDto[] = [];
   usersLoading = false;
   private sub?: Subscription;
 
@@ -51,7 +50,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
           this.api.markRead(message.chatId).subscribe();
         }
       } else if (!mine) {
-        this.snackBar.open('Nova poruka je stigla.', 'Otvori', { duration: 5000 })
+        this.snackBar.open('A new message has arrived.', 'Open', { duration: 5000 })
           .onAction()
           .subscribe(() => this.openChat(message.chatId));
       }
@@ -89,7 +88,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
     });
   }
 
-  startConversation(user: ListUsersQueryDto): void {
+  startConversation(user: ChatEligibleUserDto): void {
     if (this.creatingChat) return;
     this.creatingChat = true;
     this.api.findOrCreate({ participantUserId: user.id }).subscribe({
@@ -101,7 +100,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.creatingChat = false;
-        this.errorMessage = 'Razgovor nije moguce kreirati. Provjerite da li klijent ima kupljen plan tog trenera.';
+        this.errorMessage = 'The conversation could not be created. Check that the client has purchased a plan from this trainer.';
       }
     });
   }
@@ -111,7 +110,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.errorMessage = null;
     this.realtime.join(chatId).catch(() => {
-      this.errorMessage = 'Nemate pristup ovom razgovoru.';
+      this.errorMessage = 'You do not have access to this conversation.';
       this.loading = false;
     });
     this.api.messages(chatId).subscribe({
@@ -122,7 +121,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.messages = [];
-        this.errorMessage = 'Razgovor nije moguce ucitati.';
+        this.errorMessage = 'The conversation could not be loaded.';
         this.loading = false;
       },
     });
@@ -139,7 +138,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
     this.realtime.send(this.selectedChatId, content).catch(() => {
       this.api.send(this.selectedChatId!, { content }).subscribe({
         next: (message) => this.messages = [...this.messages, message],
-        error: () => this.errorMessage = 'Poruka nije poslana.',
+        error: () => this.errorMessage = 'The message could not be sent.',
       });
     });
   }

@@ -5,7 +5,6 @@ public sealed class CreateReactionCommandValidator : AbstractValidator<CreateRea
     public CreateReactionCommandValidator()
     {
         RuleFor(x => x.BlogPostId).GreaterThan(0);
-        RuleFor(x => x.UserId).GreaterThan(0);
         RuleFor(x => x.Type).NotEmpty().MaximumLength(50);
     }
 }
