@@ -1,6 +1,9 @@
 namespace FitHub.Application.Modules.Communication.Messages.Commands.MarkRead;
 
-public sealed class MarkChatMessagesReadCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser)
+public sealed class MarkChatMessagesReadCommandHandler(
+    IAppDbContext ctx,
+    IAppCurrentUser currentUser,
+    IChatNotifier notifier)
     : IRequestHandler<MarkChatMessagesReadCommand, int>
 {
     public async Task<int> Handle(MarkChatMessagesReadCommand request, CancellationToken ct)
@@ -22,6 +25,10 @@ public sealed class MarkChatMessagesReadCommandHandler(IAppDbContext ctx, IAppCu
             message.Status = "Read";
 
         await ctx.SaveChangesAsync(ct);
+
+        // Broadcast here so the hub and the REST fallback behave identically.
+        await notifier.MessagesReadAsync(request.ChatId, messages.Count, ct);
+
         return messages.Count;
     }
 }

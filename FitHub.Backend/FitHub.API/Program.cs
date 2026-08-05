@@ -6,6 +6,7 @@ using Serilog;
 using Microsoft.AspNetCore.Identity;
 using FitHub.Domain.Entities.Identity;
 using FitHub.Infrastructure.Common;
+using FitHub.Application.Abstractions;
 using FitHub.Application.Common.Interfaces;
 using Microsoft.Extensions.ML;
 using Stripe;
@@ -64,6 +65,7 @@ public partial class Program
                 .AddInfrastructure(builder.Configuration, builder.Environment)
                 .AddApplication();
             builder.Services.AddSignalR();
+            builder.Services.AddScoped<IChatNotifier, SignalRChatNotifier>();
             builder.Services.AddSingleton<SystemProcessScheduler>();
             builder.Services.AddSingleton<ISystemProcessScheduler>(sp => sp.GetRequiredService<SystemProcessScheduler>());
             builder.Services.AddHostedService(sp => sp.GetRequiredService<SystemProcessScheduler>());

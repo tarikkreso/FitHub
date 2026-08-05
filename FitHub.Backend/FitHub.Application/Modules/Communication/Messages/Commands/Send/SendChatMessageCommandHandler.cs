@@ -3,7 +3,10 @@ using FitHub.Domain.Entities.Communication;
 
 namespace FitHub.Application.Modules.Communication.Messages.Commands.Send;
 
-public sealed class SendChatMessageCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser)
+public sealed class SendChatMessageCommandHandler(
+    IAppDbContext ctx,
+    IAppCurrentUser currentUser,
+    IChatNotifier notifier)
     : IRequestHandler<SendChatMessageCommand, MessageDto>
 {
     public async Task<MessageDto> Handle(SendChatMessageCommand request, CancellationToken ct)
@@ -41,7 +44,7 @@ public sealed class SendChatMessageCommandHandler(IAppDbContext ctx, IAppCurrent
         ctx.Messages.Add(message);
         await ctx.SaveChangesAsync(ct);
 
-        return new MessageDto
+        var dto = new MessageDto
         {
             MessageId = message.MessageID,
             ChatId = message.ChatID,
@@ -50,5 +53,10 @@ public sealed class SendChatMessageCommandHandler(IAppDbContext ctx, IAppCurrent
             SentAt = message.SentAt,
             Status = message.Status
         };
+
+        // Broadcast here so the hub and the REST fallback behave identically.
+        await notifier.MessageReceivedAsync(message.ChatID, dto, ct);
+
+        return dto;
     }
 }

@@ -12,7 +12,7 @@ public sealed class ChatHub(ISender sender) : Hub
     public async Task JoinChat(int chatId)
     {
         if (!await sender.Send(new CanAccessChatQuery { ChatId = chatId }))
-            throw new HubException("Nemate pristup ovom razgovoru.");
+            throw new HubException("You do not have access to this conversation.");
 
         await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(chatId));
     }
@@ -22,17 +22,17 @@ public sealed class ChatHub(ISender sender) : Hub
         await Groups.RemoveFromGroupAsync(Context.ConnectionId, GroupName(chatId));
     }
 
+    // The handlers broadcast through IChatNotifier, so both this hub and the REST
+    // endpoints in MessagesController produce the same events.
     public async Task SendMessage(int chatId, string content)
     {
-        var message = await sender.Send(new SendChatMessageCommand { ChatId = chatId, Content = content });
-        await Clients.Group(GroupName(chatId)).SendAsync("MessageReceived", message);
+        await sender.Send(new SendChatMessageCommand { ChatId = chatId, Content = content });
     }
 
     public async Task MarkRead(int chatId)
     {
-        var count = await sender.Send(new MarkChatMessagesReadCommand { ChatId = chatId });
-        await Clients.Group(GroupName(chatId)).SendAsync("MessagesRead", new { chatId, count });
+        await sender.Send(new MarkChatMessagesReadCommand { ChatId = chatId });
     }
 
-    private static string GroupName(int chatId) => $"chat-{chatId}";
+    internal static string GroupName(int chatId) => $"chat-{chatId}";
 }
