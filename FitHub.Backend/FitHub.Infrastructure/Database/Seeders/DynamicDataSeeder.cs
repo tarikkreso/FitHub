@@ -1,3 +1,4 @@
+using FitHub.Domain.Entities.Admin;
 using FitHub.Domain.Entities.Catalog;
 using FitHub.Domain.Entities.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -9,7 +10,7 @@ namespace FitHub.Infrastructure.Database.Seeders;
 /// <summary>
 /// Dynamic seeder that runs at runtime,
 /// usually during application startup (e.g., in Program.cs).
-/// Koristi se za unos demo/test podataka koji nisu dio migracije.
+/// Used to insert demo/test data that is not part of a migration.
 /// </summary>
 public static class DynamicDataSeeder
 {
@@ -25,6 +26,63 @@ public static class DynamicDataSeeder
         await SeedUsersAsync(context);
         await SeedFitnessPlansAsync(context);
         await SeedReviewsAsync(context);
+        await SeedWorkflowsAsync(context);
+    }
+
+    private static async Task SeedWorkflowsAsync(DatabaseContext context)
+    {
+        if (await context.Workflows.AnyAsync())
+            return;
+
+        var now = DateTime.UtcNow;
+
+        context.Workflows.AddRange(
+            new Workflow
+            {
+                Key = "welcome-email",
+                Title = "New User Welcome Email",
+                Subtitle = "Triggered on registration",
+                Description = "Sends onboarding instructions to newly registered users.",
+                Icon = "email",
+                IsActive = true,
+                TriggerKey = "email-queue",
+                CreatedAtUtc = now
+            },
+            new Workflow
+            {
+                Key = "daily-backup",
+                Title = "Daily Database Backup",
+                Subtitle = "Scheduled every night at 03:00",
+                Description = "Creates a database backup snapshot on disk.",
+                Icon = "backup",
+                IsActive = false,
+                TriggerKey = "database-backup",
+                CreatedAtUtc = now
+            },
+            new Workflow
+            {
+                Key = "report-refresh",
+                Title = "Analytics Report Refresh",
+                Subtitle = "Triggered before PDF export",
+                Description = "Regenerates the reporting dataset used by dashboards and PDF reports.",
+                Icon = "analytics",
+                IsActive = true,
+                TriggerKey = "report-generator",
+                CreatedAtUtc = now
+            },
+            new Workflow
+            {
+                Key = "media-optimization",
+                Title = "Media Library Optimization",
+                Subtitle = "Runs after bulk uploads",
+                Description = "Compresses uploaded images and refreshes media metadata.",
+                Icon = "build",
+                IsActive = true,
+                TriggerKey = "media-optimizer",
+                CreatedAtUtc = now
+            });
+
+        await context.SaveChangesAsync();
     }
 
     private static async Task SeedFitnessPlanTypes(DatabaseContext context)

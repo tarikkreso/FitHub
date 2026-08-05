@@ -11,6 +11,13 @@ namespace FitHub.Domain.Entities.Identity
         public required string Name { get; set; }
         public required string? Location { get; set; }
         public required int? Capacity { get; set; }
+
+        /// <summary>
+        /// Whether the center is currently operating. Inactive centers stay in the
+        /// catalog (unlike soft-deleted ones) but are marked as not taking members.
+        /// </summary>
+        public bool IsActive { get; set; } = true;
+
         public required bool IsDeleted { get; set; }
     }
 }

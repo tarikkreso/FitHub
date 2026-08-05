@@ -27,6 +27,7 @@ public interface IAppDbContext
 
     public DbSet<AuditLog> AuditLog { get; }
     public DbSet<DynamicFormSubmission> DynamicFormSubmissions { get; }
+    public DbSet<Workflow> Workflows { get; }
     public DbSet<FitnessCenters> FitnessCenters { get; }
     public DbSet<Roles> Roles { get; }
     public DbSet<UserBadges> UserBadges { get; }

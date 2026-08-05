@@ -10,10 +10,12 @@
     </button>
   </div>
 
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
   <div class="workflows-grid">
     <mat-card class="workflow-card" *ngFor="let workflow of workflows">
       <mat-card-header>
-        <div mat-card-avatar class="icon-avatar" [class.inactive]="!workflow.active">
+        <div mat-card-avatar class="icon-avatar" [class.inactive]="!workflow.isActive">
           <mat-icon>{{ workflow.icon }}</mat-icon>
         </div>
         <mat-card-title>{{ workflow.title }}</mat-card-title>
@@ -21,18 +23,35 @@
       </mat-card-header>
       <mat-card-content>
         <p>{{ workflow.description }}</p>
-        <div class="status" [class.active]="workflow.active" [class.paused]="!workflow.active">
-          {{ workflow.active ? 'Active' : 'Paused' }}
+        <div class="status" [class.active]="workflow.isActive" [class.paused]="!workflow.isActive">
+          {{ workflow.isActive ? 'Active' : 'Paused' }}
         </div>
       </mat-card-content>
       <mat-card-actions align="end">
-        <button mat-icon-button color="primary" matTooltip="Test workflow" (click)="testWorkflow(workflow)" [disabled]="runningKey === workflow.key">
+        <button mat-icon-button color="primary" matTooltip="Run workflow"
+                (click)="testWorkflow(workflow)" [disabled]="runningKey === workflow.key">
           <mat-icon>{{ runningKey === workflow.key ? 'hourglass_empty' : 'play_arrow' }}</mat-icon>
         </button>
-        <button mat-icon-button [color]="workflow.active ? 'warn' : 'accent'" matTooltip="Toggle workflow" (click)="toggleWorkflow(workflow)">
-          <mat-icon>{{ workflow.active ? 'pause' : 'play_arrow' }}</mat-icon>
+        <button mat-icon-button [color]="workflow.isActive ? 'warn' : 'accent'" matTooltip="Toggle workflow"
+                (click)="toggleWorkflow(workflow)">
+          <mat-icon>{{ workflow.isActive ? 'pause' : 'play_arrow' }}</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" matTooltip="Delete workflow" (click)="deleteWorkflow(workflow)">
+          <mat-icon>delete</mat-icon>
         </button>
       </mat-card-actions>
     </mat-card>
   </div>
+
+  <div class="empty-state" *ngIf="!loading && workflows.length === 0">
+    No workflows configured yet. Create your first one.
+  </div>
+
+  <mat-paginator
+    [length]="totalItems"
+    [pageIndex]="request.paging.page - 1"
+    [pageSize]="request.paging.pageSize"
+    [pageSizeOptions]="[6, 12, 24]"
+    (page)="page($event)">
+  </mat-paginator>
 </div>

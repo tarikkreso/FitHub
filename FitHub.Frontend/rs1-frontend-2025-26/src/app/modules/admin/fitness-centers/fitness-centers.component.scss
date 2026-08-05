@@ -1,1 +1,29 @@
 @use '../admin-page' as *;
+
+.filter-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  // Line the buttons up with the inputs rather than the form-field labels.
+  padding-top: 8px;
+}
+
+// The shared .status-chip is styled for the positive state; override for inactive.
+.status-chip--inactive {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+@media (max-width: 800px) {
+  .filter-actions {
+    padding-top: 0;
+  }
+}

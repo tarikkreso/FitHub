@@ -11,6 +11,7 @@ public sealed class CreateFitnessCenterCommandHandler(IAppDbContext ctx)
             Name = request.Name.Trim(),
             Location = string.IsNullOrWhiteSpace(request.Location) ? null : request.Location.Trim(),
             Capacity = request.Capacity,
+            IsActive = request.IsActive,
             IsDeleted = false
         };
 

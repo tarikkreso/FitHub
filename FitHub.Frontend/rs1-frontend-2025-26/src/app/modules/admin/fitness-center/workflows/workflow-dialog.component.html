@@ -1,0 +1,62 @@
+<header class="dialog-header">
+  <div>
+    <p class="eyebrow">New workflow</p>
+    <h2>Create Workflow</h2>
+  </div>
+  <button mat-icon-button type="button" (click)="close()" aria-label="Close dialog">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  <form class="edit-form" [formGroup]="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" />
+      <mat-error *ngIf="form.controls.title.hasError('required')">Title is required.</mat-error>
+      <mat-error *ngIf="form.controls.title.hasError('minlength')">Title must be at least 2 characters.</mat-error>
+      <mat-error *ngIf="form.controls.title.hasError('maxlength')">Title is too long.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Subtitle</mat-label>
+      <input matInput formControlName="subtitle" placeholder="When does it run?" />
+      <mat-error *ngIf="form.controls.subtitle.hasError('required')">Subtitle is required.</mat-error>
+      <mat-error *ngIf="form.controls.subtitle.hasError('maxlength')">Subtitle is too long.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="3" formControlName="description"></textarea>
+      <mat-error *ngIf="form.controls.description.hasError('required')">Description is required.</mat-error>
+      <mat-error *ngIf="form.controls.description.hasError('maxlength')">Description is too long.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Icon</mat-label>
+      <mat-select formControlName="icon">
+        <mat-option *ngFor="let icon of icons" [value]="icon">{{ icon }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>System process</mat-label>
+      <mat-select formControlName="triggerKey">
+        <mat-option [value]="null">None (draft)</mat-option>
+        <mat-option *ngFor="let key of triggerKeys" [value]="key">{{ key }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-slide-toggle formControlName="isActive">
+      {{ form.controls.isActive.value ? 'Active' : 'Paused' }}
+    </mat-slide-toggle>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="close()">Cancel</button>
+  <button mat-flat-button color="primary" type="button" (click)="save()">
+    <mat-icon>save</mat-icon>
+    Create
+  </button>
+</mat-dialog-actions>

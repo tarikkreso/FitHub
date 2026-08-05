@@ -53,6 +53,7 @@ public partial class DatabaseContext
         modelBuilder.ApplyConfiguration(new CartEntityConfiguration());
         modelBuilder.ApplyConfiguration(new CartItemEntityConfiguration());
         modelBuilder.ApplyConfiguration(new DynamicFormSubmissionEntityConfiguration());
+        modelBuilder.ApplyConfiguration(new WorkflowEntityConfiguration());
 
         ApplyGlobalFielters(modelBuilder);
 

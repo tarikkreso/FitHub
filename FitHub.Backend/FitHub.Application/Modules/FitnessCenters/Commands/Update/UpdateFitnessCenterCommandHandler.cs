@@ -11,6 +11,7 @@ public sealed class UpdateFitnessCenterCommandHandler(IAppDbContext ctx)
         center.Name = request.Name.Trim();
         center.Location = string.IsNullOrWhiteSpace(request.Location) ? null : request.Location.Trim();
         center.Capacity = request.Capacity;
+        center.IsActive = request.IsActive;
 
         await ctx.SaveChangesAsync(ct);
     }

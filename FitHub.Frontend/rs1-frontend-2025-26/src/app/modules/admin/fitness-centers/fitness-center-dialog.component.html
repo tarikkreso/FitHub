@@ -26,6 +26,10 @@
       <span>Capacity</span>
       <strong>{{ data.center.capacity || '-' }}</strong>
     </div>
+    <div>
+      <span>Status</span>
+      <strong>{{ data.center.isActive ? 'Active' : 'Inactive' }}</strong>
+    </div>
   </section>
 
   <form class="edit-form" [formGroup]="form" *ngIf="editMode">
@@ -45,6 +49,10 @@
       <input matInput type="number" formControlName="capacity" />
       <mat-error *ngIf="form.controls.capacity.hasError('min')">Capacity must be greater than 0.</mat-error>
     </mat-form-field>
+
+    <mat-slide-toggle formControlName="isActive">
+      {{ form.controls.isActive.value ? 'Active' : 'Inactive' }}
+    </mat-slide-toggle>
   </form>
 </mat-dialog-content>
 

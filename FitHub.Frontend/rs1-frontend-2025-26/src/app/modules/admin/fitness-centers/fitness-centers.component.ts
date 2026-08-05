@@ -20,14 +20,63 @@ export class AdminFitnessCentersComponent implements OnInit {
   private dialog = inject(DialogHelperService);
   private matDialog = inject(MatDialog);
 
-  displayedColumns = ['id', 'name', 'location', 'capacity', 'actions'];
+  private fb = inject(FormBuilder);
+
+  displayedColumns = ['id', 'name', 'location', 'capacity', 'status', 'actions'];
   request = new ListFitnessCentersRequest();
   items: ListFitnessCentersQueryDto[] = [];
   totalItems = 0;
   loading = false;
   saving = false;
 
+  readonly pageSizeOptions = [5, 10, 25, 50];
+
+  filterForm = this.fb.group({
+    name: [''],
+    location: [''],
+    minCapacity: [null as number | null, [Validators.min(0)]],
+    maxCapacity: [null as number | null, [Validators.min(0)]],
+    status: ['all' as 'all' | 'active' | 'inactive'],
+  });
+
   ngOnInit(): void {
+    this.request.paging.page = 1;
+    this.request.paging.pageSize = 10;
+    this.load();
+  }
+
+  /** Copies the filter form into the request and reloads from the first page. */
+  applyFilters(): void {
+    if (this.filterForm.invalid) {
+      this.filterForm.markAllAsTouched();
+      return;
+    }
+
+    const value = this.filterForm.getRawValue();
+    this.request.name = value.name?.trim() || null;
+    this.request.location = value.location?.trim() || null;
+    this.request.minCapacity = value.minCapacity ?? null;
+    this.request.maxCapacity = value.maxCapacity ?? null;
+    this.request.isActive = value.status === 'all' ? null : value.status === 'active';
+
+    this.request.paging.page = 1;
+    this.load();
+  }
+
+  resetFilters(): void {
+    this.filterForm.reset({
+      name: '',
+      location: '',
+      minCapacity: null,
+      maxCapacity: null,
+      status: 'all',
+    });
+    this.applyFilters();
+  }
+
+  page(event: { pageIndex: number; pageSize: number }): void {
+    this.request.paging.page = event.pageIndex + 1;
+    this.request.paging.pageSize = event.pageSize;
     this.load();
   }
 
@@ -125,6 +174,7 @@ export class AdminFitnessCenterDialogComponent {
     name: [this.data.center?.name ?? '', [Validators.required, Validators.maxLength(120)]],
     location: [this.data.center?.location ?? '', [Validators.maxLength(200)]],
     capacity: [this.data.center?.capacity ?? null as number | null, [Validators.min(1)]],
+    isActive: [this.data.center?.isActive ?? true],
   });
 
   close(): void {
@@ -144,6 +194,7 @@ export class AdminFitnessCenterDialogComponent {
         name: value.name?.trim() ?? '',
         location: value.location?.trim() || null,
         capacity: value.capacity ?? null,
+        isActive: value.isActive ?? true,
       } satisfies UpsertFitnessCenterCommand,
     });
   }
