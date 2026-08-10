@@ -16,12 +16,14 @@ export class AppComponent implements OnInit {
   constructor(private translate: TranslateService) {
    
 
-    // Initialize translation service
+    // Initialize translation service. English is the default: the rest of the UI
+    // is English, so a Bosnian default left translated components (the confirm
+    // dialog in particular) as the only non-English text on the screen.
     this.translate.addLangs(['en', 'bs']);
-    this.translate.setDefaultLang('bs');
+    this.translate.setDefaultLang('en');
 
     // Load language from localStorage or use default
-    const savedLang = localStorage.getItem('language') || 'bs';
+    const savedLang = localStorage.getItem('language') || 'en';
     this.currentLang = savedLang;
 
     this.translate.use(savedLang).subscribe({

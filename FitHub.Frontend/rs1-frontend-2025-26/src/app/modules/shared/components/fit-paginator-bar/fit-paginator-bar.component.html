@@ -4,12 +4,12 @@
     <div class="paginator-info">
       <mat-icon class="info-icon">info_outline</mat-icon>
       <span class="info-text">
-        Stranica <strong>{{ vm.request.paging.page }}</strong> od
+        Page <strong>{{ vm.request.paging.page }}</strong> of
         <strong>{{ vm.totalPages || 1 }}</strong>
       </span>
       <span class="info-divider">•</span>
       <span class="info-total">
-        Ukupno: <strong>{{ vm.totalItems }}</strong> zapisa
+        Total: <strong>{{ vm.totalItems }}</strong> records
       </span>
     </div>
 
@@ -17,17 +17,14 @@
     <div class="paginator-actions">
       <!-- Page Size Selector -->
       <div class="page-size-selector">
-        <span class="selector-label">Po stranici:</span>
+        <span class="selector-label">Per page:</span>
         <mat-form-field appearance="fill" class="page-size-field">
           <mat-select
             [value]="vm.request.paging.pageSize"
             (selectionChange)="vm.changePageSize($event.value)"
             [disabled]="vm.isLoading"
           >
-            <mat-option [value]="5">5</mat-option>
-            <mat-option [value]="10">10</mat-option>
-            <mat-option [value]="20">20</mat-option>
-            <mat-option [value]="50">50</mat-option>
+            <mat-option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</mat-option>
           </mat-select>
         </mat-form-field>
       </div>

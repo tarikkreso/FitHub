@@ -28,6 +28,9 @@ export class AdminProductCategoriesComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // This screen has no paginator, so it asks for the server's maximum page
+    // size (MaxPageSize = 100) instead of the smaller shared default.
+    this.request.paging.pageSize = 100;
     this.load();
   }
 

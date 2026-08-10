@@ -1,4 +1,6 @@
-import { NgModule, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { LOCALE_ID, NgModule, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEnGb from '@angular/common/locales/en-GB';
 import { BrowserModule } from '@angular/platform-browser';
 import { provideAnimations} from '@angular/platform-browser/animations';
 import {HttpClient, provideHttpClient, withInterceptors} from '@angular/common/http';
@@ -15,6 +17,11 @@ import {SharedModule} from './modules/shared/shared-module';
 import { RECAPTCHA_SETTINGS, RecaptchaModule, RecaptchaSettings } from 'ng-recaptcha';
 import {NgxStripeModule} from 'ngx-stripe';
 import { environment } from '../environments/environment';
+
+// Single app-wide locale for date/number/currency pipes that don't pass an explicit
+// locale, so formatting doesn't silently fall back to Angular's default (en-US) in
+// some places while other components hardcode en-GB.
+registerLocaleData(localeEnGb, 'en-GB');
 
 @NgModule({
   declarations: [
@@ -37,6 +44,7 @@ import { environment } from '../environments/environment';
     materialModules,
   ],
   providers: [
+    { provide: LOCALE_ID, useValue: 'en-GB' },
     {
       provide: RECAPTCHA_SETTINGS,
       useValue: { siteKey: environment.recaptchaSiteKey } as RecaptchaSettings,

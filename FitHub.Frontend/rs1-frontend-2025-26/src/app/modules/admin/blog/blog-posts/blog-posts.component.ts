@@ -72,7 +72,7 @@ export class AdminBlogPostsComponent
     private loadCategories(): void {
         this.api.categories().subscribe({
             next: (categories) => this.categories = categories,
-            error: (err) => console.error('Load blog categories error:', err)
+            error: () => this.toaster.error('Failed to load blog categories.')
         });
     }
 
@@ -89,7 +89,7 @@ export class AdminBlogPostsComponent
                     name: `${user.name} ${user.surname}`.trim()
                 }));
             },
-            error: (err) => console.error('Load authors error:', err)
+            error: () => this.toaster.error('Failed to load authors.')
         });
     }
 
@@ -205,7 +205,7 @@ export class AdminBlogPostsComponent
     }
 
     formatDate(dateString: string): string {
-        return new Date(dateString).toLocaleDateString('en-US', {
+        return new Date(dateString).toLocaleDateString('en-GB', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'

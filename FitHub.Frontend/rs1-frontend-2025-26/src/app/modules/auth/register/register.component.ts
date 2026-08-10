@@ -50,12 +50,22 @@ export class RegisterComponent extends BaseComponent {
       });
     }
 
+    // Password/phone patterns mirror RegistrationCommandValidator.cs exactly, so the
+    // form rejects invalid input before it ever reaches the backend.
     form = this.fb.group({
     firstName: ['', Validators.required],
     lastName: ['', Validators.required],
     gender: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required],
+    phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?\d{9,15}$/)]],
+    password: ['', [
+      Validators.required,
+      Validators.minLength(8),
+      Validators.pattern(/[A-Z]/), // at least one uppercase letter
+      Validators.pattern(/[a-z]/), // at least one lowercase letter
+      Validators.pattern(/\d/),    // at least one digit
+      Validators.pattern(/[\W_]/), // at least one special character
+    ]],
     fitnessCenter: [null, Validators.required],
     });
 
@@ -78,7 +88,7 @@ export class RegisterComponent extends BaseComponent {
             email: this.form.value.email ?? '',
             password: this.form.value.password ?? '',
             centerID: Number(this.form.value.fitnessCenter) ?? 0,
-            phoneNumber: '001230000', 
+            phoneNumber: this.form.value.phoneNumber ?? '',
             captchaToken: this.captchaToken ?? ''
           }
       }
