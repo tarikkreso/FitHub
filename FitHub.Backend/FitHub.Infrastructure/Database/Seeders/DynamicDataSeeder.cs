@@ -1,4 +1,5 @@
 using FitHub.Domain.Entities.Admin;
+using FitHub.Domain.Entities.Blog;
 using FitHub.Domain.Entities.Catalog;
 using FitHub.Domain.Entities.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -27,6 +28,97 @@ public static class DynamicDataSeeder
         await SeedFitnessPlansAsync(context);
         await SeedReviewsAsync(context);
         await SeedWorkflowsAsync(context);
+        await SeedBlogCategoriesAsync(context);
+        await SeedBlogPostsAsync(context);
+    }
+
+    /// <summary>
+    /// Blog categories are a hard requirement, not demo data: BlogPosts.CategoryID is a
+    /// required foreign key, so with an empty Categories table no blog post can be created
+    /// at all and the admin category pickers have nothing to offer.
+    /// </summary>
+    private static async Task SeedBlogCategoriesAsync(DatabaseContext context)
+    {
+        if (await context.Categories.AnyAsync())
+            return;
+
+        context.Categories.AddRange(
+            NewCategory("Fitness", "Workouts, training splits and gym routines."),
+            NewCategory("Nutrition", "Meal planning, macros and supplementation."),
+            NewCategory("Wellness", "Recovery, sleep and mental health."),
+            NewCategory("Motivation", "Goal setting, habits and success stories."),
+            NewCategory("Training Tips", "Technique breakdowns and coaching advice.")
+        );
+
+        await context.SaveChangesAsync();
+    }
+
+    // CategoryID is an identity column, so it is left at its default and assigned by
+    // the database; the property is only set because the entity declares it required.
+    private static Categories NewCategory(string title, string description) => new()
+    {
+        CategoryID = 0,
+        Title = title,
+        Description = description,
+        IsDeleted = false
+    };
+
+    private static async Task SeedBlogPostsAsync(DatabaseContext context)
+    {
+        if (await context.BlogPosts.AnyAsync())
+            return;
+
+        var author = await context.Users.FirstOrDefaultAsync(u => u.Email == "admin@fithub.com");
+        if (author is null)
+            return;
+
+        var categories = await context.Categories
+            .Where(c => !c.IsDeleted)
+            .ToDictionaryAsync(c => c.Title, c => c);
+
+        if (categories.Count == 0)
+            return;
+
+        // Spread the creation dates over the past few months so the admin list's
+        // date-range filters have something meaningful to narrow down.
+        var now = DateTime.UtcNow;
+
+        var drafts = new (string Category, string Title, string Content, int DaysAgo)[]
+        {
+            ("Fitness", "Building Your First Training Split",
+                "A four-day upper/lower split is the simplest way to cover every major muscle group twice a week without living in the gym. Start with compound lifts, keep the accessory work light, and add weight only once your form holds for every rep.", 90),
+            ("Nutrition", "How Much Protein Do You Actually Need?",
+                "For most people training three to five times a week, 1.6 to 2.2 grams of protein per kilogram of bodyweight covers recovery comfortably. Spread it across three or four meals rather than chasing a single large serving.", 74),
+            ("Wellness", "Why Sleep Beats Any Supplement",
+                "No pre-workout compensates for chronic short sleep. Seven to nine hours restores the hormonal balance that drives recovery, appetite regulation and training motivation.", 55),
+            ("Training Tips", "Fixing the Three Most Common Squat Errors",
+                "Knees caving in, heels lifting, and the chest dropping forward almost always trace back to ankle mobility or a bar position that does not match your build. Film a set from the side before you change anything.", 38),
+            ("Motivation", "Consistency Beats Intensity Every Time",
+                "Three moderate sessions a week for a year will outperform six brutal weeks followed by burnout. Pick a schedule you can keep during your busiest month, not your calmest one.", 21),
+            ("Fitness", "Training Around a Minor Injury",
+                "A tweaked shoulder does not mean a lost training block. Work the lower body, keep the injured joint moving through a pain-free range, and rebuild load gradually once symptoms settle.", 9)
+        };
+
+        foreach (var draft in drafts)
+        {
+            if (!categories.TryGetValue(draft.Category, out var category))
+                continue;
+
+            context.BlogPosts.Add(new BlogPosts
+            {
+                UserID = author.UserID,
+                User = author,
+                Title = draft.Title,
+                Content = draft.Content,
+                CreatedAtUTC = now.AddDays(-draft.DaysAgo),
+                UpdatedAtUTC = null,
+                CategoryID = category.CategoryID,
+                Category = category,
+                IsDeleted = false
+            });
+        }
+
+        await context.SaveChangesAsync();
     }
 
     private static async Task SeedWorkflowsAsync(DatabaseContext context)
@@ -270,7 +362,7 @@ public static class DynamicDataSeeder
                     FitnessPlanID = plan.PlanID,
                     CenterID = plan.CenterID,
                     Rating = rating,
-                    Comment = $"Ovo je automatski generisana recenzija sa ocjenom {rating}.",
+                    Comment = $"This is an automatically generated review with rating {rating}.",
                     CreatedAtUTC = DateTime.UtcNow,
                     IsDeleted = false
                 });
