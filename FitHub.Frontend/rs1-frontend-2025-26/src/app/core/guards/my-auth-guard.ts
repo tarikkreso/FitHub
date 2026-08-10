@@ -27,7 +27,7 @@ export const myAuthGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   }
 
   // FIXED: Removed snapshot. Read directly from computed signal
-  // uz obavezno pozivanje sa () kako bismo dobili boolean vrijednost
+  // Invoke the method to obtain its boolean result.
   if (requireAdmin && !currentUser.isAdmin()) {
     router.navigate([currentUser.getDefaultRoute()]);
     return false;

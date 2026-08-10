@@ -16,7 +16,7 @@ public interface IAppCurrentUser
     string? Email { get; }
 
     /// <summary>
-    /// ID fitness centra kojem korisnik pripada.
+    /// ID of the fitness center the user belongs to.
     /// </summary>
     int? CenterId { get; }
     int? RoleId {get;}

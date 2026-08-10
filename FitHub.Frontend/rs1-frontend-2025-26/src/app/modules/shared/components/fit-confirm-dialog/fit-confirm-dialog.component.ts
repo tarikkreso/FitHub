@@ -86,12 +86,12 @@ export class FitConfirmDialogComponent {
   }
 
   getButtonLabel(button: any): string {
-    // Ako ima custom label, koristi ga
+    // Prefer a custom label when one is supplied.
     if (button.label) {
       return button.label;
     }
 
-    // Ako ima translation key, koristi ga
+    // Otherwise use the translation key when one is supplied.
     if (button.translationKey) {
       return this.translate.instant(button.translationKey);
     }

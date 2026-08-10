@@ -32,7 +32,7 @@ namespace FitHub.Application.Modules.AIChat.Commands
                 new { role = "system", content = "You are an AI assistant for FitHub, online platform for buying fitness plans. Please respond shortly in English" }
             };
 
-            // Ako postoji historija sa frontenda, dodajemo je u niz
+            // Include frontend history when it was supplied.
             if (request.History != null && request.History.Any())
             {
                 foreach (var msg in request.History)
@@ -53,7 +53,7 @@ namespace FitHub.Application.Modules.AIChat.Commands
             var httpContent = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
 
             // 2. CREATE HttpRequestMessage (resolving item 21 - thread safety)
-            // Umjesto mutiranja _httpClient.DefaultRequestHeaders, kreiramo izolovan request
+            // Use an isolated request instead of mutating _httpClient.DefaultRequestHeaders.
             using var httpRequestMessage = new HttpRequestMessage(HttpMethod.Post, groqUrl)
             {
                 Content = httpContent

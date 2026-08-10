@@ -87,7 +87,7 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
                 ctx.Users.Add(user);
                 
                 // Save user immediately so database assigns UserID
-                // koji nam je potreban ispod za RefreshTokenEntity
+                // which is required below for RefreshTokenEntity
                 await ctx.SaveChangesAsync(ct); 
             }
 

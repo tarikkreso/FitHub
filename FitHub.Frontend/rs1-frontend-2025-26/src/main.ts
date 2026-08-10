@@ -1,7 +1,7 @@
 import { platformBrowser } from '@angular/platform-browser';
 import { AppModule } from './app/app-module';
 
-import 'zone.js'; // Razvoj softvera 1 setup, prethodno instalirati "npm install zone.js"
+import 'zone.js'; // Requires "npm install zone.js" beforehand
 
 platformBrowser().bootstrapModule(AppModule, {
 

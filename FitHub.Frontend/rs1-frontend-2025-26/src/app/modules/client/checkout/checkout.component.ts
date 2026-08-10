@@ -3,12 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
-// API Servisi
 import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
 import { PaymentApiService } from '../../../api-services/payment/payment-api.service';
 
-// Modeli i Core servisi
 import { CartItemViewModel } from '../../../api-services/cart/cart-api.models';
 import { CreateOrderCommand } from '../../../api-services/orders/orders-api.models';
 import { ToasterService } from '../../../core/services/toaster.service';
@@ -25,13 +23,12 @@ export class CheckoutPageComponent implements OnInit {
   private router = inject(Router);
   private toaster = inject(ToasterService);
   
-  // Architecturally correct: call exclusively through services 
   private orderService = inject(OrdersApiService);
   private cartService = inject(CartApiService);
   private paymentService = inject(PaymentApiService);
 
   checkoutForm!: FormGroup;
-  isSubmitting = false; // Loading mehanizam 
+  isSubmitting = false;
   totalAmount = 0;
 
   ngOnInit(): void {
@@ -73,7 +70,6 @@ export class CheckoutPageComponent implements OnInit {
       return;
     }
   
-    // Lock form 
     this.isSubmitting = true;
     const command: CreateOrderCommand = this.checkoutForm.value;
   
@@ -95,7 +91,7 @@ export class CheckoutPageComponent implements OnInit {
     this.paymentService.createCheckoutSession(orderId).subscribe({
       next: (stripeResponse) => {
         if (stripeResponse.url) {
-          // Preusmjeravanje na Stripe
+          // Redirect to Stripe
           window.location.href = stripeResponse.url;
         } else {
           this.toaster.error('Stripe payment initialization failed.');

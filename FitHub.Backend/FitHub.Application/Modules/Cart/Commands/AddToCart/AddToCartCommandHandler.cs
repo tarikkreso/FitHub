@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore; // Obavezno dodati za Include i FirstOrDefaultAsync
+using Microsoft.EntityFrameworkCore; // Required for Include and FirstOrDefaultAsync
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -50,7 +50,7 @@ namespace FitHub.Application.Modules.Cart.Commands.AddToCart
             }
             else
             {
-                // Ako ne postoji, kreiramo novi.
+                // Create a new cart when none exists.
                 // FIXED (Item 27): Async call for plan price
                 var planPrice = await ctx.FitnessPlans
                             .Where(x => x.PlanID == request.FitnessPlanID)

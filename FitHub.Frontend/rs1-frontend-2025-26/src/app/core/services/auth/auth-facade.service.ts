@@ -20,15 +20,15 @@ import { CurrentUserDto } from './current-user.dto';
 import { JwtPayloadDto } from './jwt-payload.dto';
 
 /**
- * Glavni auth servis (façade).
+ * Main authentication facade.
  * - talks to AuthApiService (HTTP)
  * - talks to AuthStorageService (localStorage)
  * - decodes JWT and keeps CurrentUser as a signal
  *
- * Koristi se u:
- * - interceptoru (getAccessToken, refresh)
- * - guardovima (isAuthenticated, isAdmin)
- * - komponentama (login, logout, navbar)
+ * Used by:
+ * - the interceptor (getAccessToken, refresh)
+ * - route guards (isAuthenticated, isAdmin)
+ * - UI components (login, logout, navbar)
  */
 @Injectable({ providedIn: 'root' })
 export class AuthFacadeService {
@@ -44,7 +44,7 @@ export class AuthFacadeService {
   /** readonly signal for UI - read as auth.currentUser() */
   currentUser = this._currentUser.asReadonly();
 
-  /** computed signali nad current userom */
+  /** Computed signals derived from the current user. */
   isAuthenticated = computed(() => !!this._currentUser());
   isAdmin = computed(() => this._currentUser()?.isAdmin ?? false);
   isManager = computed(() => this._currentUser()?.isManager ?? false);
@@ -60,14 +60,14 @@ export class AuthFacadeService {
   // =========================================================
 
   /**
-   * Login korisnika (email + password).
-   * Snima tokene u storage, dekodira JWT i popunjava current user state.
+   * User sign-in (email and password).
+   * Stores tokens, decodes the JWT, and updates the current user state.
    */
   login(payload: LoginCommand): Observable<void> {
     return this.api.login(payload).pipe(
       tap((response: LoginCommandDto) => {
         this.storage.saveLogin(response);           // access + refresh + expiries
-        this.decodeAndSetUser(response.accessToken); // popuni _currentUser
+        this.decodeAndSetUser(response.accessToken); // update _currentUser
         this.api.setLoggedIn(true);
       }),
       map(() => void 0)
@@ -78,7 +78,7 @@ export class AuthFacadeService {
     return this.api.externalLogin(payload).pipe(
       tap((response: LoginCommandDto) => {
         this.storage.saveLogin(response);          // access + refresh
-        this.decodeAndSetUser(response.accessToken); // popuni _currentUser signal
+        this.decodeAndSetUser(response.accessToken); // update the _currentUser signal
         this.api.setLoggedIn(true);
       }),
       map(() => void 0)
@@ -119,7 +119,7 @@ export class AuthFacadeService {
   refresh(payload: RefreshTokenCommand): Observable<RefreshTokenCommandDto> {
     return this.api.refresh(payload).pipe(
       tap((response: RefreshTokenCommandDto) => {
-        this.storage.saveRefresh(response);           // snimi nove tokene
+        this.storage.saveRefresh(response);           // persist the refreshed tokens
         this.decodeAndSetUser(response.accessToken);  // update current usera
       })
     );
@@ -145,7 +145,7 @@ export class AuthFacadeService {
   }
 
   /**
-   * Refresh token za refresh poziv.
+   * Refreshes the access token.
    */
   getRefreshToken(): string | null {
     return this.storage.getRefreshToken();
@@ -166,7 +166,7 @@ export class AuthFacadeService {
   }
 
   /**
-   * Dekodiraj JWT i postavi current user state.
+   * Decode the JWT and update the current user state.
    */
   private decodeAndSetUser(token: string): void {
     try {

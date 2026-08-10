@@ -28,7 +28,7 @@ namespace FitHub.Application.Modules.Reviews.Queries.GetById
                 Rating = review.Rating,
                 Comment = review.Comment,
                 FitnessPlanID = review.FitnessPlanID,
-                PlanTitle = review.FitnessPlan?.Title ?? "Nepoznat plan",
+                PlanTitle = review.FitnessPlan?.Title ?? "Unknown plan",
                 UserID = review.UserID,
                 UserName = $"{review.User?.Name}",
                 CreatedAtUTC = review.CreatedAtUTC

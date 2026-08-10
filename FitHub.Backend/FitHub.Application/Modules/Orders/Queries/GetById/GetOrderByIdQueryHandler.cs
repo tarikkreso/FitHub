@@ -1,5 +1,5 @@
 using FitHub.Domain.Entities.Identity;
-using Microsoft.EntityFrameworkCore; // Obavezno za Include i ThenInclude
+using Microsoft.EntityFrameworkCore; // Required for Include and ThenInclude
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -56,7 +56,7 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
                     FitnessPlanID = i.FitnessPlanID,
                     
                     // FIXED: Read title directly from memory (without new database query)
-                    PlanTitle = i.FitnessPlan?.Title ?? "Nepoznat/Obrisan Plan", 
+                    PlanTitle = i.FitnessPlan?.Title ?? "Unknown/Deleted Plan",
                     
                     Quantity = i.Quantity,
                     UnitPrice = i.Price,

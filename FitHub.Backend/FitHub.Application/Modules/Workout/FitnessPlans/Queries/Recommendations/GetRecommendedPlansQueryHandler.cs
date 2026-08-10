@@ -27,8 +27,8 @@ namespace FitHub.Application.Modules.Workout.FitnessPlans.Queries.Recommendation
 
             var scoredPlans = new List<Tuple<int, float>>();
 
-            // 2. ML.NET Predikcija
-            // Pitamo model: "Koju bi ocjenu korisnik X dao programu Y?"
+            // 2. ML.NET prediction
+            // Ask the model: "What rating would user X give program Y?"
             foreach (var planId in unreadPlans)
             {
                 var input = new FitnessPlanRating { UserId = userId, PlanId = planId };

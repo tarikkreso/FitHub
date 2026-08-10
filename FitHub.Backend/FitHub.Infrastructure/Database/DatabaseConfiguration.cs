@@ -114,12 +114,12 @@ public partial class DatabaseContext
                   .ValueGeneratedOnAdd(); // IDENTITY
 
             entity.HasOne(c => c.User)
-                  .WithMany(u => u.Comments) // pretpostavimo da Users ima ICollection<Comments>
+                  .WithMany(u => u.Comments) // Users owns an ICollection<Comments>
                   .HasForeignKey(c => c.UserID)
                   .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasOne(c => c.BlogPost)
-                  .WithMany(b => b.Comments) // BlogPosts ima ICollection<Comments>
+                  .WithMany(b => b.Comments) // BlogPosts owns an ICollection<Comments>
                   .HasForeignKey(c => c.BlogPostID)
                   .OnDelete(DeleteBehavior.Cascade);
         });

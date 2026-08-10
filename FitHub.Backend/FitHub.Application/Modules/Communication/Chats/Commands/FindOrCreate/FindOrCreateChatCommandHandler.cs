@@ -13,7 +13,7 @@ public sealed class FindOrCreateChatCommandHandler(IAppDbContext ctx, IAppCurren
 
         var currentUserId = currentUser.UserId.Value;
         if (request.ParticipantUserId == currentUserId)
-            throw new ValidationException("Ne mozete kreirati razgovor sami sa sobom.");
+            throw new ValidationException("You cannot create a chat with yourself.");
 
         var current = await ctx.Users
             .AsNoTracking()
