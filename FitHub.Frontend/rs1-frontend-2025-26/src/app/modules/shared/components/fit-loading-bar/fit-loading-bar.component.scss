@@ -1,3 +1,5 @@
+@use '../../../../../styles/tokens' as t;
+
 .loading-bar-container {
   position: fixed;
   top: 0;
@@ -14,15 +16,15 @@
   width: 100%;
   background: linear-gradient(
       90deg,
-      #4976b5 0%,
-      #6b96d1 25%,
-      #7ba7db 50%,
-      #6b96d1 75%,
-      #4976b5 100%
+      t.$orange 0%,
+      t.$orange-hover 25%,
+      #ffb180 50%,
+      t.$orange-hover 75%,
+      t.$orange 100%
   );
   background-size: 200% 100%;
   animation: loading-wave 1.5s ease-in-out infinite;
-  box-shadow: 0 2px 8px rgba(73, 118, 181, 0.4);
+  box-shadow: 0 2px 8px rgba(255, 130, 53, 0.4);
 }
 
 @keyframes loading-wave {

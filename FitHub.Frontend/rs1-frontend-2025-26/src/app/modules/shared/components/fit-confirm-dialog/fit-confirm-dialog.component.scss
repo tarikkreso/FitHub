@@ -1,23 +1,22 @@
-// src/app/modules/shared/components/fit-confirm-dialog/fit-fit-confirm-dialog.component.scss
+@use '../../../../../styles/tokens' as t;
 
-// Glavne boje - teget paleta #4976b5
-$primary-color: #4976b5;
-$primary-light: #6b96d1;
-$primary-lighter: #e8f0f9;
-$primary-dark: #3a5e91;
+$primary-color: t.$orange;
+$primary-light: t.$orange-hover;
 
-$success-color: #66bb6a;
+$success-color: t.$success;
 $error-color: #ef5350;
-$warning-color: #ffa726;
-$info-color: #42a5f5;
+$warning-color: t.$warning;
+$info-color: t.$orange;
 
-$text-primary: #2c3e50;
-$text-secondary: #546e7a;
-$border-color: rgba(73, 118, 181, 0.15);
+$text-primary: t.$text;
+$text-secondary: t.$text-muted;
+$border-color: rgba(255, 255, 255, 0.15);
 
 .confirm-dialog {
   padding: 8px;
   min-width: 400px;
+  background: t.$bg-card;
+  color: t.$text;
 
   // Icon Container
   .dialog-icon {
@@ -110,11 +109,11 @@ $border-color: rgba(73, 118, 181, 0.15);
 
       // Raised buttons
       &[mat-raised-button] {
-        box-shadow: 0 4px 12px rgba(73, 118, 181, 0.25);
+        box-shadow: 0 4px 12px rgba(255, 130, 53, 0.25);
 
         &:hover {
           transform: translateY(-2px);
-          box-shadow: 0 6px 16px rgba(73, 118, 181, 0.35);
+          box-shadow: 0 6px 16px rgba(255, 130, 53, 0.35);
         }
 
         &.mat-warn {
@@ -131,7 +130,7 @@ $border-color: rgba(73, 118, 181, 0.15);
         border: 2px solid $border-color;
 
         &:hover {
-          background-color: rgba(73, 118, 181, 0.04);
+          background-color: rgba(255, 255, 255, 0.06);
           border-color: $text-secondary;
           transform: translateY(-2px);
         }

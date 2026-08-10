@@ -96,7 +96,7 @@ h1 {
 .ticket-number {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #f97316; /* Your orange color */
+  color: #ff8235; /* Your orange color */
   letter-spacing: 1px;
 }
 
@@ -109,7 +109,7 @@ h1 {
 /* --- GUMB --- */
 .primary-btn {
   display: inline-block;
-  background-color: #f97316;
+  background-color: #ff8235;
   color: white;
   padding: 14px 40px;
   border-radius: 50px; /* More rounded button */
@@ -120,7 +120,7 @@ h1 {
   box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
 
   &:hover {
-    background-color: #ea580c;
+    background-color: #e56a1f;
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4);
   }

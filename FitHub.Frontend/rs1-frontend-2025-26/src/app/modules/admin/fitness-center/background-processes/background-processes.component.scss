@@ -1,8 +1,10 @@
-$orange: #ff8235;
-$bg-card: #121212;
-$border: #222;
-$text: #fff;
-$text-muted: #888;
+@use '../../../../../styles/tokens' as t;
+
+$orange: t.$orange;
+$bg-card: t.$bg-card;
+$border: t.$border;
+$text: t.$text;
+$text-muted: t.$text-subtle;
 
 .processes-container {
   padding: 28px;
@@ -88,7 +90,7 @@ $text-muted: #888;
       letter-spacing: 0.5px;
 
       &.success { background: rgba(#4caf50, 0.15); color: #4caf50; }
-      &.running { background: rgba(#2196f3, 0.15); color: #2196f3; }
+      &.running { background: rgba(t.$orange, 0.15); color: t.$orange; }
       &.failed { background: rgba(#ef4444, 0.15); color: #ef4444; }
       &.idle { background: rgba(#888, 0.15); color: #aaa; }
     }

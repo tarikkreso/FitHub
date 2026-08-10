@@ -74,8 +74,8 @@
 
   /* Checked — orange fill + white tick */
   input:checked + .checkmark {
-    background: #ff8a3c;
-    border-color: #ff8a3c;
+    background: #ff8235;
+    border-color: #ff8235;
 
     &::after {
       content: "✓";

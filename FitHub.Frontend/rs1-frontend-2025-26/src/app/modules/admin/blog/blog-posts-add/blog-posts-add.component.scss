@@ -1,12 +1,13 @@
-// FitHub Dark Theme — Blog Add/Edit
-$orange: #ff8235;
-$bg-dark: #000000;
-$bg-card: #121212;
-$bg-elevated: #1a1a1a;
-$border: #222;
-$text: #ffffff;
-$text-secondary: #aaaaaa;
-$text-muted: #666;
+@use '../../../../../styles/tokens' as t;
+
+$orange: t.$orange;
+$bg-dark: t.$bg-page;
+$bg-card: t.$bg-card;
+$bg-elevated: t.$bg-elevated;
+$border: t.$border;
+$text: t.$text;
+$text-secondary: t.$text-muted;
+$text-muted: t.$text-dim;
 $error: #ef4444;
 
 .container {

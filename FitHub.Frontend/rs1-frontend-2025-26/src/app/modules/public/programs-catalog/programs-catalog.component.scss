@@ -30,7 +30,7 @@
 
   &:focus {
     outline: none;
-    border-color: #ff7a2f;
+    border-color: #ff8235;
   }
 }
 
@@ -78,7 +78,7 @@
 
     &:focus {
       outline: none;
-      border-color: #ff7a2f;
+      border-color: #ff8235;
     }
   }
 }
@@ -130,8 +130,8 @@
     }
 
     &:not(:disabled):hover {
-      background: #ff7a2f;
-      border-color: #ff7a2f;
+      background: #ff8235;
+      border-color: #ff8235;
     }
   }
 }

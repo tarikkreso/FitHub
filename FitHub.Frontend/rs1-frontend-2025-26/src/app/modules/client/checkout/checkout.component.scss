@@ -25,7 +25,7 @@
 .form-section {
   h3 {
     margin-bottom: 1.5rem;
-    color: #f97316;
+    color: #ff8235;
     border-bottom: 1px solid #333;
     padding-bottom: 0.5rem;
   }
@@ -53,7 +53,7 @@
 
     &:focus {
       outline: none;
-      border-color: #f97316;
+      border-color: #ff8235;
     }
   }
 
@@ -110,7 +110,7 @@ hr {
 
 .place-order-btn {
   width: 100%;
-  background-color: #f97316;
+  background-color: #ff8235;
   color: #fff;
   border: none;
   padding: 15px;
@@ -121,7 +121,7 @@ hr {
   transition: background 0.2s;
 
   &:hover {
-    background-color: #ea580c;
+    background-color: #e56a1f;
   }
 
   &.disabled {

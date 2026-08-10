@@ -4,13 +4,13 @@ $bg-card: #161616;
 $bg-input: #222222;
 $text-primary: #ffffff;
 $text-secondary: #a0a0a0;
-$accent-color: #f97316; // FitHub orange
+$accent-color: #ff8235; // FitHub orange
 $border-color: #333333;
 
 .wishlist-btn {
   background-color: transparent; // Transparent background
-  border: 1px solid #f97316;     // Orange border (remove this line if you don't want a border)
-  color: #f97316;                // Orange heart color
+  border: 1px solid #ff8235;     // Orange border (remove this line if you don't want a border)
+  color: #ff8235;                // Orange heart color
   border-radius: 6px;            // Slightly rounded corners to match Add to Cart button
   
   /* Dimensions - adjust height to match Add to Cart */
@@ -37,7 +37,7 @@ $border-color: #333333;
 
   // Just in case, ensure both heart versions are orange
   .filled-heart, .empty-heart {
-    color: #f97316; 
+    color: #ff8235; 
   }
 }
 

@@ -1,8 +1,10 @@
-$orange: #ff8235;
-$bg-card: #121212;
-$border: #222;
-$text: #fff;
-$text-muted: #888;
+@use '../../../../../styles/tokens' as t;
+
+$orange: t.$orange;
+$bg-card: t.$bg-card;
+$border: t.$border;
+$text: t.$text;
+$text-muted: t.$text-subtle;
 
 .dashboard-container {
   padding: 28px;
@@ -40,7 +42,7 @@ $text-muted: #888;
 
         &.orders { background: rgba($orange, 0.15); mat-icon { color: $orange; } }
         &.revenue { background: rgba(#4caf50, 0.15); mat-icon { color: #4caf50; } }
-        &.plans { background: rgba(#2196f3, 0.15); mat-icon { color: #2196f3; } }
+        &.plans { background: rgba(t.$orange, 0.15); mat-icon { color: t.$orange; } }
         &.blog { background: rgba(#e91e63, 0.15); mat-icon { color: #e91e63; } }
       }
 

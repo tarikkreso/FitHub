@@ -1,16 +1,17 @@
-// FitHub Dark Theme
-$orange: #ff8235;
-$orange-hover: #ff9654;
-$orange-glow: rgba(255, 130, 53, 0.15);
-$bg-dark: #000000;
-$bg-card: #121212;
-$bg-sidebar: #0a0a0a;
-$bg-elevated: #1a1a1a;
-$border-color: #222;
-$text-primary: #ffffff;
-$text-secondary: #aaaaaa;
-$text-muted: #666666;
-$success: #4caf50;
+@use '../../../../styles/tokens' as t;
+
+$orange: t.$orange;
+$orange-hover: t.$orange-hover;
+$orange-glow: t.$orange-glow;
+$bg-dark: t.$bg-page;
+$bg-card: t.$bg-card;
+$bg-sidebar: t.$bg-body;
+$bg-elevated: t.$bg-elevated;
+$border-color: t.$border;
+$text-primary: t.$text;
+$text-secondary: t.$text-muted;
+$text-muted: t.$text-dim;
+$success: t.$success;
 $error: #ef4444;
 $sidebar-width: 260px;
 

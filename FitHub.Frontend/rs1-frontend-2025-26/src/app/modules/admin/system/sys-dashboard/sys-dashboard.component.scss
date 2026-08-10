@@ -1,11 +1,9 @@
-$orange: #ff8235;
-$bg-card: #121212;
-$border: #222;
-$text: #fff;
-$text-muted: #888;
-$green: #4caf50;
-$red: #ef4444;
-$blue: #2196f3;
+@use '../../../../../styles/tokens' as *;
+
+$green: $success;
+$red: $danger;
+$accent: $orange;
+$text-muted: $text-subtle;
 
 .sys-container {
   padding: 28px;
@@ -38,8 +36,8 @@ $blue: #2196f3;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba($blue, 0.15);
-        mat-icon { font-size: 22px; width: 22px; height: 22px; color: $blue; }
+        background: rgba($accent, 0.15);
+        mat-icon { font-size: 22px; width: 22px; height: 22px; color: $accent; }
       }
 
       .info {

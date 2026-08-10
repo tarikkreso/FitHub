@@ -1,0 +1,46 @@
+// Shared design tokens.
+//
+// These values were previously copy-pasted into the top of a dozen component
+// stylesheets, which is how six slightly different oranges (#ff7a1c, #ff8a2a,
+// #ff7a2f, #f97316, #ff7a00, #ff8a3c) ended up shipping side by side. Import
+// this instead of redeclaring them:
+//
+//   @use '../../../styles/tokens' as *;
+//
+// Adjust the relative depth to match the file's location under src/.
+
+// Brand
+$orange: #ff8235;
+$orange-hover: #ff9654;
+$orange-glow: rgba(255, 130, 53, 0.15);
+
+// Surfaces (dark theme is the only theme this app ships)
+$bg-page: #000000;
+$bg-body: #0a0a0a;
+$bg-card: #121212;
+$bg-elevated: #1a1a1a;
+$bg-hover: #222222;
+
+// Lines
+$border: #222222;
+$border-strong: #333333;
+
+// Text — three steps of de-emphasis, all previously hardcoded per component
+$text: #ffffff;
+$text-muted: #aaaaaa;
+$text-subtle: #888888;
+$text-dim: #666666;
+
+// Status
+$success: #4caf50;
+$warning: #ff9800;
+$danger: #f44336;
+$info: $orange;
+
+// Shape
+$radius-control: 8px;
+$radius-card: 12px;
+$radius-pill: 999px;
+
+// Motion
+$transition: all 0.3s ease;
