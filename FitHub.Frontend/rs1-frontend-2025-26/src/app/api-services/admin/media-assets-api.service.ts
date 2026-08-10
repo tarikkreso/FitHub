@@ -3,6 +3,17 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
+/**
+ * Mirrors the server-side allow-list in LocalMediaAssetStorage. QuickTime (.mov) is
+ * excluded there because legacy QuickTime files cannot be validated by the same
+ * magic-byte check as .mp4, so rejecting them up front gives a clearer message.
+ */
+export const ACCEPTED_MEDIA_TYPES = [
+  'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm'
+] as const;
+
+export const ACCEPTED_MEDIA_LABEL = 'JPG, PNG, WebP, GIF, MP4 and WebM';
+
 export interface MediaAssetDto {
   id: string;
   fileName: string;
@@ -29,7 +40,11 @@ export class MediaAssetsApiService {
    */
   upload(file: File, category: string): Observable<HttpEvent<MediaAssetDto>> {
     const formData = new FormData();
-    formData.append('file', file);
+    // Explicit filename: browser-image-compression's output is a Blob with a
+    // manually-attached `.name`, not always a real File — the two-arg form of
+    // append() ignores that and would send the file as "blob" (no extension),
+    // which the backend's extension allow-list then rejects.
+    formData.append('file', file, file.name);
     formData.append('category', category);
     return this.http.post<MediaAssetDto>(this.baseUrl, formData, {
       observe: 'events',

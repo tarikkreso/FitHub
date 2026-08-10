@@ -1,5 +1,6 @@
 ﻿using FitHub.API;
 using FitHub.API.Middleware;
+using Microsoft.AspNetCore.Http.Features;
 using FitHub.Application;
 using FitHub.Infrastructure;
 using Serilog;
@@ -53,6 +54,17 @@ public partial class Program
 
             // Optional: remove default providers to have only Serilog
             builder.Logging.ClearProviders();
+
+            // Kestrel and the multipart form reader both default to 30 MB, which is well
+            // below the configured media upload limit — without this, an upload between
+            // 30 MB and Media:MaxUploadBytes is killed by the server before the storage
+            // layer can return its own ErrorDto, leaving the client with an opaque failure.
+            var maxUploadBytes = builder.Configuration.GetValue<long?>("Media:MaxUploadBytes") ?? 100_000_000;
+            builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = maxUploadBytes);
+            builder.Services.Configure<FormOptions>(options =>
+            {
+                options.MultipartBodyLengthLimit = maxUploadBytes;
+            });
 
            builder.Services.AddPredictionEnginePool<FitnessPlanRating, FitnessPlanPrediction>()
             .FromFile(filePath: "FitnessRecommender.zip", watchForChanges: true);
@@ -108,9 +120,16 @@ public partial class Program
                 app.UseSwaggerUI();
             }
 
-            // Global exception handler (IExceptionHandler)
-            app.UseExceptionHandler();
+            // Keep request/response logging outside the exception handler. This lets the
+            // logger buffer and record the JSON error response produced by the global
+            // handler instead of observing an exception before it has been translated.
             app.UseMiddleware<RequestResponseLoggingMiddleware>();
+            app.UseExceptionHandler(new ExceptionHandlerOptions
+            {
+                // A not-found domain error is an expected API response, not a failure in
+                // the exception-handling pipeline itself.
+                AllowStatusCode404Response = true
+            });
 
             app.UseHttpsRedirection();
             app.UseAuthentication();

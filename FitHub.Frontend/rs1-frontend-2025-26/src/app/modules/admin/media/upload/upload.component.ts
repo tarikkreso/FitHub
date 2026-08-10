@@ -1,8 +1,12 @@
-import { HttpEventType } from '@angular/common/http';
+import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import imageCompression from 'browser-image-compression';
-import { MediaAssetsApiService } from '../../../../api-services/admin/media-assets-api.service';
+import {
+  ACCEPTED_MEDIA_LABEL,
+  ACCEPTED_MEDIA_TYPES,
+  MediaAssetsApiService
+} from '../../../../api-services/admin/media-assets-api.service';
 
 @Component({
   selector: 'app-upload',
@@ -23,6 +27,8 @@ export class UploadComponent {
   compressedSize = 0;
   isDragOver = false;
   category = 'General';
+
+  readonly acceptAttr = ACCEPTED_MEDIA_TYPES.join(',');
 
   onDragOver(event: DragEvent) {
     event.preventDefault();
@@ -47,8 +53,15 @@ export class UploadComponent {
   }
 
   private handleFile(file: File) {
-    if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-      this.snackBar.open('Only image and video files are supported.', 'OK', { duration: 3000 });
+    // Checked against the exact server allow-list rather than a broad image/* video/*
+    // prefix, so unsupported formats (e.g. QuickTime .mov) are rejected here with a
+    // clear message instead of failing server-side.
+    if (!(ACCEPTED_MEDIA_TYPES as readonly string[]).includes(file.type)) {
+      this.snackBar.open(
+        `Unsupported file type. Supported formats: ${ACCEPTED_MEDIA_LABEL}.`,
+        'OK',
+        { duration: 5000 }
+      );
       return;
     }
 
@@ -100,10 +113,12 @@ export class UploadComponent {
           this.cancelUpload();
         }
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.isUploading = false;
         this.uploadProgress = 0;
-        this.snackBar.open('Upload failed.', 'OK', { duration: 3000 });
+        // Surface the API's ErrorDto message (e.g. unsupported format, file too large)
+        // instead of a generic failure the user cannot act on.
+        this.snackBar.open(err?.error?.message || 'Upload failed.', 'OK', { duration: 5000 });
       }
     });
   }

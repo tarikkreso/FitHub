@@ -12,7 +12,11 @@ namespace FitHub.Infrastructure.Common;
 
 public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironment env) : IMediaAssetStorage
 {
-    private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm", ".mov"];
+    private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm"];
+
+    // QuickTime (.mov) is deliberately not supported: legacy QuickTime files start with a
+    // 'wide'/'mdat'/'moov'/'free'/'skip' atom rather than the ISO-BMFF 'ftyp' box, so they
+    // cannot be validated with the same magic-byte check as .mp4.
     private static readonly HashSet<string> AllowedContentTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         "image/jpeg",
@@ -20,9 +24,11 @@ public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironme
         "image/webp",
         "image/gif",
         "video/mp4",
-        "video/webm",
-        "video/quicktime"
+        "video/webm"
     };
+
+    /// <summary>Human-readable list of accepted formats, used in validation messages.</summary>
+    private const string SupportedFormats = "JPG, PNG, WebP, GIF, MP4 and WebM";
 
     private const long DefaultMaxUploadBytes = 100_000_000;
 
@@ -60,10 +66,24 @@ public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironme
         var originalFileName = Path.GetFileName(fileName);
         var extension = Path.GetExtension(originalFileName).ToLowerInvariant();
         if (!AllowedExtensions.Contains(extension))
-            throw new MarketBusinessRuleException("media.invalid_extension", "Only image and video files are allowed.", statusCode: 400);
+            throw new MarketBusinessRuleException(
+                "media.invalid_extension",
+                $"'{extension}' files are not supported. Supported formats: {SupportedFormats}.",
+                statusCode: 400);
 
-        if (!AllowedContentTypes.Contains(contentType) || !await HasValidSignature(content, extension, ct))
-            throw new MarketBusinessRuleException("media.invalid_signature", "File content does not match an allowed media type.", statusCode: 400);
+        // Kept separate from the signature check so the caller can tell a wrong-format upload
+        // apart from a file whose bytes do not match the extension it claims.
+        if (!AllowedContentTypes.Contains(contentType))
+            throw new MarketBusinessRuleException(
+                "media.invalid_content_type",
+                $"Content type '{contentType}' is not supported. Supported formats: {SupportedFormats}.",
+                statusCode: 400);
+
+        if (!await HasValidSignature(content, extension, ct))
+            throw new MarketBusinessRuleException(
+                "media.invalid_signature",
+                $"The file contents do not match a valid {extension.TrimStart('.').ToUpperInvariant()} file.",
+                statusCode: 400);
 
         if (content.CanSeek)
             content.Position = 0;
@@ -373,7 +393,7 @@ public sealed class LocalMediaAssetStorage(IConfiguration config, IHostEnvironme
                       header[3] == 0x38 && (header[4] == 0x37 || header[4] == 0x39) && header[5] == 0x61,
             ".webp" => read >= 12 && header[0] == 0x52 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x46 &&
                        header[8] == 0x57 && header[9] == 0x45 && header[10] == 0x42 && header[11] == 0x50,
-            ".mp4" or ".mov" => read >= 12 && header[4] == 0x66 && header[5] == 0x74 && header[6] == 0x79 && header[7] == 0x70,
+            ".mp4" => read >= 8 && header[4] == 0x66 && header[5] == 0x74 && header[6] == 0x79 && header[7] == 0x70,
             ".webm" => read >= 4 && header[0] == 0x1A && header[1] == 0x45 && header[2] == 0xDF && header[3] == 0xA3,
             _ => false
         };

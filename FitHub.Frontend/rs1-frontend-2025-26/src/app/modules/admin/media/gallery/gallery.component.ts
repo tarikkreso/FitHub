@@ -1,8 +1,13 @@
-import { HttpEventType } from '@angular/common/http';
+import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import imageCompression from 'browser-image-compression';
-import { MediaAssetDto, MediaAssetsApiService } from '../../../../api-services/admin/media-assets-api.service';
+import {
+  ACCEPTED_MEDIA_LABEL,
+  ACCEPTED_MEDIA_TYPES,
+  MediaAssetDto,
+  MediaAssetsApiService
+} from '../../../../api-services/admin/media-assets-api.service';
 import { DialogButton } from '../../../shared/models/dialog-config.model';
 import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
 
@@ -31,6 +36,8 @@ export class GalleryComponent implements OnInit, OnDestroy {
 
   /** Object URLs created for fetched blobs, revoked when no longer displayed. */
   private objectUrls = new Map<string, string>();
+
+  readonly acceptAttr = ACCEPTED_MEDIA_TYPES.join(',');
 
   categories = ['All', 'Gym Tour', 'Equipment', 'Before/After', 'Promos', 'Video'];
   activeCategory = 'All';
@@ -71,9 +78,9 @@ export class GalleryComponent implements OnInit, OnDestroy {
         this.filterItems();
         this.isLoading = false;
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.isLoading = false;
-        this.snackBar.open('Failed to load media library', 'OK', { duration: 3000 });
+        this.snackBar.open(this.serverMessage(err, 'Failed to load media library'), 'OK', { duration: 5000 });
       }
     });
   }
@@ -116,8 +123,15 @@ export class GalleryComponent implements OnInit, OnDestroy {
   }
 
   private handleFile(file: File) {
-    if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-      this.snackBar.open('Only image and video files are supported.', 'OK', { duration: 3000 });
+    // Checked against the exact server allow-list rather than a broad image/* video/*
+    // prefix, so unsupported formats (e.g. QuickTime .mov) are rejected here with a
+    // clear message instead of failing server-side.
+    if (!(ACCEPTED_MEDIA_TYPES as readonly string[]).includes(file.type)) {
+      this.snackBar.open(
+        `Unsupported file type. Supported formats: ${ACCEPTED_MEDIA_LABEL}.`,
+        'OK',
+        { duration: 5000 }
+      );
       return;
     }
 
@@ -171,12 +185,17 @@ export class GalleryComponent implements OnInit, OnDestroy {
           this.snackBar.open('File uploaded and added to library!', 'OK', { duration: 3000 });
         }
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.isUploading = false;
         this.uploadProgress = 0;
-        this.snackBar.open('Upload failed', 'OK', { duration: 3000 });
+        this.snackBar.open(this.serverMessage(err, 'Upload failed'), 'OK', { duration: 5000 });
       }
     });
+  }
+
+  /** Prefers the API's ErrorDto message over a generic fallback. */
+  private serverMessage(err: HttpErrorResponse, fallback: string): string {
+    return err?.error?.message || fallback;
   }
 
   clearUpload() {
@@ -200,7 +219,8 @@ export class GalleryComponent implements OnInit, OnDestroy {
           this.filterItems();
           this.snackBar.open('Item removed from library', 'OK', { duration: 2000 });
         },
-        error: () => this.snackBar.open('Failed to remove item', 'OK', { duration: 3000 }),
+        error: (err: HttpErrorResponse) =>
+          this.snackBar.open(this.serverMessage(err, 'Failed to remove item'), 'OK', { duration: 5000 }),
       });
     });
   }

@@ -1,8 +1,10 @@
-$orange: #ff8235;
-$bg-card: #121212;
-$border: #222;
-$text: #fff;
-$text-muted: #888;
+@use '../../../../../styles/tokens' as t;
+
+$orange: t.$orange;
+$bg-card: t.$bg-card;
+$border: t.$border;
+$text: t.$text;
+$text-muted: t.$text-subtle;
 
 .upload-container {
   padding: 28px;

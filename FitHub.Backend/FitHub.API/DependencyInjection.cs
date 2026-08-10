@@ -1,5 +1,6 @@
 using FitHub.Application.Abstractions;
 using FitHub.Infrastructure.Common;
+using FitHub.Shared.Constants;
 using FitHub.Shared.Dtos;
 using FitHub.Shared.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -14,6 +15,11 @@ namespace FitHub.API;
 
 public static class DependencyInjection
 {
+    // Matches the placeholder shipped in appsettings.json. If this is still the value
+    // outside Development, the app is one missing environment override away from
+    // signing production JWTs with a key anyone can read from source control.
+    private const string PlaceholderJwtKey = "LOCAL_DEVELOPMENT_ONLY_REPLACE_WITH_ENV_KEY_32_CHARS";
+
     public static IServiceCollection AddAPI(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -45,6 +51,12 @@ public static class DependencyInjection
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
             .ValidateDataAnnotations()
+            .Validate(
+                // Development and the test-host environments run against the checked-in
+                // placeholder by design; anything else (Staging, Production, ...) must not.
+                opts => env.IsDevelopment() || env.IsTest() || opts.Key != PlaceholderJwtKey,
+                "Jwt:Key is still the placeholder value from source control. Set a real key via " +
+                "environment variables or user-secrets before running outside Development.")
             .ValidateOnStart();
 
         services.AddAuthentication(o =>

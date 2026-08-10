@@ -10,7 +10,7 @@
          (dragover)="onDragOver($event)"
          (dragleave)="onDragLeave($event)"
          (drop)="onDrop($event)">
-      <input type="file" #fileInput (change)="onFileSelected($event)" style="display: none;" accept="image/*,video/*">
+      <input type="file" #fileInput (change)="onFileSelected($event)" style="display: none;" [attr.accept]="acceptAttr">
 
       <div class="drop-content" *ngIf="!selectedFile">
         <mat-icon>cloud_upload</mat-icon>
