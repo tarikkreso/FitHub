@@ -23,8 +23,22 @@ public sealed class CreateCheckoutSessionCommandHandler(
         if (order.UserID != userId)
             throw new MarketUnauthorizedException("You are not allowed to pay this order.");
 
+        if (order.Status != OrderStatuses.Draft)
+            throw new MarketBusinessRuleException(
+                "payment.order_not_payable",
+                $"Order is not payable in its current state ({order.Status}).",
+                statusCode: 409);
+
         if (order.Items.Count == 0)
             throw new MarketBusinessRuleException("payment.empty_order", "Order has no payable items.", statusCode: 400);
+
+        var hasActiveSession = await ctx.Payments
+            .AnyAsync(p => p.OrderID == order.OrderID && p.Status == "Initiated", ct);
+        if (hasActiveSession)
+            throw new MarketBusinessRuleException(
+                "payment.session_in_progress",
+                "A payment session is already in progress for this order.",
+                statusCode: 409);
 
         var lineItems = order.Items.Select(item => new SessionLineItemOptions
         {

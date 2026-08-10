@@ -5,7 +5,6 @@ import { BlogCategoryDto, CreateBlogPostCommand, GetBlogPostByIdQueryDto } from 
 import { BaseFormComponent } from '../../../../core/components/base-classes/base-form-component';
 import { BlogPostsApiService } from '../../../../api-services/blog/blog-posts-api.service';
 import { ToasterService } from '../../../../core/services/toaster.service';
-import { AuthFacadeService } from '../../../../core/services/auth/auth-facade.service';
 
 @Component({
     selector: 'app-blog-posts-add',
@@ -22,7 +21,6 @@ export class BlogPostsAddComponent
     private formService = inject(BlogPostFormService);
     private router = inject(Router);
     private toaster = inject(ToasterService);
-    private authService = inject(AuthFacadeService);
 
     categories: BlogCategoryDto[] = [];
 
@@ -55,8 +53,7 @@ export class BlogPostsAddComponent
         const command: CreateBlogPostCommand = {
             title: this.form.value.title,
             content: this.form.value.content,
-            categoryId: this.form.value.categoryId,
-            userId: this.authService.currentUser()?.userId ?? 0
+            categoryId: this.form.value.categoryId
         };
 
         this.api.create(command).subscribe({

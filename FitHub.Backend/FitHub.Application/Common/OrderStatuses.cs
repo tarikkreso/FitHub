@@ -16,4 +16,12 @@ public static class OrderStatuses
 
     /// <summary>Statuses that represent an actual payment and may be counted as revenue.</summary>
     public static readonly string[] RevenueRecognized = [Paid, Completed];
+
+    /// <summary>
+    /// Statuses an admin may set manually through order management. Draft is only ever
+    /// set at order creation, and Paid is only ever set by the Stripe webhook once a
+    /// real payment is confirmed — neither is a legitimate manual transition, so both
+    /// are deliberately excluded here.
+    /// </summary>
+    public static readonly string[] AdminAssignable = [Pending, Completed, Cancelled, Shipped];
 }

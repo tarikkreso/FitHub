@@ -7,10 +7,17 @@ using System.Threading.Tasks;
 
 namespace FitHub.Application.Modules.Users.Queries.GetById
 {
-    public class GetUserByIdQueryHandler(IAppDbContext context) : IRequestHandler<GetUserByIdQuery,GetUserByIdQueryDto>
+    public class GetUserByIdQueryHandler(IAppDbContext context, IAppCurrentUser currentUser) : IRequestHandler<GetUserByIdQuery,GetUserByIdQueryDto>
     {
         public async Task<GetUserByIdQueryDto> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
         {
+            bool isSelf = currentUser.UserId == request.Id;
+            bool isAdmin = currentUser.RoleId == 3;
+            if (!isSelf && !isAdmin)
+            {
+                throw new MarketUnauthorizedException("You can only view your own profile.");
+            }
+
             var user = await context.Users
                 .Where(c => c.UserID == request.Id)
                 .Select(x => new GetUserByIdQueryDto

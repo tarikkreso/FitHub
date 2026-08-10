@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
-import { ListOrdersQueryDto, ListOrdersRequest } from '../../../api-services/orders/orders-api.models';
+import { ListOrdersQueryDto, ListOrdersRequest, ORDER_ADMIN_STATUSES } from '../../../api-services/orders/orders-api.models';
 
 @Component({
   selector: 'app-admin-orders',
@@ -18,7 +18,9 @@ export class AdminOrdersComponent implements OnInit {
   request = new ListOrdersRequest();
   loading = false;
   totalItems = 0;
-  statuses = ['Draft', 'Confirmed', 'Paid', 'Completed', 'Cancelled'];
+  // Matches the backend's allowed manual transitions (UpdateOrderCommandValidator);
+  // Draft and Paid are system-controlled and were never valid targets here.
+  statuses = ORDER_ADMIN_STATUSES;
 
   ngOnInit(): void {
     this.load();

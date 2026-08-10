@@ -77,7 +77,6 @@ export interface CreateBlogPostCommand {
   title: string;
   content?: string | null;
   categoryId: number;
-  userId: number;
 }
 
 /**

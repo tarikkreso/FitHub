@@ -90,6 +90,15 @@ namespace FitHub.Tests.CartTests.UnitTests
         {
             // Arrange
             using var context = GetInMemoryDbContext();
+            var mockUser = new Mock<IAppCurrentUser>();
+            mockUser.Setup(u => u.UserId).Returns(1);
+
+            var cart = new Carts
+            {
+                CartID = 1,
+                UserID = 1,
+                IsDeleted = false
+            };
             var cartItem = new CartItems
             {
                 CartItemID = 5,
@@ -101,10 +110,11 @@ namespace FitHub.Tests.CartTests.UnitTests
                 IsDeleted = false
             };
 
+            context.Carts.Add(cart);
             context.CartItems.Add(cartItem);
             await context.SaveChangesAsync();
 
-            var handler = new SaveForLaterCommandHandler(context);
+            var handler = new SaveForLaterCommandHandler(context, mockUser.Object);
             var command = new SaveForLaterCommand { CartItemID = 5 };
 
             // Act
@@ -121,6 +131,15 @@ namespace FitHub.Tests.CartTests.UnitTests
         {
             // Arrange
             using var context = GetInMemoryDbContext();
+            var mockUser = new Mock<IAppCurrentUser>();
+            mockUser.Setup(u => u.UserId).Returns(1);
+
+            var cart = new Carts
+            {
+                CartID = 1,
+                UserID = 1,
+                IsDeleted = false
+            };
             var cartItem = new CartItems
             {
                 CartItemID = 6,
@@ -132,10 +151,11 @@ namespace FitHub.Tests.CartTests.UnitTests
                 IsDeleted = false
             };
 
+            context.Carts.Add(cart);
             context.CartItems.Add(cartItem);
             await context.SaveChangesAsync();
 
-            var handler = new MoveBackToCartCommandHandler(context);
+            var handler = new MoveBackToCartCommandHandler(context, mockUser.Object);
             var command = new MoveBackToCartCommand { CartItemID = 6 };
 
             // Act
@@ -145,6 +165,78 @@ namespace FitHub.Tests.CartTests.UnitTests
             var updatedItem = await context.CartItems.FindAsync(6);
             Assert.NotNull(updatedItem);
             Assert.False(updatedItem.IsSavedForLater);
+        }
+
+        [Fact]
+        public async Task SaveForLater_ShouldThrowNotFoundException_WhenItemBelongsToAnotherUser()
+        {
+            // Arrange: cart item belongs to user 1, but user 2 is making the request.
+            using var context = GetInMemoryDbContext();
+            var mockUser = new Mock<IAppCurrentUser>();
+            mockUser.Setup(u => u.UserId).Returns(2);
+
+            var cart = new Carts { CartID = 1, UserID = 1, IsDeleted = false };
+            var cartItem = new CartItems
+            {
+                CartItemID = 7,
+                CartID = 1,
+                FitnessPlanID = 100,
+                Quantity = 1,
+                Price = 30.00m,
+                IsSavedForLater = false,
+                IsDeleted = false
+            };
+
+            context.Carts.Add(cart);
+            context.CartItems.Add(cartItem);
+            await context.SaveChangesAsync();
+
+            var handler = new SaveForLaterCommandHandler(context, mockUser.Object);
+            var command = new SaveForLaterCommand { CartItemID = 7 };
+
+            // Act & Assert
+            await Assert.ThrowsAsync<MarketNotFoundException>(() =>
+                handler.Handle(command, CancellationToken.None));
+
+            var untouchedItem = await context.CartItems.FindAsync(7);
+            Assert.NotNull(untouchedItem);
+            Assert.False(untouchedItem.IsSavedForLater);
+        }
+
+        [Fact]
+        public async Task MoveBackToCart_ShouldThrowNotFoundException_WhenItemBelongsToAnotherUser()
+        {
+            // Arrange: cart item belongs to user 1, but user 2 is making the request.
+            using var context = GetInMemoryDbContext();
+            var mockUser = new Mock<IAppCurrentUser>();
+            mockUser.Setup(u => u.UserId).Returns(2);
+
+            var cart = new Carts { CartID = 1, UserID = 1, IsDeleted = false };
+            var cartItem = new CartItems
+            {
+                CartItemID = 8,
+                CartID = 1,
+                FitnessPlanID = 100,
+                Quantity = 1,
+                Price = 30.00m,
+                IsSavedForLater = true,
+                IsDeleted = false
+            };
+
+            context.Carts.Add(cart);
+            context.CartItems.Add(cartItem);
+            await context.SaveChangesAsync();
+
+            var handler = new MoveBackToCartCommandHandler(context, mockUser.Object);
+            var command = new MoveBackToCartCommand { CartItemID = 8 };
+
+            // Act & Assert
+            await Assert.ThrowsAsync<MarketNotFoundException>(() =>
+                handler.Handle(command, CancellationToken.None));
+
+            var untouchedItem = await context.CartItems.FindAsync(8);
+            Assert.NotNull(untouchedItem);
+            Assert.True(untouchedItem.IsSavedForLater);
         }
     }
 }

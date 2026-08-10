@@ -6,11 +6,15 @@ using System.Threading.Tasks;
 
 namespace FitHub.Application.Modules.Cart.SaveForLater.SaveForLaterCommand
 {
-    public class SaveForLaterCommandHandler( IAppDbContext ctx) : IRequestHandler<SaveForLaterCommand, Unit>
+    public class SaveForLaterCommandHandler(IAppDbContext ctx, IAppCurrentUser user) : IRequestHandler<SaveForLaterCommand, Unit>
     {
         public async Task<Unit> Handle(SaveForLaterCommand request, CancellationToken cancellationToken)
         {
-           var cartItem = await ctx.CartItems.Where(ci => ci.CartItemID == request.CartItemID && !ci.IsDeleted).FirstOrDefaultAsync(cancellationToken);
+            var userID = user.UserId;
+
+            var cartItem = await ctx.CartItems
+                .Where(ci => ci.CartItemID == request.CartItemID && !ci.IsDeleted && ci.Cart.UserID == userID)
+                .FirstOrDefaultAsync(cancellationToken);
 
             if(cartItem == null)
             {

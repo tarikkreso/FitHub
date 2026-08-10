@@ -6,12 +6,16 @@ using System.Threading.Tasks;
 
 namespace FitHub.Application.Modules.Cart.SaveForLater.MoveBackToCartCommand
 {
-    public class MoveBackToCartCommandHandler(IAppDbContext ctx) : IRequestHandler<MoveBackToCartCommand, Unit>
+    public class MoveBackToCartCommandHandler(IAppDbContext ctx, IAppCurrentUser user) : IRequestHandler<MoveBackToCartCommand, Unit>
     {
         public async Task<Unit> Handle(MoveBackToCartCommand request, CancellationToken cancellationToken)
         {
-            var cartItem = await ctx.CartItems.Where(ctx => ctx.CartItemID == request.CartItemID && !ctx.IsDeleted).FirstOrDefaultAsync(cancellationToken);
-       
+            var userID = user.UserId;
+
+            var cartItem = await ctx.CartItems
+                .Where(ci => ci.CartItemID == request.CartItemID && !ci.IsDeleted && ci.Cart.UserID == userID)
+                .FirstOrDefaultAsync(cancellationToken);
+
             if (cartItem == null)
             {
                 throw new MarketNotFoundException("Cart item not found");

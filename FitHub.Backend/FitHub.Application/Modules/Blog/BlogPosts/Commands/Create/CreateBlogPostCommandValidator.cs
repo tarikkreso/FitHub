@@ -6,6 +6,5 @@ public sealed class CreateBlogPostCommandValidator : AbstractValidator<CreateBlo
     {
         RuleFor(x => x.Title).NotEmpty().MaximumLength(200);
         RuleFor(x => x.CategoryId).GreaterThan(0);
-        RuleFor(x => x.UserId).GreaterThan(0);
     }
 }

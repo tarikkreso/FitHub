@@ -6,7 +6,7 @@ using BlogPostEntity = FitHub.Domain.Entities.Blog.BlogPosts;
 
 namespace FitHub.Application.Modules.Blog.BlogPosts.Commands.Create;
 
-public sealed class CreateBlogPostCommandHandler(IAppDbContext ctx, TimeProvider clock)
+public sealed class CreateBlogPostCommandHandler(IAppDbContext ctx, TimeProvider clock, IAppCurrentUser currentUser)
     : IRequestHandler<CreateBlogPostCommand, int>
 {
     public async Task<int> Handle(CreateBlogPostCommand request, CancellationToken ct)
@@ -21,19 +21,23 @@ public sealed class CreateBlogPostCommandHandler(IAppDbContext ctx, TimeProvider
         if (!categoryExists)
             throw new MarketNotFoundException($"Category (ID={request.CategoryId}) doesn't exist.");
 
+        if (currentUser.UserId is null)
+            throw new MarketUnauthorizedException("Authentication is required.");
+
+        var userId = currentUser.UserId.Value;
         bool userExists = await ctx.Users
             .AsNoTracking()
-            .AnyAsync(u => u.UserID == request.UserId, ct);
+            .AnyAsync(u => u.UserID == userId, ct);
         if (!userExists)
-            throw new MarketNotFoundException($"User (ID={request.UserId}) doesn't exist.");
+            throw new MarketNotFoundException($"User (ID={userId}) doesn't exist.");
 
         var entity = new BlogPostEntity
         {
-            BlogPostID = 0, 
+            BlogPostID = 0,
             Title = title,
             Content = string.IsNullOrWhiteSpace(request.Content) ? null : request.Content.Trim(),
             CategoryID = request.CategoryId,
-            UserID = request.UserId,
+            UserID = userId,
             CreatedAtUTC = clock.GetUtcNow().UtcDateTime,
             UpdatedAtUTC = null,
             Category = null!,

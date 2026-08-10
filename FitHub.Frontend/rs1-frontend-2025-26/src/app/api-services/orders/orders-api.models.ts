@@ -20,6 +20,15 @@ export enum OrderStatusType {
   Cancelled = 5
 }
 
+/**
+ * Statuses an admin may set manually on an order. Draft is only ever set at order
+ * creation, and Paid is only ever set by the Stripe payment webhook once a real
+ * payment is confirmed — neither is a legitimate manual transition.
+ * Corresponds to: OrderStatuses.AdminAssignable (FitHub.Application.Common.OrderStatuses.cs),
+ * enforced by UpdateOrderCommandValidator.
+ */
+export const ORDER_ADMIN_STATUSES = ['Pending', 'Completed', 'Cancelled', 'Shipped'] as const;
+
 // === QUERIES (READ) ===
 
 /**

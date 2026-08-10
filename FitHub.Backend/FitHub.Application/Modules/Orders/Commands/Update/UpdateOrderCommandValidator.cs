@@ -12,11 +12,9 @@ namespace FitHub.Application.Modules.Orders.Commands.Update
             RuleFor(x => x.OrderID)
                  .GreaterThan(0).WithMessage("OrderID is required.");
 
-            var allowedStatuses = new[] { "Pending", "Completed", "Cancelled", "Shipped" };
-
             RuleFor(x => x.Status)
-                .Must(status => string.IsNullOrEmpty(status) || allowedStatuses.Contains(status))
-                .WithMessage($"Status must be one of: {string.Join(", ", allowedStatuses)}");
+                .Must(status => string.IsNullOrEmpty(status) || OrderStatuses.AdminAssignable.Contains(status))
+                .WithMessage($"Status must be one of: {string.Join(", ", OrderStatuses.AdminAssignable)}");
 
             RuleFor(x => x.Address)
                 .MaximumLength(100).When(x => !string.IsNullOrEmpty(x.Address));
