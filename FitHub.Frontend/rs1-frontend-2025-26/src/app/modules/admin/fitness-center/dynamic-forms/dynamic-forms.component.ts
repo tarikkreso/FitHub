@@ -36,6 +36,8 @@ export class DynamicFormsComponent implements OnInit {
   isLoading = false;
   isSaving = false;
   errorMessage = '';
+  lastSavedSubmissionId: number | null = null;
+  lastCreatedFitnessCenterId: number | null = null;
 
   ngOnInit(): void {
     this.loadForms();
@@ -104,9 +106,14 @@ export class DynamicFormsComponent implements OnInit {
     this.isSaving = true;
 
     this.dynamicFormsApi.submit(this.currentDefinition.key, { values: value }).subscribe({
-      next: () => {
+      next: ({ id, fitnessCenterId }) => {
         this.isSaving = false;
-        this.snackBar.open('Server-driven form submission saved.', 'OK', { duration: 3000 });
+        this.lastSavedSubmissionId = id;
+        this.lastCreatedFitnessCenterId = fitnessCenterId ?? null;
+        const message = fitnessCenterId
+          ? `Fitness center #${fitnessCenterId} created and submission #${id} saved.`
+          : `Submission #${id} saved to the database.`;
+        this.snackBar.open(message, 'OK', { duration: 4500 });
         this.dynamicForm.reset();
         this.loadSubmissions(this.currentDefinition!.key);
       },

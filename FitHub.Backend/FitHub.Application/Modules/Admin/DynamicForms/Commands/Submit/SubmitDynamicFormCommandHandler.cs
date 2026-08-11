@@ -10,9 +10,9 @@ public sealed class SubmitDynamicFormCommandHandler(
     IAppCurrentUser currentUser,
     TimeProvider clock,
     IDynamicFormCatalog catalog)
-    : IRequestHandler<SubmitDynamicFormCommand, int>
+    : IRequestHandler<SubmitDynamicFormCommand, SubmitDynamicFormResultDto>
 {
-    public async Task<int> Handle(SubmitDynamicFormCommand request, CancellationToken ct)
+    public async Task<SubmitDynamicFormResultDto> Handle(SubmitDynamicFormCommand request, CancellationToken ct)
     {
         var definition = catalog.Find(request.Key)
             ?? throw new MarketNotFoundException("Dynamic form was not found.");
@@ -28,6 +28,29 @@ public sealed class SubmitDynamicFormCommandHandler(
             field => field.Name,
             field => request.Values.TryGetValue(field.Name, out var value) ? value?.Trim() : null);
 
+        FitHub.Domain.Entities.Identity.FitnessCenters? createdFitnessCenter = null;
+        if (string.Equals(definition.Key, "fitness-center", StringComparison.OrdinalIgnoreCase))
+        {
+            // This definition is deliberately connected to the actual Fitness Centers
+            // workflow: submit it once and the generic audit submission and the domain
+            // entity are saved in the same transaction.
+            var name = normalizedValues.GetValueOrDefault("name")!;
+            var city = normalizedValues.GetValueOrDefault("city");
+            var address = normalizedValues.GetValueOrDefault("location");
+
+            createdFitnessCenter = new FitHub.Domain.Entities.Identity.FitnessCenters
+            {
+                CenterID = 0,
+                Name = name,
+                Location = string.Join(", ", new[] { address, city }.Where(x => !string.IsNullOrWhiteSpace(x))),
+                Capacity = null,
+                IsActive = true,
+                IsDeleted = false
+            };
+
+            ctx.FitnessCenters.Add(createdFitnessCenter);
+        }
+
         var entity = new DynamicFormSubmission
         {
             FormKey = definition.Key,
@@ -40,7 +63,8 @@ public sealed class SubmitDynamicFormCommandHandler(
         ctx.DynamicFormSubmissions.Add(entity);
         await ctx.SaveChangesAsync(ct);
 
-        return entity.Id;
+        // EF assigns both identities during SaveChangesAsync.
+        return new SubmitDynamicFormResultDto(entity.Id, createdFitnessCenter?.CenterID);
     }
 
     /// <summary>

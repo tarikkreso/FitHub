@@ -35,6 +35,11 @@ export interface SubmitDynamicFormCommand {
   values: Record<string, string | null>;
 }
 
+export interface SubmitDynamicFormResponse {
+  id: number;
+  fitnessCenterId?: number | null;
+}
+
 export interface DynamicFormSubmissionDto {
   id: number;
   formKey: string;
@@ -65,8 +70,8 @@ export class DynamicFormsApiService {
     return this.http.get<string[]>(`${this.baseUrl}/options/${source}`, { params });
   }
 
-  submit(key: string, payload: SubmitDynamicFormCommand): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(`${this.baseUrl}/${key}/submissions`, payload);
+  submit(key: string, payload: SubmitDynamicFormCommand): Observable<SubmitDynamicFormResponse> {
+    return this.http.post<SubmitDynamicFormResponse>(`${this.baseUrl}/${key}/submissions`, payload);
   }
 
   listSubmissions(

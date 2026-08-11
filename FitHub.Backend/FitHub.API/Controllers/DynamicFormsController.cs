@@ -47,7 +47,11 @@ public sealed class DynamicFormsController(ISender sender) : ControllerBase
     public async Task<ActionResult<object>> Submit(string key, SubmitDynamicFormCommand command, CancellationToken ct)
     {
         command.Key = key;
-        var id = await sender.Send(command, ct);
-        return CreatedAtAction(nameof(ListSubmissions), new { key }, new { id });
+        var result = await sender.Send(command, ct);
+        return CreatedAtAction(nameof(ListSubmissions), new { key }, new
+        {
+            id = result.SubmissionId,
+            result.FitnessCenterId
+        });
     }
 }

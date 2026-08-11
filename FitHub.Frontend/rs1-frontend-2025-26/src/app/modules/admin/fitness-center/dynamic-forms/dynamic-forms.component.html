@@ -21,6 +21,15 @@
 
   <mat-progress-bar *ngIf="isLoading" mode="indeterminate"></mat-progress-bar>
   <div class="error-state" *ngIf="errorMessage">{{ errorMessage }}</div>
+  <div class="success-state" *ngIf="lastSavedSubmissionId">
+    <ng-container *ngIf="lastCreatedFitnessCenterId; else genericSubmission">
+      Fitness center #{{ lastCreatedFitnessCenterId }} was created and is now available in
+      <a routerLink="/admin/fitness-centers">Fitness Centers</a>.
+    </ng-container>
+    <ng-template #genericSubmission>
+      Submission #{{ lastSavedSubmissionId }} was saved to the database and appears in Recent Submissions below.
+    </ng-template>
+  </div>
 
   <mat-card class="form-card" *ngIf="currentDefinition && !isLoading">
     <mat-card-content>
