@@ -42,7 +42,7 @@ export class WorkflowsComponent implements OnInit {
     this.workflowsApi.list(this.request).subscribe({
       next: (res) => {
         this.workflows = res.items ?? [];
-        this.totalItems = res.totalItems ?? this.workflows.length;
+        this.totalItems = res.total ?? this.workflows.length;
         this.loading = false;
       },
       error: () => {

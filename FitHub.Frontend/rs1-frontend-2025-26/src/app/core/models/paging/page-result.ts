@@ -2,9 +2,6 @@
 
 export interface PageResult<T> {
   items: T[];
-  pageSize: number;
-  currentPage: number;
-  includedTotal: boolean;
-  totalItems: number;
-  totalPages: number;
+  /** Matches the API's PageResult<T>.Total JSON property. */
+  total: number;
 }

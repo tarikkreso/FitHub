@@ -31,7 +31,7 @@ export class AdminOrdersComponent implements OnInit {
     this.ordersApi.list(this.request).subscribe({
       next: (res) => {
         this.items = res.items ?? [];
-        this.totalItems = res.totalItems ?? this.items.length;
+        this.totalItems = res.total ?? this.items.length;
         this.loading = false;
       },
       error: () => {

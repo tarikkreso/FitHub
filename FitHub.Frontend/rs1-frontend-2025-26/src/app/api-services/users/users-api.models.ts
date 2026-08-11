@@ -30,11 +30,8 @@ export interface ListUsersQueryDto extends GetUserByIdQueryDto {}
 
 export interface ListUsersResponse {
   items: ListUsersQueryDto[];
-  pageSize: number;
-  currentPage: number;
-  includedTotal: boolean;
-  totalItems: number;
-  totalPages: number;
+  /** Matches the API's PageResult<T>.Total JSON property. */
+  total: number;
 }
 
 /**
