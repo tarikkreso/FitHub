@@ -1,7 +1,6 @@
-namespace FitHub.Application.Modules.Workout.Exercises.Commands.Delete
+namespace FitHub.Application.Modules.Workout.Exercises.Commands.Delete;
+
+public sealed class DeleteExerciseCommand : IRequest
 {
-    public class DeleteExerciseCommand : IRequest<Unit>
-    {
-        public int Id { get; set; }
-    }
+    public int Id { get; init; }
 }

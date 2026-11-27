@@ -1,15 +1,11 @@
-using System.Text.Json.Serialization;
-using MediatR;
+namespace FitHub.Application.Modules.Workout.Exercises.Commands.Update;
 
-namespace FitHub.Application.Modules.Workout.Exercises.Commands.Update
+public sealed class UpdateExerciseCommand : IRequest
 {
-    public sealed class UpdateExerciseCommand : IRequest
-    {
-        [JsonIgnore]
-        public int Id { get; set; }
-        public required string Title { get; set; }
-        public string? Description { get; set; }
-        public string? ImageURL { get; set; }
-        public string? VideoURL { get; set; }
-    }
+    [JsonIgnore]
+    public int Id { get; set; }
+    public string Title { get; init; } = string.Empty;
+    public string? Description { get; init; }
+    public string? ImageURL { get; init; }
+    public string? VideoURL { get; init; }
 }

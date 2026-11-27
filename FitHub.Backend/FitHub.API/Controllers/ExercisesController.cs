@@ -3,55 +3,51 @@ using FitHub.Application.Modules.Workout.Exercises.Commands.Delete;
 using FitHub.Application.Modules.Workout.Exercises.Commands.Update;
 using FitHub.Application.Modules.Workout.Exercises.Queries.GetById;
 using FitHub.Application.Modules.Workout.Exercises.Queries.List;
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 
-namespace FitHub.API.Controllers
+namespace FitHub.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public sealed class ExercisesController(ISender sender) : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class ExercisesController(ISender sender) : ControllerBase
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<ActionResult<PageResult<ListExercisesQueryDto>>> GetExercises(
+        [FromQuery] ListExercisesQuery query,
+        CancellationToken ct)
     {
-        [HttpPost]
-        [Authorize(Roles = "Admin,Manager")]
-        public async Task<ActionResult<int>> CreateExercise(CreateExerciseCommand command, CancellationToken ct)
-        {
-            int id = await sender.Send(command, ct);
+        return Ok(await sender.Send(query, ct));
+    }
 
-            return Ok(new { id });
-        }
+    [AllowAnonymous]
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<GetExerciseByIdQueryDto>> GetById(int id, CancellationToken ct)
+    {
+        return Ok(await sender.Send(new GetExerciseByIdQuery { Id = id }, ct));
+    }
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<GetExerciseByIdQueryDto>> GetExerciseById(int id, CancellationToken ct)
-        {
-            var query = new GetExerciseByIdQuery { Id = id };
-            var result = await sender.Send(query, ct);
-            return Ok(result);
-        }
+    [Authorize(Roles = "Admin,Manager")]
+    [HttpPost]
+    public async Task<ActionResult<object>> Create(CreateExerciseCommand command, CancellationToken ct)
+    {
+        var id = await sender.Send(command, ct);
+        return CreatedAtAction(nameof(GetById), new { id }, new { id });
+    }
 
-        [HttpGet]
-        public async Task<ActionResult<List<ExerciseDto>>> GetExercises([FromQuery] GetExercisesQuery query, CancellationToken ct)
-        {
-            var result = await sender.Send(query, ct);
-            return Ok(result);
-        }
+    [Authorize(Roles = "Admin,Manager")]
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, UpdateExerciseCommand command, CancellationToken ct)
+    {
+        command.Id = id;
+        await sender.Send(command, ct);
+        return NoContent();
+    }
 
-        [HttpPut("{id}")]
-        [Authorize(Roles = "Admin,Manager")]
-        public async Task<IActionResult> UpdateExercise(int id, UpdateExerciseCommand command, CancellationToken ct)
-        {
-            command.Id = id;
-            await sender.Send(command, ct);
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin,Manager")]
-        public async Task<IActionResult> DeleteExercise(int id, CancellationToken ct)
-        {
-            await sender.Send(new DeleteExerciseCommand { Id = id }, ct);
-            return NoContent();
-        }
+    [Authorize(Roles = "Admin,Manager")]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        await sender.Send(new DeleteExerciseCommand { Id = id }, ct);
+        return NoContent();
     }
 }
