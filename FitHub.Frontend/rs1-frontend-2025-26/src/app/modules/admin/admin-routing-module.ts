@@ -12,6 +12,7 @@ import { AdminProductCategoriesComponent } from './product-categories/product-ca
 import { AdminProductsComponent } from './products/products.component';
 import { AdminUsersComponent } from './users/users.component';
 import { AdminExercisesComponent } from './exercises/exercises.component';
+import { AdminWorkoutsComponent } from './workouts/workouts.component';
 
 const routes: Routes = [
   {
@@ -38,6 +39,7 @@ const routes: Routes = [
       { path: 'fitness-plans', component: AdminFitnessPlansComponent },
       { path: 'fitness-centers', component: AdminFitnessCentersComponent },
       { path: 'exercises', component: AdminExercisesComponent },
+      { path: 'workouts', component: AdminWorkoutsComponent },
 
       // ANALYTICS
       {

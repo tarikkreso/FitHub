@@ -1,0 +1,110 @@
+<header class="dialog-header">
+  <div>
+    <p class="eyebrow">{{ data.workout ? 'Workout' : 'New workout' }}</p>
+    <h2>{{ data.workout?.name || 'Add Workout' }}</h2>
+  </div>
+  <button mat-icon-button type="button" (click)="close()" aria-label="Close dialog">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  <section class="summary-grid" *ngIf="data.workout && !editMode">
+    <div>
+      <span>ID</span>
+      <strong>#{{ data.workout.workoutID }}</strong>
+    </div>
+    <div>
+      <span>Duration</span>
+      <strong>{{ data.workout.durationInMinutes | number }} min</strong>
+    </div>
+    <div>
+      <span>Difficulty</span>
+      <strong>{{ data.workout.difficulty != null ? (data.workout.difficulty | number:'1.0-1') + ' / 5' : '-' }}</strong>
+    </div>
+    <div>
+      <span>Sets × Reps</span>
+      <strong>{{ data.workout.numberOfSeries || '-' }} × {{ data.workout.numberOfRepetitions || '-' }}</strong>
+    </div>
+    <div>
+      <span>Trainer</span>
+      <strong>{{ data.workout.trainerName || '-' }}</strong>
+    </div>
+    <div>
+      <span>Center</span>
+      <strong>{{ data.workout.centerName || '-' }}</strong>
+    </div>
+    <div>
+      <span>Last updated</span>
+      <strong>{{ data.workout.updatedAtUtc ? (data.workout.updatedAtUtc | date:'medium') : '-' }}</strong>
+    </div>
+    <div class="full-width">
+      <span>Description</span>
+      <strong>{{ data.workout.description || '-' }}</strong>
+    </div>
+  </section>
+
+  <form class="edit-form" [formGroup]="form" *ngIf="editMode">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" />
+      <mat-error *ngIf="form.controls.name.hasError('required')">Name is required.</mat-error>
+      <mat-error *ngIf="form.controls.name.hasError('maxlength')">Max 150 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Duration (min)</mat-label>
+      <input matInput type="number" formControlName="durationInMinutes" />
+      <mat-error *ngIf="form.controls.durationInMinutes.hasError('required')">Duration is required.</mat-error>
+      <mat-error *ngIf="form.controls.durationInMinutes.hasError('min') || form.controls.durationInMinutes.hasError('max')">
+        Between 1 and 600 minutes.
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Difficulty</mat-label>
+      <mat-select formControlName="difficulty">
+        <mat-option [value]="null">Not set</mat-option>
+        <mat-option *ngFor="let level of difficulties" [value]="level">{{ level }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Sets</mat-label>
+      <input matInput type="number" formControlName="numberOfSeries" />
+      <mat-error *ngIf="form.controls.numberOfSeries.invalid">Between 1 and 100.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Repetitions</mat-label>
+      <input matInput type="number" formControlName="numberOfRepetitions" />
+      <mat-error *ngIf="form.controls.numberOfRepetitions.invalid">Between 1 and 1000.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="4" formControlName="description"></textarea>
+      <mat-error *ngIf="form.controls.description.hasError('maxlength')">Max 2000 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" *ngIf="!data.workout" class="full-width">
+      <mat-label>Center</mat-label>
+      <mat-select formControlName="centerID">
+        <mat-option [value]="null">My center</mat-option>
+        <mat-option *ngFor="let center of data.centers" [value]="center.id">{{ center.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="close()">Close</button>
+  <button mat-flat-button color="primary" type="button" *ngIf="data.workout && !editMode" (click)="editMode = true">
+    <mat-icon>edit</mat-icon>
+    Edit
+  </button>
+  <button mat-flat-button color="primary" type="button" *ngIf="editMode" (click)="save()">
+    <mat-icon>save</mat-icon>
+    {{ data.workout ? 'Save' : 'Create' }}
+  </button>
+</mat-dialog-actions>

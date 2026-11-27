@@ -1,0 +1,11 @@
+@use '../admin-dialog' as *;
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 680px) {
+  .full-width {
+    grid-column: auto;
+  }
+}

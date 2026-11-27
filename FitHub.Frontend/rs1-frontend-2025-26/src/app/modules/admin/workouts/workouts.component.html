@@ -1,0 +1,123 @@
+<section class="admin-page">
+  <header class="page-header">
+    <div>
+      <h1>Workouts</h1>
+      <p>Manage training sessions with duration, difficulty and volume.</p>
+    </div>
+    <button mat-flat-button color="primary" type="button" (click)="create()">
+      <mat-icon>add</mat-icon>
+      Add Workout
+    </button>
+  </header>
+
+  <form class="filter-form" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <mat-form-field appearance="outline">
+      <mat-label>Search</mat-label>
+      <input matInput formControlName="search" placeholder="Name or description">
+      <mat-error *ngIf="filterForm.controls.search.hasError('maxlength')">Max 100 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Center</mat-label>
+      <mat-select formControlName="centerID">
+        <mat-option [value]="null">All centers</mat-option>
+        <mat-option *ngFor="let center of centers" [value]="center.id">{{ center.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Min duration (min)</mat-label>
+      <input matInput type="number" formControlName="minDuration">
+      <mat-error *ngIf="filterForm.controls.minDuration.invalid">Between 1 and 600.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Max duration (min)</mat-label>
+      <input matInput type="number" formControlName="maxDuration">
+      <mat-error *ngIf="filterForm.controls.maxDuration.invalid">Between 1 and 600.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Min difficulty</mat-label>
+      <mat-select formControlName="minDifficulty">
+        <mat-option [value]="null">Any</mat-option>
+        <mat-option *ngFor="let level of difficulties" [value]="level">{{ level }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Max difficulty</mat-label>
+      <mat-select formControlName="maxDifficulty">
+        <mat-option [value]="null">Any</mat-option>
+        <mat-option *ngFor="let level of difficulties" [value]="level">{{ level }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <div class="filter-actions">
+      <button mat-flat-button color="primary" type="submit">
+        <mat-icon>filter_alt</mat-icon>
+        Apply
+      </button>
+      <button mat-stroked-button type="button" (click)="resetFilters()">
+        <mat-icon>restart_alt</mat-icon>
+        Reset
+      </button>
+    </div>
+  </form>
+  <p class="filter-error" *ngIf="filterForm.hasError('minDurationAboveMax')">Min duration cannot be greater than max duration.</p>
+  <p class="filter-error" *ngIf="filterForm.hasError('minDifficultyAboveMax')">Min difficulty cannot be greater than max difficulty.</p>
+
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+  <table mat-table [dataSource]="items" class="admin-table">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>ID</th>
+      <td mat-cell *matCellDef="let item">#{{ item.workoutID }}</td>
+    </ng-container>
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Name</th>
+      <td mat-cell *matCellDef="let item">{{ item.name }}</td>
+    </ng-container>
+    <ng-container matColumnDef="duration">
+      <th mat-header-cell *matHeaderCellDef>Duration</th>
+      <td mat-cell *matCellDef="let item">{{ item.durationInMinutes | number }} min</td>
+    </ng-container>
+    <ng-container matColumnDef="difficulty">
+      <th mat-header-cell *matHeaderCellDef>Difficulty</th>
+      <td mat-cell *matCellDef="let item">{{ item.difficulty != null ? (item.difficulty | number:'1.0-1') + ' / 5' : '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="volume">
+      <th mat-header-cell *matHeaderCellDef>Sets × Reps</th>
+      <td mat-cell *matCellDef="let item">{{ item.numberOfSeries || '-' }} × {{ item.numberOfRepetitions || '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="trainer">
+      <th mat-header-cell *matHeaderCellDef>Trainer</th>
+      <td mat-cell *matCellDef="let item">{{ item.trainerName || '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="center">
+      <th mat-header-cell *matHeaderCellDef>Center</th>
+      <td mat-cell *matCellDef="let item">{{ item.centerName || '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="updated">
+      <th mat-header-cell *matHeaderCellDef>Updated</th>
+      <td mat-cell *matCellDef="let item">{{ item.updatedAtUtc ? (item.updatedAtUtc | date:'short') : '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let item" class="actions">
+        <button mat-icon-button matTooltip="View details" (click)="details(item)"><mat-icon>visibility</mat-icon></button>
+        <button mat-icon-button matTooltip="Edit" (click)="edit(item)"><mat-icon>edit</mat-icon></button>
+        <button mat-icon-button color="warn" matTooltip="Delete" (click)="delete(item)"><mat-icon>delete</mat-icon></button>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+  <div class="empty-state" *ngIf="!loading && items.length === 0">No workouts found.</div>
+  <mat-paginator
+    [length]="totalItems"
+    [pageIndex]="request.paging.page - 1"
+    [pageSize]="request.paging.pageSize"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="page($event)">
+  </mat-paginator>
+</section>

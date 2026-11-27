@@ -15,6 +15,7 @@ import { AdminUsersComponent } from './users/users.component';
 import { AdminUserDetailsDialogComponent } from './users/users.component';
 import { AdminFitnessCenterDialogComponent } from './fitness-centers/fitness-centers.component';
 import { AdminExerciseDialogComponent, AdminExercisesComponent } from './exercises/exercises.component';
+import { AdminWorkoutDialogComponent, AdminWorkoutsComponent } from './workouts/workouts.component';
 
 @NgModule({
   declarations: [
@@ -32,6 +33,8 @@ import { AdminExerciseDialogComponent, AdminExercisesComponent } from './exercis
     AdminFitnessCenterDialogComponent,
     AdminExercisesComponent,
     AdminExerciseDialogComponent,
+    AdminWorkoutsComponent,
+    AdminWorkoutDialogComponent,
   ],
   imports: [
     AdminRoutingModule,
