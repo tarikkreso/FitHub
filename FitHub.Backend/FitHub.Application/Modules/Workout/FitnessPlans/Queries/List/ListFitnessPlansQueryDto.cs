@@ -14,6 +14,8 @@ public sealed class ListFitnessPlansQueryDto
     public float? AverageRating { get; init; }
     public int CenterID { get; init; }
     public int FitnessPlanTypeID { get; init; }
+    public string? FitnessPlanTypeTitle { get; init; }
+    public string? CenterName { get; init; }
     public int UserID { get; init; }
     public DateTime CreatedAtUtc { get; init; }
 }

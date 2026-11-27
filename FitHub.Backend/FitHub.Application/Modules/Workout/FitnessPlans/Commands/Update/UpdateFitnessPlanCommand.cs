@@ -1,17 +1,14 @@
-using MediatR;
-
 namespace FitHub.Application.Modules.Workout.FitnessPlans.Commands.Update;
 
 public sealed class UpdateFitnessPlanCommand : IRequest
 {
     [JsonIgnore]
     public int Id { get; set; }
-    public required string Title { get; set; }
-    public string? Description { get; set; }
-    public string? Difficulty { get; set; }
-    public required float Price { get; set; }
-    public int? DailyDurationInMinutes { get; set; }
-    public int? DurationInWeeks { get; set; }
-    public int? ReviewsNumber { get; set; }
-    public float? AverageRating { get; set; }
+    public string Title { get; init; } = string.Empty;
+    public string? Description { get; init; }
+    public string? Difficulty { get; init; }
+    public float Price { get; init; }
+    public int? DailyDurationInMinutes { get; init; }
+    public int? DurationInWeeks { get; init; }
+    public int FitnessPlanTypeID { get; init; }
 }
