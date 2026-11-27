@@ -1,0 +1,92 @@
+<header class="dialog-header">
+  <div>
+    <p class="eyebrow">{{ data.exercise ? 'Exercise' : 'New exercise' }}</p>
+    <h2>{{ data.exercise?.title || 'Add Exercise' }}</h2>
+  </div>
+  <button mat-icon-button type="button" (click)="close()" aria-label="Close dialog">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  <section *ngIf="data.exercise && !editMode">
+    <img class="exercise-image" *ngIf="data.exercise.imageURL" [src]="data.exercise.imageURL" [alt]="data.exercise.title">
+    <div class="summary-grid">
+      <div>
+        <span>ID</span>
+        <strong>#{{ data.exercise.exerciseID }}</strong>
+      </div>
+      <div>
+        <span>Title</span>
+        <strong>{{ data.exercise.title }}</strong>
+      </div>
+      <div>
+        <span>Trainer</span>
+        <strong>{{ data.exercise.trainer || '-' }}</strong>
+      </div>
+      <div>
+        <span>Center</span>
+        <strong>{{ data.exercise.center || '-' }}</strong>
+      </div>
+      <div class="full-width">
+        <span>Description</span>
+        <strong>{{ data.exercise.description || '-' }}</strong>
+      </div>
+      <div class="full-width" *ngIf="data.exercise.videoURL">
+        <span>Video</span>
+        <a [href]="data.exercise.videoURL" target="_blank" rel="noopener">Open video</a>
+      </div>
+    </div>
+  </section>
+
+  <form class="edit-form" [formGroup]="form" *ngIf="editMode">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" />
+      <mat-error *ngIf="form.controls.title.hasError('required')">Title is required.</mat-error>
+      <mat-error *ngIf="form.controls.title.hasError('maxlength')">Max 200 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="4" formControlName="description"></textarea>
+      <mat-error *ngIf="form.controls.description.hasError('maxlength')">Max 2000 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Image URL</mat-label>
+      <input matInput formControlName="imageURL" placeholder="https://..." />
+      <mat-error *ngIf="form.controls.imageURL.hasError('url')">Enter a valid http(s) URL.</mat-error>
+      <mat-error *ngIf="form.controls.imageURL.hasError('maxlength')">Max 500 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Video URL</mat-label>
+      <input matInput formControlName="videoURL" placeholder="https://..." />
+      <mat-error *ngIf="form.controls.videoURL.hasError('url')">Enter a valid http(s) URL.</mat-error>
+      <mat-error *ngIf="form.controls.videoURL.hasError('maxlength')">Max 500 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" *ngIf="!data.exercise" class="full-width">
+      <mat-label>Center</mat-label>
+      <mat-select formControlName="centerID">
+        <mat-option [value]="null">My center</mat-option>
+        <mat-option *ngFor="let center of data.centers" [value]="center.id">{{ center.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <img class="exercise-image full-width" *ngIf="imagePreview" [src]="imagePreview" alt="Image preview">
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="close()">Close</button>
+  <button mat-flat-button color="primary" type="button" *ngIf="data.exercise && !editMode" (click)="editMode = true">
+    <mat-icon>edit</mat-icon>
+    Edit
+  </button>
+  <button mat-flat-button color="primary" type="button" *ngIf="editMode" (click)="save()">
+    <mat-icon>save</mat-icon>
+    {{ data.exercise ? 'Save' : 'Create' }}
+  </button>
+</mat-dialog-actions>

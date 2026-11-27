@@ -10,4 +10,10 @@ public sealed class ListExercisesQuery : BasePagedQuery<ListExercisesQueryDto>
 
     /// <summary>Filter by trainer (author).</summary>
     public int? UserID { get; init; }
+
+    public bool? HasImage { get; init; }
+
+    public bool? HasVideo { get; init; }
+
+    public string? SortBy { get; init; }
 }

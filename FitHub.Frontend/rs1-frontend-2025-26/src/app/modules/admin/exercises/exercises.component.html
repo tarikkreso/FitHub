@@ -1,0 +1,122 @@
+<section class="admin-page">
+  <header class="page-header">
+    <div>
+      <h1>Exercises</h1>
+      <p>Manage the exercise library used in workouts and fitness plans.</p>
+    </div>
+    <button mat-flat-button color="primary" type="button" (click)="create()">
+      <mat-icon>add</mat-icon>
+      Add Exercise
+    </button>
+  </header>
+
+  <form class="filter-form" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <mat-form-field appearance="outline">
+      <mat-label>Search</mat-label>
+      <input matInput formControlName="search" placeholder="Title or description">
+      <mat-error *ngIf="filterForm.controls.search.hasError('maxlength')">Max 100 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Center</mat-label>
+      <mat-select formControlName="centerID">
+        <mat-option [value]="null">All centers</mat-option>
+        <mat-option *ngFor="let center of centers" [value]="center.id">{{ center.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Trainer</mat-label>
+      <mat-select formControlName="userID">
+        <mat-option [value]="null">All trainers</mat-option>
+        <mat-option *ngFor="let trainer of trainers" [value]="trainer.id">
+          {{ trainer.name }} {{ trainer.surname }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Has image</mat-label>
+      <mat-select formControlName="hasImage">
+        <mat-option value="all">All</mat-option>
+        <mat-option value="yes">With image</mat-option>
+        <mat-option value="no">Without image</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Has video</mat-label>
+      <mat-select formControlName="hasVideo">
+        <mat-option value="all">All</mat-option>
+        <mat-option value="yes">With video</mat-option>
+        <mat-option value="no">Without video</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Sort by</mat-label>
+      <mat-select formControlName="sortBy">
+        <mat-option value="title_asc">Title (A-Z)</mat-option>
+        <mat-option value="title_desc">Title (Z-A)</mat-option>
+        <mat-option value="id_desc">Newest first</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <div class="filter-actions">
+      <button mat-flat-button color="primary" type="submit">
+        <mat-icon>filter_alt</mat-icon>
+        Apply
+      </button>
+      <button mat-stroked-button type="button" (click)="resetFilters()">
+        <mat-icon>restart_alt</mat-icon>
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+  <table mat-table [dataSource]="items" class="admin-table">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>ID</th>
+      <td mat-cell *matCellDef="let item">#{{ item.exerciseID }}</td>
+    </ng-container>
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef>Title</th>
+      <td mat-cell *matCellDef="let item">{{ item.title }}</td>
+    </ng-container>
+    <ng-container matColumnDef="trainer">
+      <th mat-header-cell *matHeaderCellDef>Trainer</th>
+      <td mat-cell *matCellDef="let item">{{ item.trainerName || '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="center">
+      <th mat-header-cell *matHeaderCellDef>Center</th>
+      <td mat-cell *matCellDef="let item">{{ item.centerName || '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="media">
+      <th mat-header-cell *matHeaderCellDef>Media</th>
+      <td mat-cell *matCellDef="let item">
+        <mat-icon *ngIf="item.imageURL" matTooltip="Has image">image</mat-icon>
+        <mat-icon *ngIf="item.videoURL" matTooltip="Has video">videocam</mat-icon>
+        <span *ngIf="!item.imageURL && !item.videoURL">-</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let item" class="actions">
+        <button mat-icon-button matTooltip="View details" (click)="details(item)"><mat-icon>visibility</mat-icon></button>
+        <button mat-icon-button matTooltip="Edit" (click)="edit(item)"><mat-icon>edit</mat-icon></button>
+        <button mat-icon-button color="warn" matTooltip="Delete" (click)="delete(item)"><mat-icon>delete</mat-icon></button>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+  <div class="empty-state" *ngIf="!loading && items.length === 0">No exercises found.</div>
+  <mat-paginator
+    [length]="totalItems"
+    [pageIndex]="request.paging.page - 1"
+    [pageSize]="request.paging.pageSize"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="page($event)">
+  </mat-paginator>
+</section>

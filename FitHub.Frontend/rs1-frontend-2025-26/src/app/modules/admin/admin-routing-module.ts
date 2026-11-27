@@ -11,6 +11,7 @@ import { AdminOrdersComponent } from './orders/orders.component';
 import { AdminProductCategoriesComponent } from './product-categories/product-categories.component';
 import { AdminProductsComponent } from './products/products.component';
 import { AdminUsersComponent } from './users/users.component';
+import { AdminExercisesComponent } from './exercises/exercises.component';
 
 const routes: Routes = [
   {
@@ -36,6 +37,7 @@ const routes: Routes = [
       { path: 'product-categories', component: AdminProductCategoriesComponent },
       { path: 'fitness-plans', component: AdminFitnessPlansComponent },
       { path: 'fitness-centers', component: AdminFitnessCentersComponent },
+      { path: 'exercises', component: AdminExercisesComponent },
 
       // ANALYTICS
       {

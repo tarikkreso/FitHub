@@ -21,9 +21,24 @@ public sealed class ListExercisesQueryHandler(IAppDbContext ctx)
         if (request.UserID.HasValue)
             q = q.Where(x => x.UserID == request.UserID.Value);
 
+        if (request.HasImage.HasValue)
+            q = request.HasImage.Value
+                ? q.Where(x => x.ImageURL != null && x.ImageURL != "")
+                : q.Where(x => x.ImageURL == null || x.ImageURL == "");
+
+        if (request.HasVideo.HasValue)
+            q = request.HasVideo.Value
+                ? q.Where(x => x.VideoURL != null && x.VideoURL != "")
+                : q.Where(x => x.VideoURL == null || x.VideoURL == "");
+
+        q = request.SortBy switch
+        {
+            "title_desc" => q.OrderByDescending(x => x.Title).ThenBy(x => x.ExerciseID),
+            "id_desc" => q.OrderByDescending(x => x.ExerciseID),
+            _ => q.OrderBy(x => x.Title).ThenBy(x => x.ExerciseID)
+        };
+
         var projectedQuery = q
-            .OrderBy(x => x.Title)
-            .ThenBy(x => x.ExerciseID)
             .Select(x => new ListExercisesQueryDto
             {
                 ExerciseID = x.ExerciseID,
