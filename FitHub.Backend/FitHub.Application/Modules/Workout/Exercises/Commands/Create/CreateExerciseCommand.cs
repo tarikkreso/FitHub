@@ -1,18 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
-using MediatR;
+﻿namespace FitHub.Application.Modules.Workout.Exercises.Commands.Create;
 
-namespace FitHub.Application.Modules.Workout.Exercises.Commands.Create
+public sealed class CreateExerciseCommand : IRequest<int>
 {
-    public class CreateExerciseCommand : IRequest<int>
-    {
-        [Required]
-        public string Title { get; set; }
-        public string? Description { get; set; }
-        public string? ImageURL { get; set; }
-        public string? VideoURL { get; set; }
-        [Required]
-        public int CenterID { get; set; }
-        [Required]
-        public int UserID { get; set; }
-    }
+    public string Title { get; init; } = string.Empty;
+    public string? Description { get; init; }
+    public string? ImageURL { get; init; }
+    public string? VideoURL { get; init; }
+
+    /// <summary>Optional; falls back to the current user's center.</summary>
+    public int? CenterID { get; init; }
 }

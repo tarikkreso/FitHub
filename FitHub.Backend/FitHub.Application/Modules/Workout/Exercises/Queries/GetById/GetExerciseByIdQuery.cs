@@ -1,10 +1,6 @@
-using FitHub.Application.Modules.Workout.Exercises.Queries.List;
-using MediatR;
+namespace FitHub.Application.Modules.Workout.Exercises.Queries.GetById;
 
-namespace FitHub.Application.Modules.Workout.Exercises.Queries.GetById
+public sealed class GetExerciseByIdQuery : IRequest<GetExerciseByIdQueryDto>
 {
-    public class GetExerciseByIdQuery : IRequest<GetExerciseByIdQueryDto>
-    {
-        public int Id { get; set; }
-    }
+    public int Id { get; init; }
 }

@@ -1,17 +1,13 @@
-namespace FitHub.Application.Modules.Workout.Exercises.Commands.Delete
+namespace FitHub.Application.Modules.Workout.Exercises.Commands.Delete;
+
+public sealed class DeleteExerciseCommandHandler(IAppDbContext ctx) : IRequestHandler<DeleteExerciseCommand>
 {
-    public sealed class DeleteExerciseCommandHandler(IAppDbContext ctx) : IRequestHandler<DeleteExerciseCommand,Unit>
+    public async Task Handle(DeleteExerciseCommand request, CancellationToken ct)
     {
-        public async Task<Unit> Handle(DeleteExerciseCommand request, CancellationToken ct)
-        {
-            var entity = await ctx.Exercises.FirstOrDefaultAsync(x => x.ExerciseID == request.Id, ct);
-            if (entity is null)
-                throw new MarketNotFoundException($"Exercise (ID={request.Id}) doesn't exist.");
+        var entity = await ctx.Exercises.FirstOrDefaultAsync(x => x.ExerciseID == request.Id && !x.IsDeleted, ct)
+            ?? throw new MarketNotFoundException($"Exercise (ID={request.Id}) doesn't exist.");
 
-            entity.IsDeleted = true;
-            await ctx.SaveChangesAsync(ct);
-
-            return Unit.Value;
-        }
+        entity.IsDeleted = true;
+        await ctx.SaveChangesAsync(ct);
     }
 }
