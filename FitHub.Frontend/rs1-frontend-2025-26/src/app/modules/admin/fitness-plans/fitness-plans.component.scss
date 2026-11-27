@@ -1,1 +1,33 @@
 @use '../admin-page' as *;
+
+.filter-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 8px;
+}
+
+td mat-icon {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+@media (max-width: 800px) {
+  .filter-actions {
+    padding-top: 0;
+  }
+}
+
+.filter-error {
+  margin: -8px 0 12px;
+  color: #f2b8b5;
+  font-size: 13px;
+}

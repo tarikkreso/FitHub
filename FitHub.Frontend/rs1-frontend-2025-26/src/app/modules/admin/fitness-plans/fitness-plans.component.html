@@ -2,19 +2,147 @@
   <header class="page-header">
     <div>
       <h1>Fitness Plans</h1>
-      <p>Review available training plans and pricing.</p>
+      <p>Create, review and maintain training plans and pricing.</p>
     </div>
+    <button mat-flat-button color="primary" type="button" (click)="create()">
+      <mat-icon>add</mat-icon>
+      Add Plan
+    </button>
   </header>
+
+  <form class="filter-form" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <mat-form-field appearance="outline">
+      <mat-label>Search</mat-label>
+      <input matInput formControlName="search" placeholder="Title or description">
+      <mat-error *ngIf="filterForm.controls.search.hasError('maxlength')">Max 100 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="fitnessPlanTypeID">
+        <mat-option [value]="null">All types</mat-option>
+        <mat-option *ngFor="let type of types" [value]="type.typeID">{{ type.title }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Difficulty</mat-label>
+      <mat-select formControlName="difficulty">
+        <mat-option [value]="null">All levels</mat-option>
+        <mat-option *ngFor="let level of difficulties" [value]="level">{{ level }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Center</mat-label>
+      <mat-select formControlName="centerID">
+        <mat-option [value]="null">All centers</mat-option>
+        <mat-option *ngFor="let center of centers" [value]="center.id">{{ center.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Min price</mat-label>
+      <input matInput type="number" min="0" formControlName="minPrice">
+      <mat-error *ngIf="filterForm.controls.minPrice.hasError('min')">Must be 0 or more.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Max price</mat-label>
+      <input matInput type="number" min="0" formControlName="maxPrice">
+      <mat-error *ngIf="filterForm.controls.maxPrice.hasError('min')">Must be 0 or more.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Created from</mat-label>
+      <input matInput type="date" formControlName="createdFrom">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Created to</mat-label>
+      <input matInput type="date" formControlName="createdTo">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Sort by</mat-label>
+      <mat-select formControlName="orderBy">
+        <mat-option value="">Default</mat-option>
+        <mat-option value="title">Title (A-Z)</mat-option>
+        <mat-option value="price_asc">Price (low to high)</mat-option>
+        <mat-option value="price_desc">Price (high to low)</mat-option>
+        <mat-option value="date_desc">Newest first</mat-option>
+        <mat-option value="date_asc">Oldest first</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <div class="filter-actions">
+      <button mat-flat-button color="primary" type="submit">
+        <mat-icon>filter_alt</mat-icon>
+        Apply
+      </button>
+      <button mat-stroked-button type="button" (click)="resetFilters()">
+        <mat-icon>restart_alt</mat-icon>
+        Reset
+      </button>
+    </div>
+  </form>
+  <p class="filter-error" *ngIf="filterForm.hasError('priceRange')">Min price cannot be greater than max price.</p>
+  <p class="filter-error" *ngIf="filterForm.hasError('dateRange')">"Created from" cannot be after "Created to".</p>
+
   <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
   <table mat-table [dataSource]="items" class="admin-table">
-    <ng-container matColumnDef="title"><th mat-header-cell *matHeaderCellDef>Title</th><td mat-cell *matCellDef="let item">{{ item.title }}</td></ng-container>
-    <ng-container matColumnDef="type"><th mat-header-cell *matHeaderCellDef>Type</th><td mat-cell *matCellDef="let item">#{{ item.fitnessPlanTypeID }}</td></ng-container>
-    <ng-container matColumnDef="price"><th mat-header-cell *matHeaderCellDef>Price</th><td mat-cell *matCellDef="let item">{{ item.price | number:'1.2-2' }} KM</td></ng-container>
-    <ng-container matColumnDef="duration"><th mat-header-cell *matHeaderCellDef>Duration</th><td mat-cell *matCellDef="let item">{{ item.durationInWeeks || '-' }} weeks</td></ng-container>
-    <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th><td mat-cell *matCellDef="let item" class="actions"><button mat-icon-button matTooltip="Details"><mat-icon>visibility</mat-icon></button></td></ng-container>
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>ID</th>
+      <td mat-cell *matCellDef="let item">#{{ item.planID }}</td>
+    </ng-container>
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef>Title</th>
+      <td mat-cell *matCellDef="let item">{{ item.title }}</td>
+    </ng-container>
+    <ng-container matColumnDef="type">
+      <th mat-header-cell *matHeaderCellDef>Type</th>
+      <td mat-cell *matCellDef="let item">{{ item.fitnessPlanTypeTitle || '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="difficulty">
+      <th mat-header-cell *matHeaderCellDef>Difficulty</th>
+      <td mat-cell *matCellDef="let item">{{ item.difficulty || '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="price">
+      <th mat-header-cell *matHeaderCellDef>Price</th>
+      <td mat-cell *matCellDef="let item">{{ item.price | currency:'BAM':'symbol-narrow' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="duration">
+      <th mat-header-cell *matHeaderCellDef>Duration</th>
+      <td mat-cell *matCellDef="let item">{{ item.durationInWeeks ? item.durationInWeeks + ' weeks' : '-' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="rating">
+      <th mat-header-cell *matHeaderCellDef>Rating</th>
+      <td mat-cell *matCellDef="let item">
+        {{ item.averageRating ? (item.averageRating | number:'1.1-1') : '-' }}
+        <small *ngIf="item.reviewsNumber">({{ item.reviewsNumber }})</small>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="created">
+      <th mat-header-cell *matHeaderCellDef>Created</th>
+      <td mat-cell *matCellDef="let item">{{ item.createdAtUtc | date:'mediumDate' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let item" class="actions">
+        <button mat-icon-button matTooltip="View details" (click)="details(item)"><mat-icon>visibility</mat-icon></button>
+        <button mat-icon-button matTooltip="Edit" (click)="edit(item)"><mat-icon>edit</mat-icon></button>
+        <button mat-icon-button color="warn" matTooltip="Delete" (click)="delete(item)"><mat-icon>delete</mat-icon></button>
+      </td>
+    </ng-container>
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
   </table>
   <div class="empty-state" *ngIf="!loading && items.length === 0">No fitness plans found.</div>
-  <mat-paginator [length]="totalItems" [pageSize]="request.paging.pageSize" [pageSizeOptions]="[10, 25, 50]" (page)="page($event)"></mat-paginator>
+  <mat-paginator
+    [length]="totalItems"
+    [pageIndex]="request.paging.page - 1"
+    [pageSize]="request.paging.pageSize"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="page($event)">
+  </mat-paginator>
 </section>
