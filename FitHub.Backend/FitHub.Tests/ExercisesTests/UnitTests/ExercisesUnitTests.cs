@@ -191,4 +191,36 @@ public class ExercisesUnitTests
         Assert.Equal("John Trainer", result.Items[0].TrainerName);
         Assert.Equal("Downtown Gym", result.Items[0].CenterName);
     }
+
+    [Fact]
+    public async Task List_ShouldFilterByMedia()
+    {
+        using var ctx = CreateContext();
+        var withImage = NewExercise("Squat");
+        withImage.ImageURL = "https://example.com/squat.png";
+        var withVideo = NewExercise("Lunge");
+        withVideo.VideoURL = "https://example.com/lunge.mp4";
+        ctx.Exercises.AddRange(withImage, withVideo, NewExercise("Plank"));
+        await ctx.SaveChangesAsync();
+
+        var handler = new ListExercisesQueryHandler(ctx);
+        var images = await handler.Handle(new ListExercisesQuery { HasImage = true }, CancellationToken.None);
+        var noVideo = await handler.Handle(new ListExercisesQuery { HasVideo = false }, CancellationToken.None);
+
+        Assert.Equal(["Squat"], images.Items.Select(x => x.Title));
+        Assert.Equal(["Plank", "Squat"], noVideo.Items.Select(x => x.Title));
+    }
+
+    [Fact]
+    public async Task List_ShouldSortByTitleDescending()
+    {
+        using var ctx = CreateContext();
+        ctx.Exercises.AddRange(NewExercise("Burpee"), NewExercise("Squat"), NewExercise("Lunge"));
+        await ctx.SaveChangesAsync();
+
+        var result = await new ListExercisesQueryHandler(ctx)
+            .Handle(new ListExercisesQuery { SortBy = "title_desc" }, CancellationToken.None);
+
+        Assert.Equal(["Squat", "Lunge", "Burpee"], result.Items.Select(x => x.Title));
+    }
 }
