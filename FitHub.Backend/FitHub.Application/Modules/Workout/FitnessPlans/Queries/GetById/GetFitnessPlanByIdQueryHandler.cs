@@ -10,7 +10,8 @@ public sealed class GetFitnessPlanByIdQueryHandler(IAppDbContext ctx) : IRequest
     public async Task<GetFitnessPlanByIdQueryDto> Handle(GetFitnessPlanByIdQuery request, CancellationToken ct)
     {
         var dto = await ctx.FitnessPlans
-            .Where(x => x.PlanID == request.Id)
+            .AsNoTracking()
+            .Where(x => x.PlanID == request.Id && !x.IsDeleted)
             .Select(x => new GetFitnessPlanByIdQueryDto
             {
                 PlanID = x.PlanID,
@@ -24,8 +25,11 @@ public sealed class GetFitnessPlanByIdQueryHandler(IAppDbContext ctx) : IRequest
                 AverageRating = x.AverageRating,
                 CenterID = x.CenterID,
                 FitnessPlanTypeID = x.FitnessPlanTypeID,
+                FitnessPlanTypeTitle = x.FitnessPlanType != null ? x.FitnessPlanType.Title : null,
+                CenterName = x.Center != null ? x.Center.Name : null,
                 UserID = x.UserID,
-                CreatedAtUtc = x.CreatedAtUtc
+                CreatedAtUtc = x.CreatedAtUtc,
+                ModifiedAtUtc = x.ModifiedAtUtc
             })
             .FirstOrDefaultAsync(ct);
 

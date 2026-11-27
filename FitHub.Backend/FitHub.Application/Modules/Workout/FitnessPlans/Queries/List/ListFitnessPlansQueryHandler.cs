@@ -9,7 +9,7 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentU
 {
     public async Task<PageResult<ListFitnessPlansQueryDto>> Handle(ListFitnessPlansQuery request, CancellationToken ct)
     {
-        var query = ctx.FitnessPlans.AsQueryable();
+        var query = ctx.FitnessPlans.AsNoTracking().Where(x => !x.IsDeleted);
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
@@ -64,21 +64,15 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentU
             query = query.Where(x => x.CreatedAtUtc <= request.CreatedTo.Value);
         }
 
-        if (!string.IsNullOrWhiteSpace(request.OrderBy))
+        query = request.OrderBy switch
         {
-            query = request.OrderBy switch
-            {
-                "price_asc" => query.OrderBy(fp => fp.Price),
-                "price_desc" => query.OrderByDescending(fp => fp.Price),
-                "date_asc" => query.OrderBy(fp => fp.CreatedAtUtc),
-                "date_desc" => query.OrderByDescending(fp => fp.CreatedAtUtc),
-                _ => query.OrderBy(fp => fp.Title)   
-            };
-        }
-        else
-        {
-            query = query.OrderBy(fp => fp.PlanID);
-        }
+            "price_asc" => query.OrderBy(fp => fp.Price).ThenBy(fp => fp.PlanID),
+            "price_desc" => query.OrderByDescending(fp => fp.Price).ThenBy(fp => fp.PlanID),
+            "date_asc" => query.OrderBy(fp => fp.CreatedAtUtc).ThenBy(fp => fp.PlanID),
+            "date_desc" => query.OrderByDescending(fp => fp.CreatedAtUtc).ThenBy(fp => fp.PlanID),
+            null or "" => query.OrderBy(fp => fp.PlanID),
+            _ => query.OrderBy(fp => fp.Title).ThenBy(fp => fp.PlanID)
+        };
 
         var dtoQuery = query
             .Select(x => new ListFitnessPlansQueryDto
@@ -94,6 +88,8 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentU
                 AverageRating = x.Reviews.Where(r => !r.IsDeleted).Average(r => (float?)r.Rating),
                 CenterID = x.CenterID,
                 FitnessPlanTypeID = x.FitnessPlanTypeID,
+                FitnessPlanTypeTitle = x.FitnessPlanType != null ? x.FitnessPlanType.Title : null,
+                CenterName = x.Center != null ? x.Center.Name : null,
                 UserID = x.UserID,
                 CreatedAtUtc = x.CreatedAtUtc
             });

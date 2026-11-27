@@ -1,38 +1,40 @@
-using FitHub.Application.Abstractions;
-using MediatR;
-using FitHub.Domain.Entities.Training;
-using System.ComponentModel.DataAnnotations;
-
-using ValidationException = FluentValidation.ValidationException;
+using FitnessPlanEntity = FitHub.Domain.Entities.Training.FitnessPlans;
 
 namespace FitHub.Application.Modules.Workout.FitnessPlans.Commands.Create;
 
-public class CreateFitnessPlanCommandHandler(IAppDbContext ctx) : IRequestHandler<CreateFitnessPlanCommand, int>
+public sealed class CreateFitnessPlanCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser, TimeProvider clock)
+    : IRequestHandler<CreateFitnessPlanCommand, int>
 {
     public async Task<int> Handle(CreateFitnessPlanCommand request, CancellationToken ct)
     {
-        var title = request.Title?.Trim();
-        if (string.IsNullOrWhiteSpace(title))
-            throw new ValidationException("Title is required.");
+        if (currentUser.UserId is null)
+            throw new MarketUnauthorizedException("Authentication is required.");
 
-        if (request.Price < 0)
-            throw new ValidationException("Price must be non-negative.");
+        var centerId = request.CenterID ?? currentUser.CenterId
+            ?? throw new MarketBusinessRuleException(
+                "fitness_plan.center_required", "Fitness center is required.", 400);
 
-        var entity = new FitHub.Domain.Entities.Training.FitnessPlans
+        if (!await ctx.FitnessCenters.AnyAsync(c => c.CenterID == centerId && !c.IsDeleted, ct))
+            throw new MarketNotFoundException($"Fitness center (ID={centerId}) doesn't exist.");
+
+        if (!await ctx.FitnessPlanTypes.AnyAsync(t => t.TypeID == request.FitnessPlanTypeID, ct))
+            throw new MarketNotFoundException($"Fitness plan type (ID={request.FitnessPlanTypeID}) doesn't exist.");
+
+        var entity = new FitnessPlanEntity
         {
-            Title = title,
-            Description = request.Description,
-            Difficulty = request.Difficulty,
+            Title = request.Title.Trim(),
+            Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
+            Difficulty = string.IsNullOrWhiteSpace(request.Difficulty) ? null : request.Difficulty.Trim(),
             Price = request.Price,
             DailyDurationInMinutes = request.DailyDurationInMinutes,
             DurationInWeeks = request.DurationInWeeks,
             ReviewsNumber = 0,
             AverageRating = 0,
-            CenterID = request.CenterID,
+            CenterID = centerId,
             FitnessPlanTypeID = request.FitnessPlanTypeID,
-            UserID = request.UserID,
+            UserID = currentUser.UserId.Value,
             IsDeleted = false,
-            CreatedAtUtc = request.CreatedAtUtc
+            CreatedAtUtc = clock.GetUtcNow().UtcDateTime
         };
 
         ctx.FitnessPlans.Add(entity);

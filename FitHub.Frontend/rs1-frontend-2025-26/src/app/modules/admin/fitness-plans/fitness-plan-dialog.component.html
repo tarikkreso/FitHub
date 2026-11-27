@@ -1,0 +1,128 @@
+<header class="dialog-header">
+  <div>
+    <p class="eyebrow">{{ data.plan ? 'Fitness plan' : 'New fitness plan' }}</p>
+    <h2>{{ data.plan?.title || 'Add Plan' }}</h2>
+  </div>
+  <button mat-icon-button type="button" (click)="close()" aria-label="Close dialog">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  <section class="summary-grid" *ngIf="data.plan && !editMode">
+    <div>
+      <span>ID</span>
+      <strong>#{{ data.plan.planID }}</strong>
+    </div>
+    <div>
+      <span>Type</span>
+      <strong>{{ data.plan.fitnessPlanTypeTitle || '-' }}</strong>
+    </div>
+    <div>
+      <span>Difficulty</span>
+      <strong>{{ data.plan.difficulty || '-' }}</strong>
+    </div>
+    <div>
+      <span>Price</span>
+      <strong>{{ data.plan.price | currency:'BAM':'symbol-narrow' }}</strong>
+    </div>
+    <div>
+      <span>Daily duration</span>
+      <strong>{{ data.plan.dailyDurationInMinutes ? data.plan.dailyDurationInMinutes + ' min' : '-' }}</strong>
+    </div>
+    <div>
+      <span>Duration</span>
+      <strong>{{ data.plan.durationInWeeks ? data.plan.durationInWeeks + ' weeks' : '-' }}</strong>
+    </div>
+    <div>
+      <span>Rating</span>
+      <strong>{{ data.plan.averageRating ? (data.plan.averageRating | number:'1.1-1') : '-' }} ({{ data.plan.reviewsNumber || 0 }} reviews)</strong>
+    </div>
+    <div>
+      <span>Center</span>
+      <strong>{{ data.plan.centerName || '-' }}</strong>
+    </div>
+    <div>
+      <span>Created</span>
+      <strong>{{ data.plan.createdAtUtc | date:'medium' }}</strong>
+    </div>
+    <div>
+      <span>Last modified</span>
+      <strong>{{ data.plan.modifiedAtUtc ? (data.plan.modifiedAtUtc | date:'medium') : '-' }}</strong>
+    </div>
+    <div class="full-width">
+      <span>Description</span>
+      <strong>{{ data.plan.description || '-' }}</strong>
+    </div>
+  </section>
+
+  <form class="edit-form" [formGroup]="form" *ngIf="editMode">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" />
+      <mat-error *ngIf="form.controls.title.hasError('required')">Title is required.</mat-error>
+      <mat-error *ngIf="form.controls.title.hasError('maxlength')">Max 200 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="fitnessPlanTypeID">
+        <mat-option *ngFor="let type of data.types" [value]="type.typeID">{{ type.title }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.controls.fitnessPlanTypeID.hasError('required')">Type is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Difficulty</mat-label>
+      <mat-select formControlName="difficulty">
+        <mat-option [value]="null">Not set</mat-option>
+        <mat-option *ngFor="let level of difficulties" [value]="level">{{ level }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Price (KM)</mat-label>
+      <input matInput type="number" formControlName="price" />
+      <mat-error *ngIf="form.controls.price.hasError('required')">Price is required.</mat-error>
+      <mat-error *ngIf="form.controls.price.hasError('min') || form.controls.price.hasError('max')">Between 0 and 10,000.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Daily duration (min)</mat-label>
+      <input matInput type="number" formControlName="dailyDurationInMinutes" />
+      <mat-error *ngIf="form.controls.dailyDurationInMinutes.invalid">Between 5 and 300 minutes.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Duration (weeks)</mat-label>
+      <input matInput type="number" formControlName="durationInWeeks" />
+      <mat-error *ngIf="form.controls.durationInWeeks.invalid">Between 1 and 52 weeks.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" *ngIf="!data.plan">
+      <mat-label>Center</mat-label>
+      <mat-select formControlName="centerID">
+        <mat-option [value]="null">My center</mat-option>
+        <mat-option *ngFor="let center of data.centers" [value]="center.id">{{ center.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="4" formControlName="description"></textarea>
+      <mat-error *ngIf="form.controls.description.hasError('maxlength')">Max 4000 characters.</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="close()">Close</button>
+  <button mat-flat-button color="primary" type="button" *ngIf="data.plan && !editMode" (click)="editMode = true">
+    <mat-icon>edit</mat-icon>
+    Edit
+  </button>
+  <button mat-flat-button color="primary" type="button" *ngIf="editMode" (click)="save()">
+    <mat-icon>save</mat-icon>
+    {{ data.plan ? 'Save' : 'Create' }}
+  </button>
+</mat-dialog-actions>

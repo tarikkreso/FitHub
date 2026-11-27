@@ -4,6 +4,7 @@ using FitHub.Application.Modules.Workout.FitnessPlans.Commands.Update;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.GetById;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.Recommendations;
+using FitHub.Application.Modules.Workout.FitnessPlans.Queries.Types;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,14 +16,21 @@ namespace FitHub.API.Controllers
     {
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<ActionResult<int>> CreateFitnessPlan(CreateFitnessPlanCommand command, CancellationToken ct)
+        public async Task<ActionResult<object>> CreateFitnessPlan(CreateFitnessPlanCommand command, CancellationToken ct)
         {
             int id = await sender.Send(command, ct);
 
-            return Ok(new { id });
+            return CreatedAtAction(nameof(GetFitnessPlanById), new { id }, new { id });
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("types")]
+        [AllowAnonymous]
+        public async Task<ActionResult<List<FitnessPlanTypeDto>>> GetFitnessPlanTypes(CancellationToken ct)
+        {
+            return Ok(await sender.Send(new ListFitnessPlanTypesQuery(), ct));
+        }
+
+        [HttpGet("{id:int}")]
         [AllowAnonymous]
         public async Task<ActionResult<GetFitnessPlanByIdQueryDto>> GetFitnessPlanById(int id, CancellationToken ct)
         {
@@ -40,7 +48,7 @@ namespace FitHub.API.Controllers
         }
 
 
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateFitnessPlan(int id, UpdateFitnessPlanCommand command, CancellationToken ct)
         {
@@ -49,7 +57,7 @@ namespace FitHub.API.Controllers
             return NoContent();
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteFitnessPlan(int id, CancellationToken ct)
         {

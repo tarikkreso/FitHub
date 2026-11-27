@@ -28,26 +28,47 @@ export interface ListFitnessPlansQueryDto {
   averageRating:number|null;
   centerId:number;
   fitnessPlanTypeID:number;
+  fitnessPlanTypeTitle?: string | null;
+  centerName?: string | null;
   userID:number;
-
+  createdAtUtc?: string;
 }
 
 export type ListFitnessPlansResponse = PageResult<ListFitnessPlansQueryDto>;
 
 export interface GetFitnessPlanByIdQueryDto {
-  planID: number,
-  title: string,
-  description: string,
-  difficulty: string,
-  price: number,
-  dailyDurationInMinute: number,
-  durationInWeeks: number,
-  reviewsNumber: number,
-  averageRating: number,
-  centerID: number,
-  fitnessPlanTypeID: number,
-  userID: number,
-  createdAtUtc: string
+  planID: number;
+  title: string;
+  description: string | null;
+  difficulty: string | null;
+  price: number;
+  dailyDurationInMinutes: number | null;
+  durationInWeeks: number | null;
+  reviewsNumber: number | null;
+  averageRating: number | null;
+  centerID: number;
+  centerName?: string | null;
+  fitnessPlanTypeID: number;
+  fitnessPlanTypeTitle?: string | null;
+  userID: number;
+  createdAtUtc: string;
+  modifiedAtUtc?: string | null;
+}
+
+export interface FitnessPlanTypeDto {
+  typeID: number;
+  title: string;
+}
+
+export interface UpsertFitnessPlanCommand {
+  title: string;
+  description?: string | null;
+  difficulty?: string | null;
+  price: number;
+  dailyDurationInMinutes?: number | null;
+  durationInWeeks?: number | null;
+  fitnessPlanTypeID: number;
+  centerID?: number | null;
 }
 
 
