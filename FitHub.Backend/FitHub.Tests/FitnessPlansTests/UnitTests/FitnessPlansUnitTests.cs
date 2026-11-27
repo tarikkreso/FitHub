@@ -16,7 +16,11 @@ namespace FitHub.Tests.FitnessPlansTests.UnitTests
                 .Options;
 
             var fakeClock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider();
-            return new DatabaseContext(options, fakeClock);
+            var context = new DatabaseContext(options, fakeClock);
+            context.FitnessCenters.Add(new FitHub.Domain.Entities.Identity.FitnessCenters { CenterID = 1, Name = "Downtown Gym", Location = "Mostar", Capacity = 100, IsActive = true, IsDeleted = false });
+            context.FitnessPlanTypes.Add(new FitHub.Domain.Entities.Training.FitnessPlanTypes { TypeID = 1, Title = "Strength" });
+            context.SaveChanges();
+            return context;
         }
 
         [Fact]
@@ -24,7 +28,10 @@ namespace FitHub.Tests.FitnessPlansTests.UnitTests
         {
             // Arrange
             using var context = GetInMemoryDbContext();
-            var handler = new CreateFitnessPlanCommandHandler(context); 
+            var handler = new CreateFitnessPlanCommandHandler(
+                context,
+                new FakeAppCurrentUser { UserId = 1, CenterId = 1 },
+                new Microsoft.Extensions.Time.Testing.FakeTimeProvider());
 
             var command = new CreateFitnessPlanCommand
             {
@@ -35,9 +42,7 @@ namespace FitHub.Tests.FitnessPlansTests.UnitTests
                 DailyDurationInMinutes = 45,
                 DurationInWeeks = 4,
                 CenterID = 1,
-                FitnessPlanTypeID = 1,
-                UserID = 1, 
-                CreatedAtUtc = DateTime.UtcNow
+                FitnessPlanTypeID = 1
             };
 
             // Act

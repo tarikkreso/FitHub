@@ -29,9 +29,7 @@ namespace FitHub.Tests.FitnessPlansTests.IntegrationTests
                 DailyDurationInMinutes = 30,
                 DurationInWeeks = 6,
                 CenterID = 1,
-                FitnessPlanTypeID = 1,
-                UserID = 1,
-                CreatedAtUtc = DateTime.UtcNow
+                FitnessPlanTypeID = 1
             };
 
             // Act
