@@ -25,7 +25,7 @@ public sealed class MediaAssetsController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<MediaAssetDto>> Upload([FromForm] IFormFile file, [FromForm] string? category, CancellationToken ct)
+    public async Task<ActionResult<MediaAssetDto>> Upload(IFormFile file, [FromForm] string? category, CancellationToken ct)
     {
         if (file is null)
             return BadRequest("File is required.");
