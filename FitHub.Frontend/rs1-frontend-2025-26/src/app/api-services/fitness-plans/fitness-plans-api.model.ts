@@ -80,3 +80,18 @@ export interface UpsertFitnessPlanCommand {
 }
 
 
+
+export interface PlanSessionDto {
+  sessionID: number;
+  weekNumber: number;
+  title: string;
+  isPreview: boolean;
+  isLocked: boolean;
+  content?: string | null;
+}
+
+export interface FitnessPlanContentDto {
+  hasAccess: boolean;
+  lockedCount: number;
+  sessions: PlanSessionDto[];
+}

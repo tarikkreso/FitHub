@@ -28,6 +28,7 @@ public static class DynamicDataSeeder
         await SeedUsersAsync(context);
         await SeedFitnessPlansAsync(context);
         await SeedFitnessPlanVariantsAsync(context);
+        await SeedFitnessPlanSessionsAsync(context);
         await SeedReviewsAsync(context);
         await SeedWorkflowsAsync(context);
         await SeedBlogCategoriesAsync(context);
@@ -376,6 +377,24 @@ public static class DynamicDataSeeder
 
          
     }
+    private static async Task SeedFitnessPlanSessionsAsync(DatabaseContext context)
+    {
+        var plansWithoutSessions = await context.FitnessPlans
+            .Where(p => !p.Sessions.Any())
+            .ToListAsync();
+
+        foreach (var plan in plansWithoutSessions)
+        {
+            foreach (var session in FitnessPlanSessionDefaults.Create(plan.Title, plan.DurationInWeeks))
+            {
+                session.PlanID = plan.PlanID;
+                context.FitnessPlanSessions.Add(session);
+            }
+        }
+
+        await context.SaveChangesAsync();
+    }
+
     private static async Task SeedFitnessPlanVariantsAsync(DatabaseContext context)
     {
         var plansWithoutVariants = await context.FitnessPlans

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  FitnessPlanContentDto,
   FitnessPlanTypeDto,
   GetFitnessPlanByIdQueryDto,
   ListFitnessPlansRequest,
@@ -41,6 +42,10 @@ export class FitnessPlansService {
 
   getById(id: number): Observable<GetFitnessPlanByIdQueryDto> {
     return this.http.get<GetFitnessPlanByIdQueryDto>(`${this.baseUrl}/${id}`);
+  }
+
+  getContent(id: number): Observable<FitnessPlanContentDto> {
+    return this.http.get<FitnessPlanContentDto>(`${this.baseUrl}/${id}/content`);
   }
 
   listTypes(): Observable<FitnessPlanTypeDto[]> {

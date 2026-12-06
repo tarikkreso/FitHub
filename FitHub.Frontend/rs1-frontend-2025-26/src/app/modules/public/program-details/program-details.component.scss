@@ -374,3 +374,68 @@ $border-color: #333333;
   font-size: 14px;
   font-weight: 600;
 }
+
+.program-content {
+  margin: 32px 0;
+
+  h2 {
+    margin-bottom: 12px;
+  }
+}
+
+.session-icon {
+  margin-right: 8px;
+  vertical-align: middle;
+  color: #ff8235;
+}
+
+.paywall-card {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #ff8235;
+  background: linear-gradient(135deg, rgba(255, 130, 53, 0.15), #121212);
+
+  > mat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    color: #ff8235;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+  }
+
+  p {
+    margin: 0 0 10px;
+    color: #bfbfbf;
+  }
+}
+
+.paywall-price {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff !important;
+}
+
+.paywall-login a {
+  color: #ff8235;
+}
+
+.paywall-btn {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #ff8235;
+  color: #000;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
