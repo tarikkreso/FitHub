@@ -57,6 +57,7 @@ public partial class DatabaseContext
         modelBuilder.ApplyConfiguration(new CartItemEntityConfiguration());
         modelBuilder.ApplyConfiguration(new FitnessPlanVariantEntityConfiguration());
         modelBuilder.ApplyConfiguration(new FitnessPlanSessionEntityConfiguration());
+        modelBuilder.ApplyConfiguration(new ProgressPhotoEntityConfiguration());
         modelBuilder.ApplyConfiguration(new NotificationEntityConfiguration());
         modelBuilder.ApplyConfiguration(new UserNotificationEntityConfiguration());
         modelBuilder.ApplyConfiguration(new NotificationPreferenceEntityConfiguration());

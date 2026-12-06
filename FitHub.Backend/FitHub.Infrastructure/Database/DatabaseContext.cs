@@ -53,6 +53,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<FitnessPlanTypes> FitnessPlanTypes => Set<FitnessPlanTypes>();
     public DbSet<FitnessPlanVariants> FitnessPlanVariants => Set<FitnessPlanVariants>();
     public DbSet<FitnessPlanSessions> FitnessPlanSessions => Set<FitnessPlanSessions>();
+    public DbSet<ProgressPhotos> ProgressPhotos => Set<ProgressPhotos>();
     public DbSet<Ratings> Ratings => Set<Ratings>();
     public DbSet<Reviews> Reviews => Set<Reviews>();
     public DbSet<UsersFitnessPlanTypes> UsersFitnessPlanTypes => Set<UsersFitnessPlanTypes>();

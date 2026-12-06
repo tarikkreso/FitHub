@@ -1,0 +1,32 @@
+[
+  {
+    "Id": "e0cd99a9cb4348f5ba7f49df233f15a0",
+    "FileName": "Nov.png",
+    "Url": "/api/admin/media-assets/e0cd99a9cb4348f5ba7f49df233f15a0/content",
+    "Category": "Progress",
+    "SizeBytes": 6345,
+    "ContentType": "image/png",
+    "UploadedAtUtc": "2026-12-06T14:40:26.5145353Z",
+    "StorageFileName": "feba41b52a1d405e8f2afc88deefd949.png"
+  },
+  {
+    "Id": "f2892a3daa144f58bf5dffcc01567fde",
+    "FileName": "Oct.png",
+    "Url": "/api/admin/media-assets/f2892a3daa144f58bf5dffcc01567fde/content",
+    "Category": "Progress",
+    "SizeBytes": 6655,
+    "ContentType": "image/png",
+    "UploadedAtUtc": "2026-12-06T14:40:24.690891Z",
+    "StorageFileName": "3ce910d9cf254b278698645854497c8d.png"
+  },
+  {
+    "Id": "cd12e1dde303413098cf357f43a39ac6",
+    "FileName": "Sep.png",
+    "Url": "/api/admin/media-assets/cd12e1dde303413098cf357f43a39ac6/content",
+    "Category": "Progress",
+    "SizeBytes": 7095,
+    "ContentType": "image/png",
+    "UploadedAtUtc": "2026-12-06T14:40:22.9681446Z",
+    "StorageFileName": "fe156db4f6f44e9da3f03ad7887a5696.png"
+  }
+]

@@ -1,0 +1,272 @@
+@use '../../../../styles/tokens' as t;
+
+.progress-page {
+  padding: 110px 24px 24px;
+  color: t.$text;
+}
+
+.header {
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: t.$text-muted;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.card {
+  padding: 18px;
+  border-radius: t.$radius-card;
+  background: t.$bg-card;
+  border: 1px solid t.$border;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    font-size: 18px;
+  }
+}
+
+.upload form {
+  display: flex;
+  flex-direction: column;
+}
+
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 160px;
+  margin-bottom: 12px;
+  border: 2px dashed t.$border-strong;
+  border-radius: t.$radius-card;
+  color: t.$text-muted;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+  }
+
+  mat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    color: t.$orange;
+  }
+}
+
+.drop-zone--over {
+  border-color: t.$orange;
+  background: t.$orange-glow;
+}
+
+.error {
+  margin: 0 0 12px;
+  color: t.$danger;
+  font-size: 13px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hint {
+  color: t.$text-subtle;
+  font-size: 13px;
+}
+
+.compare {
+  margin-bottom: 16px;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  figure {
+    margin: 0;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: t.$radius-control;
+  }
+
+  figcaption {
+    margin-top: 6px;
+    color: t.$text-muted;
+    font-size: 13px;
+  }
+}
+
+.change {
+  margin: 12px 0 0;
+  font-weight: 700;
+  color: t.$orange;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.tile {
+  position: relative;
+  border-radius: t.$radius-card;
+  background: t.$bg-card;
+  border: 1px solid t.$border;
+  overflow: hidden;
+}
+
+.tile--selected {
+  border-color: t.$orange;
+}
+
+.image-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: t.$bg-elevated;
+  aspect-ratio: 3 / 4;
+  cursor: zoom-in;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  &:hover img {
+    transform: scale(1.04);
+  }
+}
+
+.tile-info {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: t.$text-muted;
+}
+
+.compare-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border-radius: t.$radius-control;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.empty {
+  padding: 40px;
+  text-align: center;
+  color: t.$text-muted;
+
+  mat-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+  }
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.9);
+}
+
+.lightbox-content {
+  position: relative;
+  max-width: 900px;
+  width: 100%;
+
+  img {
+    display: block;
+    width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+  }
+}
+
+.nav {
+  position: absolute;
+  top: 40%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.prev {
+  left: 8px;
+}
+
+.next {
+  right: 8px;
+}
+
+.lightbox-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px;
+  color: t.$text;
+
+  span {
+    display: block;
+    color: t.$text-muted;
+  }
+
+  p {
+    margin: 6px 0 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .progress-page {
+    padding: 100px 16px 16px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

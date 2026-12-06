@@ -1381,6 +1381,51 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("FitnessPlans");
                 });
 
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.ProgressPhotos", b =>
+                {
+                    b.Property<int>("ProgressPhotoID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProgressPhotoID"));
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Pose")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("TakenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("UploadedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.HasKey("ProgressPhotoID");
+
+                    b.HasIndex("UserID", "TakenAt");
+
+                    b.ToTable("ProgressPhotos", (string)null);
+                });
+
             modelBuilder.Entity("FitHub.Domain.Entities.Training.Ratings", b =>
                 {
                     b.Property<int>("RatingID")
@@ -1994,6 +2039,17 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("Center");
 
                     b.Navigation("FitnessPlanType");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.ProgressPhotos", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
