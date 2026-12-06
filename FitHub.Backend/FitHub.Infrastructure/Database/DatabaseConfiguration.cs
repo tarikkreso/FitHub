@@ -4,6 +4,7 @@ using FitHub.Domain.Entities.Blog;
 using FitHub.Domain.Entities.Store;
 using FitHub.Infrastructure.Database.Configurations.Admin;
 using FitHub.Infrastructure.Database.Configurations.Communication;
+using FitHub.Infrastructure.Database.Configurations.Identity;
 using FitHub.Infrastructure.Database.Configurations.Store;
 using FitHub.Infrastructure.Database.Configurations.Training;
 using FitHub.Infrastructure.Database.Seeders;
@@ -58,6 +59,7 @@ public partial class DatabaseContext
         modelBuilder.ApplyConfiguration(new NotificationEntityConfiguration());
         modelBuilder.ApplyConfiguration(new UserNotificationEntityConfiguration());
         modelBuilder.ApplyConfiguration(new NotificationPreferenceEntityConfiguration());
+        modelBuilder.ApplyConfiguration(new UserTokenEntityConfiguration());
         modelBuilder.ApplyConfiguration(new DynamicFormSubmissionEntityConfiguration());
         modelBuilder.ApplyConfiguration(new WorkflowEntityConfiguration());
         modelBuilder.ApplyConfiguration(new OutboundEmailEntityConfiguration());

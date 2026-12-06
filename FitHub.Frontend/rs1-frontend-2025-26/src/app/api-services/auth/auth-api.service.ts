@@ -10,7 +10,10 @@ import {
   LogoutCommand,
   RegisterCommand,
   ExternalLoginCommand,
-  ChangePasswordCommand
+  ChangePasswordCommand,
+  InviteFriendCommand,
+  MyInviteDto,
+  ResetPasswordCommand
 } from './auth-api.model';
 
 @Injectable({
@@ -49,6 +52,22 @@ export class AuthApiService {
 
   register(command: RegisterCommand): Observable<LoginCommandDto> {
     return this.http.post<LoginCommandDto>(`${this.baseUrl}/registration`, command);
+  }
+
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/forgot-password`, { email });
+  }
+
+  resetPassword(command: ResetPasswordCommand): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/reset-password`, command);
+  }
+
+  inviteFriend(command: InviteFriendCommand): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/api/Invites`, command);
+  }
+
+  myInvites(): Observable<MyInviteDto[]> {
+    return this.http.get<MyInviteDto[]>(`${environment.apiUrl}/api/Invites`);
   }
 
   changePassword(command: ChangePasswordCommand): Observable<void> {

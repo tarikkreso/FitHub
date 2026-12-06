@@ -48,6 +48,9 @@ public static class DependencyInjection
             options.MultipartBodyLengthLimit = configuration.GetValue<long?>("Media:MaxUploadBytes") ?? 100_000_000;
         });
 
+        services.AddOptions<AccountTokenOptions>()
+            .Bind(configuration.GetSection(AccountTokenOptions.SectionName));
+
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
             .ValidateDataAnnotations()

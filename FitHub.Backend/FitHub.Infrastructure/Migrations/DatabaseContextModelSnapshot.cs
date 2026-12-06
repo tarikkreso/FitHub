@@ -741,6 +741,53 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("UserBadges");
                 });
 
+            modelBuilder.Entity("FitHub.Domain.Entities.Identity.UserTokens", b =>
+                {
+                    b.Property<int>("UserTokenID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserTokenID"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("InvitedByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("UsedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserTokenID");
+
+                    b.HasIndex("TokenHash");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("UserTokens", (string)null);
+                });
+
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.Users", b =>
                 {
                     b.Property<int>("UserID")
@@ -1635,6 +1682,16 @@ namespace FitHub.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Identity.UserTokens", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("User");
                 });

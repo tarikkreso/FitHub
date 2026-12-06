@@ -1,4 +1,5 @@
 ﻿using FitHub.Application.Common.Interfaces;
+using FitHub.Application.Modules.Auth.AccountTokens;
 using FitHub.Application.Modules.Auth.Commands.Login;
 using FitHub.Shared.Constants;
 using FitHub.Domain.Entities.Admin;
@@ -58,6 +59,15 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
             user.PasswordHash = hasher.HashPassword(user, request.Dto.Password);
 
             ctx.Users.Add(user);
+
+            if (!string.IsNullOrWhiteSpace(request.Dto.InviteToken))
+            {
+                var inviteHash = AccountToken.Hash(request.Dto.InviteToken.Trim());
+                var invite = await ctx.UserTokens.FirstOrDefaultAsync(t =>
+                    t.TokenHash == inviteHash && t.Purpose == AccountToken.Invite && t.UsedAtUtc == null, ct);
+                if (invite != null)
+                    invite.UsedAtUtc = clock.GetUtcNow().UtcDateTime;
+            }
 
             // Queue the welcome email; the "email-queue" background process delivers it.
             ctx.OutboundEmails.Add(new OutboundEmail

@@ -76,6 +76,23 @@ export interface RegisterCommand {
   centerID: number;
   captchaToken: string;
   phoneNumber: string;
+  inviteToken?: string | null;
+}
+
+export interface ResetPasswordCommand {
+  token: string;
+  newPassword: string;
+}
+
+export interface InviteFriendCommand {
+  email: string;
+  message?: string | null;
+}
+
+export interface MyInviteDto {
+  email: string;
+  sentAtUtc: string;
+  status: 'Pending' | 'Accepted' | 'Expired';
 }
 
 export interface ChangePasswordCommand {

@@ -26,6 +26,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<Notifications> Notifications => Set<Notifications>();
     public DbSet<UserNotifications> UserNotifications => Set<UserNotifications>();
     public DbSet<NotificationPreferences> NotificationPreferences => Set<NotificationPreferences>();
+    public DbSet<UserTokens> UserTokens => Set<UserTokens>();
 
     public DbSet<AuditLog> AuditLog => Set<AuditLog>();
     public DbSet<DynamicFormSubmission> DynamicFormSubmissions => Set<DynamicFormSubmission>();
