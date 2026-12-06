@@ -1,0 +1,102 @@
+<section class="admin-page home">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">{{ today | date:'fullDate' }}</p>
+      <h1>{{ greeting }}{{ summary?.userName ? ', ' + summary?.userName : '' }}</h1>
+      <p class="subtitle">
+        {{ summary?.centerName ? 'Here is how ' + summary?.centerName + ' is doing today.' : 'Here is how FitHub is doing today.' }}
+      </p>
+    </div>
+    <mat-icon class="hero-icon">waving_hand</mat-icon>
+  </header>
+
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+  <div class="error" *ngIf="failed">
+    <span>Failed to load the overview.</span>
+    <button mat-stroked-button type="button" (click)="load()">
+      <mat-icon>refresh</mat-icon>
+      Retry
+    </button>
+  </div>
+
+  <ng-container *ngIf="summary">
+    <div class="kpis">
+      <div class="kpi">
+        <mat-icon>fitness_center</mat-icon>
+        <span>Active plans</span>
+        <strong>{{ summary.activePlans | number }}</strong>
+      </div>
+      <div class="kpi">
+        <mat-icon>group</mat-icon>
+        <span>Members</span>
+        <strong>{{ summary.members | number }}</strong>
+      </div>
+      <div class="kpi">
+        <mat-icon>badge</mat-icon>
+        <span>Staff</span>
+        <strong>{{ summary.staff | number }}</strong>
+      </div>
+      <div class="kpi">
+        <mat-icon>shopping_bag</mat-icon>
+        <span>Orders today</span>
+        <strong>{{ summary.ordersToday | number }}</strong>
+      </div>
+      <div class="kpi">
+        <mat-icon>payments</mat-icon>
+        <span>Revenue this month</span>
+        <strong>{{ summary.revenueThisMonth | currency:'BAM':'symbol-narrow' }}</strong>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Quick actions</h2>
+        <div class="actions-grid">
+          <a *ngFor="let action of quickActions" class="action" [routerLink]="action.link">
+            <mat-icon>{{ action.icon }}</mat-icon>
+            <span>{{ action.label }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Needs attention</h2>
+        <a class="attention" routerLink="/admin/orders">
+          <mat-icon>pending_actions</mat-icon>
+          <span>Pending orders</span>
+          <strong class="badge">{{ summary.pendingOrders }}</strong>
+        </a>
+        <a class="attention" routerLink="/admin/fitness-plans">
+          <mat-icon>rate_review</mat-icon>
+          <span>New reviews (last 7 days)</span>
+          <strong class="badge">{{ summary.newReviews }}</strong>
+        </a>
+      </div>
+
+      <div class="card">
+        <h2>Recent orders</h2>
+        <div class="row" *ngFor="let order of summary.recentOrders">
+          <div>
+            <strong>#{{ order.orderID }} {{ order.customer }}</strong>
+            <small>{{ order.createdAt | date:'short' }} · {{ order.status }}</small>
+          </div>
+          <span>{{ order.totalAmount | currency:'BAM':'symbol-narrow' }}</span>
+        </div>
+        <p class="empty" *ngIf="summary.recentOrders.length === 0">No orders yet.</p>
+      </div>
+
+      <div class="card">
+        <h2>Recent plans</h2>
+        <div class="row" *ngFor="let plan of summary.recentPlans">
+          <div>
+            <strong>{{ plan.title }}</strong>
+            <small>{{ plan.createdAtUtc | date:'mediumDate' }}</small>
+          </div>
+          <span>{{ plan.price | currency:'BAM':'symbol-narrow' }}</span>
+        </div>
+        <p class="empty" *ngIf="summary.recentPlans.length === 0">No plans yet.</p>
+      </div>
+    </div>
+  </ng-container>
+</section>

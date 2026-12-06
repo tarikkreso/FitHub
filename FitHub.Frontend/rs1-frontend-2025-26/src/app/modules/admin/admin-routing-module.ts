@@ -13,6 +13,7 @@ import { AdminProductsComponent } from './products/products.component';
 import { AdminUsersComponent } from './users/users.component';
 import { AdminExercisesComponent } from './exercises/exercises.component';
 import { AdminWorkoutsComponent } from './workouts/workouts.component';
+import { AdminHomeComponent } from './home/admin-home.component';
 
 const routes: Routes = [
   {
@@ -32,6 +33,7 @@ const routes: Routes = [
         path: 'blog-posts/:id/edit',
         component: BlogPostsEditComponent,
       },
+      { path: 'home', component: AdminHomeComponent },
       { path: 'users', component: AdminUsersComponent },
       { path: 'orders', component: AdminOrdersComponent },
       { path: 'products', component: AdminProductsComponent },
@@ -65,10 +67,9 @@ const routes: Routes = [
         loadChildren: () => import('./system/system-module').then(m => m.SystemModule)
       },
 
-      // default admin route → /admin/analytics
       {
         path: '',
-        redirectTo: 'analytics/dashboard',
+        redirectTo: 'home',
         pathMatch: 'full',
       },
     ],
