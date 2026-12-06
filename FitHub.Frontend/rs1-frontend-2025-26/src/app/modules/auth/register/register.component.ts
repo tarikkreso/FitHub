@@ -4,7 +4,7 @@ import { FitnessCentersService } from '../../../api-services/fitness-centers/fit
 import { ListFitnessCentersQueryDto } from '../../../api-services/fitness-centers/fitness-centers-api.model';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
 import { CurrentUserService } from '../../../core/services/auth/current-user.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RegisterCommand } from '../../../api-services/auth/auth-api.model';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
 import { ToasterService } from '../../../core/services/toaster.service';
@@ -21,6 +21,7 @@ export class RegisterComponent extends BaseComponent {
   private auth = inject(AuthFacadeService);
   private currentUser = inject(CurrentUserService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private fitnessCentersService = inject(FitnessCentersService);
     private toaster = inject(ToasterService);
 
@@ -91,7 +92,8 @@ export class RegisterComponent extends BaseComponent {
             password: this.form.value.password ?? '',
             centerID: Number(this.form.value.fitnessCenter) ?? 0,
             phoneNumber: this.form.value.phoneNumber ?? '',
-            captchaToken: this.captchaToken ?? ''
+            captchaToken: this.captchaToken ?? '',
+            inviteToken: this.route.snapshot.queryParamMap.get('invite')
           }
       }
     

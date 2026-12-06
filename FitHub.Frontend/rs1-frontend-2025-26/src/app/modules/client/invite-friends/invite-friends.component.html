@@ -1,0 +1,35 @@
+<section class="invite-card">
+  <h2><mat-icon>group_add</mat-icon> Invite a friend</h2>
+  <p class="hint">Training is more fun together. We'll email your friend a link to join FitHub.</p>
+
+  <form [formGroup]="form" (ngSubmit)="send()">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Friend's email</mat-label>
+      <input matInput type="email" formControlName="email" />
+      <mat-error *ngIf="form.controls.email.hasError('required')">Email is required.</mat-error>
+      <mat-error *ngIf="form.controls.email.hasError('email')">Enter a valid email address.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Personal message (optional)</mat-label>
+      <textarea matInput rows="3" formControlName="message"></textarea>
+      <mat-error *ngIf="form.controls.message.hasError('maxlength')">Max 500 characters.</mat-error>
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" type="submit" [disabled]="sending">
+      <mat-icon>send</mat-icon>
+      Send invitation
+    </button>
+  </form>
+
+  <div class="sent" *ngIf="invites.length">
+    <h3>Sent invitations</h3>
+    <div class="invite-row" *ngFor="let invite of invites">
+      <div>
+        <strong>{{ invite.email }}</strong>
+        <small>{{ invite.sentAtUtc | date:'mediumDate' }}</small>
+      </div>
+      <span class="status" [class]="'status status--' + invite.status.toLowerCase()">{{ invite.status }}</span>
+    </div>
+  </div>
+</section>

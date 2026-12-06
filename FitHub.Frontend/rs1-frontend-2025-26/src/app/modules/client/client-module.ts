@@ -15,6 +15,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { MessagesComponent } from './messages/messages.component';
 import { NotificationCenterComponent } from './notification-center/notification-center.component';
+import { InviteFriendsComponent } from './invite-friends/invite-friends.component';
 
 
 @NgModule({
@@ -23,7 +24,8 @@ import { NotificationCenterComponent } from './notification-center/notification-
     SettingsComponent,
     DashboardComponent,
     MessagesComponent,
-    NotificationCenterComponent
+    NotificationCenterComponent,
+    InviteFriendsComponent
   ],
   imports: [
     SharedModule,

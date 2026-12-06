@@ -1,0 +1,73 @@
+@use '../../../../styles/tokens' as t;
+
+.invite-card {
+  max-width: 600px;
+  margin: 0 auto 40px;
+  padding: 24px;
+  border-radius: t.$radius-card;
+  background: t.$bg-card;
+  border: 1px solid t.$border;
+  color: t.$text;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+  }
+}
+
+.hint {
+  margin: 0 0 16px;
+  color: t.$text-muted;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.sent {
+  margin-top: 20px;
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+}
+
+.invite-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid t.$border;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: t.$text-subtle;
+  }
+}
+
+.status {
+  padding: 2px 10px;
+  border-radius: t.$radius-pill;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.status--accepted {
+  background: rgba(76, 175, 80, 0.18);
+  color: #7ddc82;
+}
+
+.status--expired {
+  color: t.$text-subtle;
+}
