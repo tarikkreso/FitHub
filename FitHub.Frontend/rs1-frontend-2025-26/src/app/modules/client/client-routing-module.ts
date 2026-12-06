@@ -10,6 +10,7 @@ import { WishlistPageComponent } from './wishlist-page/wishlist-page.component';
 import { SettingsComponent } from './settings/settings.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { MessagesComponent } from './messages/messages.component';
+import { NotificationCenterComponent } from './notification-center/notification-center.component';
 
 const routes: Routes = [
   {
@@ -43,6 +44,10 @@ const routes: Routes = [
         {
           path: 'messages',
           component: MessagesComponent,
+        },
+        {
+          path: 'notifications',
+          component: NotificationCenterComponent,
         },
   
         {

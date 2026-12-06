@@ -42,3 +42,33 @@ export interface UpsertNotificationCommand {
   centerID?: number | null;
   targetUserID?: number | null;
 }
+
+export class ListMyNotificationsRequest extends BasePagedQuery {
+  search?: string | null;
+  isRead?: boolean | null;
+  priority?: string | null;
+  category?: string | null;
+}
+
+export interface MyNotificationDto {
+  userNotificationID: number;
+  title: string;
+  description?: string | null;
+  priority: string;
+  category: string;
+  createdAtUtc: string;
+  senderName?: string | null;
+  isRead: boolean;
+  isHighlighted: boolean;
+}
+
+export interface UnreadCountDto {
+  total: number;
+  high: number;
+}
+
+export interface NotificationRulesDto {
+  mutedCategories: string[];
+  minPriority: string;
+  highlightHighPriority: boolean;
+}

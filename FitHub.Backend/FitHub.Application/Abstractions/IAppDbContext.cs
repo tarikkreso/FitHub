@@ -25,6 +25,7 @@ public interface IAppDbContext
     public DbSet<Messages> Messages { get; }
     public DbSet<Notifications> Notifications { get; }
     public DbSet<UserNotifications> UserNotifications { get; }
+    public DbSet<NotificationPreferences> NotificationPreferences { get; }
 
     public DbSet<AuditLog> AuditLog { get; }
     public DbSet<DynamicFormSubmission> DynamicFormSubmissions { get; }

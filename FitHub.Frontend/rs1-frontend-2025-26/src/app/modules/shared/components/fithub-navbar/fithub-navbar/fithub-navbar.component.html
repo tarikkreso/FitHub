@@ -33,6 +33,13 @@
           </span>
         </button>
 
+        <button class="wishlist-btn" routerLink="/client/notifications" title="Notifications">
+          <i class="far fa-bell"></i>
+          <span class="badge" [class.badge--high]="hasHighPriority" *ngIf="unreadNotifications > 0">
+            {{ unreadNotifications }}
+          </span>
+        </button>
+
         <button class="wishlist-btn" routerLink="/client/wishlist" title="My Wishlist">
           <i class="far fa-heart"></i>
         </button>

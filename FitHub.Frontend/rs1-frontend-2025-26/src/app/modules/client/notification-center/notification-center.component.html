@@ -1,0 +1,111 @@
+<section class="notification-center">
+  <header class="header">
+    <div>
+      <h1>Notification Center</h1>
+      <p>All announcements from your fitness center in one place.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="markAllRead()">
+      <mat-icon>done_all</mat-icon>
+      Mark all as read
+    </button>
+  </header>
+
+  <div class="layout">
+    <div class="list-column">
+      <div class="toolbar">
+        <mat-button-toggle-group [value]="view" (change)="changeView($event.value)" [hideSingleSelectionIndicator]="true">
+          <mat-button-toggle value="all">All</mat-button-toggle>
+          <mat-button-toggle value="unread">Unread</mat-button-toggle>
+          <mat-button-toggle value="high">High priority</mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <mat-form-field appearance="outline" class="search">
+          <mat-label>Search</mat-label>
+          <input matInput [(ngModel)]="searchText" (ngModelChange)="onSearch($event)">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Category</mat-label>
+          <mat-select [(ngModel)]="request.category" (ngModelChange)="applyFilters()">
+            <mat-option [value]="null">All</mat-option>
+            <mat-option *ngFor="let category of categories" [value]="category">{{ category }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+      <div class="empty" *ngIf="!loading && items.length === 0">
+        <mat-icon>notifications_none</mat-icon>
+        <p>You're all caught up.</p>
+      </div>
+
+      <article
+        class="item"
+        *ngFor="let item of items"
+        [class.item--unread]="!item.isRead"
+        [class.item--highlight]="item.isHighlighted">
+        <div class="item-main">
+          <div class="item-top">
+            <span class="dot" *ngIf="!item.isRead"></span>
+            <h3>{{ item.title }}</h3>
+          </div>
+          <p class="description" *ngIf="item.description">{{ item.description }}</p>
+          <div class="meta">
+            <span class="chip">{{ item.category }}</span>
+            <span class="chip" [class.chip--high]="item.priority === 'High'">{{ item.priority }}</span>
+            <span>{{ item.createdAtUtc | date:'medium' }}</span>
+            <span *ngIf="item.senderName">· {{ item.senderName }}</span>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button mat-icon-button [matTooltip]="item.isRead ? 'Mark as unread' : 'Mark as read'" (click)="toggleRead(item)">
+            <mat-icon>{{ item.isRead ? 'mark_email_unread' : 'mark_email_read' }}</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" matTooltip="Delete" (click)="delete(item)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </article>
+
+      <mat-paginator
+        *ngIf="totalItems > 0"
+        [length]="totalItems"
+        [pageIndex]="request.paging.page - 1"
+        [pageSize]="request.paging.pageSize"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="page($event)">
+      </mat-paginator>
+    </div>
+
+    <aside class="rules">
+      <h2><mat-icon>tune</mat-icon> Priority rules</h2>
+
+      <p class="hint">Hide categories you don't care about and choose the minimum priority you want to see.</p>
+
+      <div class="rule-block">
+        <span class="label">Muted categories</span>
+        <mat-checkbox
+          *ngFor="let category of categories"
+          [checked]="isMuted(category)"
+          (change)="toggleMuted(category)">
+          {{ category }}
+        </mat-checkbox>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Minimum priority</mat-label>
+        <mat-select [(ngModel)]="rules.minPriority">
+          <mat-option *ngFor="let priority of priorities" [value]="priority">{{ priority }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-slide-toggle [(ngModel)]="rules.highlightHighPriority">Highlight high priority</mat-slide-toggle>
+
+      <button mat-flat-button color="primary" type="button" [disabled]="savingRules" (click)="saveRules()">
+        <mat-icon>save</mat-icon>
+        Save rules
+      </button>
+    </aside>
+  </div>
+</section>

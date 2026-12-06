@@ -57,6 +57,7 @@ public partial class DatabaseContext
         modelBuilder.ApplyConfiguration(new FitnessPlanVariantEntityConfiguration());
         modelBuilder.ApplyConfiguration(new NotificationEntityConfiguration());
         modelBuilder.ApplyConfiguration(new UserNotificationEntityConfiguration());
+        modelBuilder.ApplyConfiguration(new NotificationPreferenceEntityConfiguration());
         modelBuilder.ApplyConfiguration(new DynamicFormSubmissionEntityConfiguration());
         modelBuilder.ApplyConfiguration(new WorkflowEntityConfiguration());
         modelBuilder.ApplyConfiguration(new OutboundEmailEntityConfiguration());
