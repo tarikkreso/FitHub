@@ -64,8 +64,8 @@
       </button>
     </div>
   </form>
-  <p class="filter-error" *ngIf="filterForm.hasError('minDurationAboveMax')">Min duration cannot be greater than max duration.</p>
-  <p class="filter-error" *ngIf="filterForm.hasError('minDifficultyAboveMax')">Min difficulty cannot be greater than max difficulty.</p>
+  <p class="filter-error" *ngIf="filterForm.hasError('durationRange')">Min duration cannot be greater than max duration.</p>
+  <p class="filter-error" *ngIf="filterForm.hasError('difficultyRange')">Min difficulty cannot be greater than max difficulty.</p>
 
   <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
   <table mat-table [dataSource]="items" class="admin-table">

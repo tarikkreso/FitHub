@@ -15,12 +15,15 @@ import { WorkoutsApiService } from '../../../api-services/workouts/workouts-api.
 import { DialogButton } from '../../shared/models/dialog-config.model';
 import { DialogHelperService } from '../../shared/services/dialog-helper.service';
 
-function minNotAboveMax(minKey: string, maxKey: string) {
-  return (group: AbstractControl): ValidationErrors | null => {
-    const min = group.get(minKey)?.value;
-    const max = group.get(maxKey)?.value;
-    return min != null && max != null && min > max ? { [`${minKey}AboveMax`]: true } : null;
-  };
+function rangeValidator(group: AbstractControl): ValidationErrors | null {
+  const minDuration = group.get('minDuration')?.value;
+  const maxDuration = group.get('maxDuration')?.value;
+  const minDifficulty = group.get('minDifficulty')?.value;
+  const maxDifficulty = group.get('maxDifficulty')?.value;
+  const errors: ValidationErrors = {};
+  if (minDuration != null && maxDuration != null && minDuration > maxDuration) errors['durationRange'] = true;
+  if (minDifficulty != null && maxDifficulty != null && minDifficulty > maxDifficulty) errors['difficultyRange'] = true;
+  return Object.keys(errors).length ? errors : null;
 }
 
 @Component({
@@ -56,12 +59,7 @@ export class AdminWorkoutsComponent implements OnInit {
       minDifficulty: [null as number | null],
       maxDifficulty: [null as number | null],
     },
-    {
-      validators: [
-        minNotAboveMax('minDuration', 'maxDuration'),
-        minNotAboveMax('minDifficulty', 'maxDifficulty'),
-      ],
-    },
+    { validators: rangeValidator },
   );
 
   ngOnInit(): void {
