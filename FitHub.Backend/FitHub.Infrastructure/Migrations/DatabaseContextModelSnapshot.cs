@@ -505,14 +505,20 @@ namespace FitHub.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationID"));
 
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<int>("CenterID")
                         .HasColumnType("int");
 
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int>("FitnessCenterCenterID")
-                        .HasColumnType("int");
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -520,20 +526,61 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<bool?>("IsRead")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("TargetUserID")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<int>("UserSenderID")
                         .HasColumnType("int");
 
                     b.HasKey("NotificationID");
 
-                    b.HasIndex("FitnessCenterCenterID");
+                    b.HasIndex("CenterID");
 
                     b.HasIndex("UserSenderID");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.UserNotifications", b =>
+                {
+                    b.Property<int>("UserNotificationID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserNotificationID"));
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("NotificationID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReadAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserNotificationID");
+
+                    b.HasIndex("NotificationID");
+
+                    b.HasIndex("UserID", "IsRead");
+
+                    b.ToTable("UserNotifications", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.FitnessCenters", b =>
@@ -1504,7 +1551,7 @@ namespace FitHub.Infrastructure.Migrations
                 {
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "FitnessCenter")
                         .WithMany()
-                        .HasForeignKey("FitnessCenterCenterID")
+                        .HasForeignKey("CenterID")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
@@ -1517,6 +1564,25 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("FitnessCenter");
 
                     b.Navigation("UserSender");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.UserNotifications", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Communication.Notifications", "Notification")
+                        .WithMany("Recipients")
+                        .HasForeignKey("NotificationID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Notification");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.RefreshTokenEntity", b =>
@@ -1876,6 +1942,11 @@ namespace FitHub.Infrastructure.Migrations
             modelBuilder.Entity("FitHub.Domain.Entities.Catalog.ProductCategoryEntity", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.Notifications", b =>
+                {
+                    b.Navigation("Recipients");
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Identity.Users", b =>

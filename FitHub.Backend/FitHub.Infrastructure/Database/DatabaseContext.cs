@@ -24,6 +24,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<ChatsUsers> ChatsUsers => Set<ChatsUsers>();
     public DbSet<Messages> Messages => Set<Messages>();
     public DbSet<Notifications> Notifications => Set<Notifications>();
+    public DbSet<UserNotifications> UserNotifications => Set<UserNotifications>();
 
     public DbSet<AuditLog> AuditLog => Set<AuditLog>();
     public DbSet<DynamicFormSubmission> DynamicFormSubmissions => Set<DynamicFormSubmission>();
