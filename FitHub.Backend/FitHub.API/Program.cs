@@ -131,7 +131,9 @@ public partial class Program
                 AllowStatusCode404Response = true
             });
 
-            app.UseHttpsRedirection();
+            if (!app.Environment.IsDevelopment())
+                app.UseHttpsRedirection();
+
             app.UseAuthentication();
             app.UseAuthorization();
             app.UseStaticFiles();

@@ -53,8 +53,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 /**
  * Check if URL is an auth endpoint that should not be intercepted.
  */
+const PUBLIC_AUTH_ENDPOINTS = [
+    'api/Auth/login',
+    'api/Auth/registration',
+    'api/Auth/refresh',
+    'api/Auth/logout',
+    'api/Auth/external-login',
+    'api/Auth/forgot-password',
+    'api/Auth/reset-password',
+];
+
 function isAuthEndpoint(url: string): boolean {
-    return url.includes('api/Auth/');
+    return PUBLIC_AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
 }
 
 /**
