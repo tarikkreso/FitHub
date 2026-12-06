@@ -59,6 +59,38 @@
         <i class="icon-email"></i>
       </div>
 
+ <section class="program-content" *ngIf="content?.sessions?.length">
+        <h2>Program content</h2>
+
+        <mat-accordion>
+          <mat-expansion-panel *ngFor="let session of content!.sessions" [disabled]="session.isLocked">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon class="session-icon">{{ session.isLocked ? 'lock' : 'lock_open' }}</mat-icon>
+                {{ session.title }}
+              </mat-panel-title>
+              <mat-panel-description *ngIf="session.isPreview && !content!.hasAccess">Free preview</mat-panel-description>
+            </mat-expansion-panel-header>
+            <p>{{ session.content }}</p>
+          </mat-expansion-panel>
+        </mat-accordion>
+
+        <div class="paywall-card" *ngIf="!content!.hasAccess">
+          <mat-icon>workspace_premium</mat-icon>
+          <div>
+            <h3>Unlock the full program</h3>
+            <p>{{ content!.lockedCount }} more weeks are waiting for you. Buy the plan to get instant access.</p>
+            <p class="paywall-price">{{ (selectedVariant?.price ?? program.price) | currency:'BAM':'symbol-narrow' }}</p>
+            <button class="paywall-btn" [disabled]="isInCart" (click)="onAddToCart()">
+              {{ isInCart ? 'Already in cart' : 'Add to cart' }}
+            </button>
+            <p class="paywall-login" *ngIf="!isAuthenticated()">
+              Already purchased? <a routerLink="/auth/login">Log in</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
      <app-program-reviews 
         *ngIf="program" 
         [planId]="program.planID" 

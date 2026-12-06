@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
-import { FitnessPlanVariantDto, GetFitnessPlanByIdQueryDto, ListFitnessPlansQueryDto } from '../../../api-services/fitness-plans/fitness-plans-api.model';
+import { FitnessPlanContentDto, FitnessPlanVariantDto, GetFitnessPlanByIdQueryDto, ListFitnessPlansQueryDto } from '../../../api-services/fitness-plans/fitness-plans-api.model';
 import { ToasterService } from '../../../core/services/toaster.service';
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
 import { AddToCartCommand, GetMyCartItemQueryDto, GetMyCartResponse } from '../../../api-services/cart/cart-api.models';
@@ -20,7 +20,9 @@ export class ProgramDetailsComponent implements OnInit {
  
   program: GetFitnessPlanByIdQueryDto | null = null;
   selectedVariant: FitnessPlanVariantDto | null = null;
+  content: FitnessPlanContentDto | null = null;
   private authService=inject(AuthFacadeService);
+  isAuthenticated = this.authService.isAuthenticated;
   relatedPrograms: ListFitnessPlansQueryDto[] = [];
   private toaster = inject(ToasterService);
   private cartService = inject(CartApiService);
@@ -43,6 +45,7 @@ export class ProgramDetailsComponent implements OnInit {
 
     if (this.planId) {
       this.loadProgram(this.planId);
+      this.loadContent(this.planId);
       this.checkIfFavorite();
       this.checkIfInCart();
     }
@@ -102,6 +105,12 @@ export class ProgramDetailsComponent implements OnInit {
         this.toaster.error('Error loading fitness program:', err);
         this.toaster.error("Error while fetching program");
       }
+    });
+  }
+
+  loadContent(id: number): void {
+    this.fitnessPlansService.getContent(id).subscribe({
+      next: (content) => (this.content = content),
     });
   }
 
