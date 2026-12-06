@@ -3,6 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { FitnessCentersService } from '../../../api-services/fitness-centers/fitness-centers-api.service';
 import { ListFitnessCentersQueryDto } from '../../../api-services/fitness-centers/fitness-centers-api.model';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
+import { CurrentUserService } from '../../../core/services/auth/current-user.service';
 import { Router } from '@angular/router';
 import { RegisterCommand } from '../../../api-services/auth/auth-api.model';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
@@ -18,6 +19,7 @@ import { environment } from '../../../../environments/environment';
 export class RegisterComponent extends BaseComponent {
   private fb = inject(FormBuilder);
   private auth = inject(AuthFacadeService);
+  private currentUser = inject(CurrentUserService);
   private router = inject(Router);
   private fitnessCentersService = inject(FitnessCentersService);
     private toaster = inject(ToasterService);
@@ -96,7 +98,7 @@ export class RegisterComponent extends BaseComponent {
 
       this.auth.register(payload).subscribe({
         next: () => {
-          this.router.navigate(['/auth/login']);
+          this.router.navigate([this.currentUser.getDefaultRoute()]);
         },
         error: (err) => {
           this.isLoading = false;

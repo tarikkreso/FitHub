@@ -1,4 +1,6 @@
 ﻿using FitHub.Application.Common.Interfaces;
+using FitHub.Application.Modules.Auth.Commands.Login;
+using FitHub.Shared.Constants;
 using FitHub.Domain.Entities.Admin;
 using System;
 using System.Collections.Generic;
@@ -15,9 +17,9 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
     IValidator<RegistrationCommandDto> validator,
     ICaptchaService captchaService,
     TimeProvider clock)
-    : IRequestHandler<RegistrationCommand, int> {
+    : IRequestHandler<RegistrationCommand, LoginCommandDto> {
 
-        public async Task<int> Handle(RegistrationCommand request, CancellationToken ct)
+        public async Task<LoginCommandDto> Handle(RegistrationCommand request, CancellationToken ct)
         {
             var validationResult = await validator.ValidateAsync(request.Dto, ct);
             if(!validationResult.IsValid)
@@ -50,7 +52,7 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
                 PhoneNumber = request.Dto.PhoneNumber?.Trim(),
                 Address = request.Dto.Address?.Trim(),
                 Status = "Active",
-                RoleID=1,
+                RoleID = RoleIds.User,
                 IsDeleted = false
             };
             user.PasswordHash = hasher.HashPassword(user, request.Dto.Password);
@@ -71,7 +73,17 @@ namespace FitHub.Application.Modules.Auth.Commands.Registration
             });
 
             await ctx.SaveChangesAsync(ct);
-            return user.UserID;
+
+            var tokens = jwt.IssueTokens(user);
+            ctx.RefreshTokens.Add(new RefreshTokenEntity
+            {
+                TokenHash = tokens.RefreshTokenHash,
+                ExpiresAtUtc = tokens.RefreshTokenExpiresAtUtc,
+                UserId = user.UserID
+            });
+            await ctx.SaveChangesAsync(ct);
+
+            return LoginCommandDto.Create(tokens, user);
         }
     }
 }

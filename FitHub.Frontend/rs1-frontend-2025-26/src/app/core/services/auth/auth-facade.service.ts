@@ -85,8 +85,15 @@ export class AuthFacadeService {
     );
   }
 
-  register(payload: RegisterCommand) {
-    return this.api.register(payload);
+  register(payload: RegisterCommand): Observable<void> {
+    return this.api.register(payload).pipe(
+      tap((response: LoginCommandDto) => {
+        this.storage.saveLogin(response);
+        this.decodeAndSetUser(response.accessToken);
+        this.api.setLoggedIn(true);
+      }),
+      map(() => void 0)
+    );
   }
 
   /**

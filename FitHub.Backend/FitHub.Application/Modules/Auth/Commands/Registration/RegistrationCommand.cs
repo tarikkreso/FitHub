@@ -4,9 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using FitHub.Application.Modules.Auth.Commands.Login;
+
 namespace FitHub.Application.Modules.Auth.Commands.Registration
 {
-    public sealed class RegistrationCommand : IRequest<int>
+    public sealed class RegistrationCommand : IRequest<LoginCommandDto>
     {
         public RegistrationCommandDto Dto { get; init; }
 
