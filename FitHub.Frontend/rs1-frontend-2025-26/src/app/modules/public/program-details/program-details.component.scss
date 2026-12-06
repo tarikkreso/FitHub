@@ -361,3 +361,16 @@ $border-color: #333333;
       }
     }
   }
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.options-label {
+  color: #bfbfbf;
+  font-size: 14px;
+  font-weight: 600;
+}

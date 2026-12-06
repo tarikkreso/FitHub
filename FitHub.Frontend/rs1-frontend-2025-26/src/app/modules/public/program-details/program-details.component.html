@@ -10,7 +10,7 @@
  
         <span><i class="icon-clock"></i> {{ program.dailyDurationInMinutes }} min / day</span>
   <span class="dot-separator">•</span>
-  <span>{{ program.durationInWeeks }} weeks</span>
+  <span>{{ selectedVariant?.durationInWeeks ?? program.durationInWeeks }} weeks</span>
   <span *ngIf="program.difficulty"><i class="icon-bolt"></i> {{ program.difficulty }}</span>
   
   <span class="rating" *ngIf="program.averageRating">
@@ -19,8 +19,17 @@
   </span>
 </div>
 
+      <div class="options" *ngIf="program.variants?.length">
+        <span class="options-label">Choose duration</span>
+        <mat-button-toggle-group [(ngModel)]="selectedVariant" [hideSingleSelectionIndicator]="true">
+          <mat-button-toggle *ngFor="let variant of program.variants" [value]="variant">
+            {{ variant.name }}
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
       <div class="action-row">
-  <div class="price">€{{ program.price }}</div>
+  <div class="price">{{ (selectedVariant?.price ?? program.price) | currency:'BAM':'symbol-narrow' }}</div>
   <div class="actions">
     
     <button class="btn-primary" 
@@ -53,7 +62,7 @@
      <app-program-reviews 
         *ngIf="program" 
         [planId]="program.planID" 
-        [centerId]="program.centerId">
+        [centerId]="program.centerID">
     </app-program-reviews>
     </div>
 
@@ -77,7 +86,7 @@
             </div>
             <p class="related-desc">{{ related.description }}</p>
             <div class="related-price-row">
-              <span class="related-price">€{{ related.price }}</span>
+              <span class="related-price">{{ related.price | currency:'BAM':'symbol-narrow' }}</span>
               <button class="btn-primary-small">Add <i class="icon-cart"></i></button>
             </div>
           </div>

@@ -75,6 +75,7 @@ export class CartPageComponent implements OnInit {
           price: item.price,
           quantity: item.quantity,
           title: plan.title,
+          variantName: item.variantName,
           isSavedForLater: item.isSavedForLater
         })),
         catchError(() => {

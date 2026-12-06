@@ -31,19 +31,19 @@
 
       <div class="row">
         <span>Subtotal ({{ cartItems.length }} items)</span>
-        <span>€{{ subtotal }}</span>
+        <span>{{ subtotal | currency:'BAM':'symbol-narrow' }}</span>
       </div>
 
       <div class="row">
         <span>Discount</span>
-        <span>€0</span>
+        <span>{{ 0 | currency:'BAM':'symbol-narrow' }}</span>
       </div>
 
       <hr>
 
       <div class="row total">
         <span>Total</span>
-        <span>€{{ subtotal }}</span>
+        <span>{{ subtotal | currency:'BAM':'symbol-narrow' }}</span>
       </div>
 
       <button class="checkout-btn" [routerLink]="['/client/checkout']" [disabled]="cartItems.length === 0">
