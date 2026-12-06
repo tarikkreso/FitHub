@@ -5,6 +5,7 @@ using FitHub.Application.Modules.Workout.FitnessPlans.Queries.GetById;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.List;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.Recommendations;
 using FitHub.Application.Modules.Workout.FitnessPlans.Queries.Types;
+using FitHub.Application.Modules.Workout.FitnessPlans.Queries.Content;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -28,6 +29,13 @@ namespace FitHub.API.Controllers
         public async Task<ActionResult<List<FitnessPlanTypeDto>>> GetFitnessPlanTypes(CancellationToken ct)
         {
             return Ok(await sender.Send(new ListFitnessPlanTypesQuery(), ct));
+        }
+
+        [HttpGet("{id:int}/content")]
+        [AllowAnonymous]
+        public async Task<ActionResult<GetFitnessPlanContentQueryDto>> GetFitnessPlanContent(int id, CancellationToken ct)
+        {
+            return Ok(await sender.Send(new GetFitnessPlanContentQuery { PlanId = id }, ct));
         }
 
         [HttpGet("{id:int}")]
