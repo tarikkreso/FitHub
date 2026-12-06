@@ -53,6 +53,14 @@ export interface GetFitnessPlanByIdQueryDto {
   userID: number;
   createdAtUtc: string;
   modifiedAtUtc?: string | null;
+  variants?: FitnessPlanVariantDto[];
+}
+
+export interface FitnessPlanVariantDto {
+  variantID: number;
+  name: string;
+  durationInWeeks: number;
+  price: number;
 }
 
 export interface FitnessPlanTypeDto {

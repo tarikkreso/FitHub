@@ -22,6 +22,8 @@ namespace FitHub.Application.Modules.Cart.Queries.GetMyCart
     {
         public int CartItemID { get; set; }
         public int FitnessPlanID { get; set; }
+        public int? VariantID { get; set; }
+        public string? VariantName { get; set; }
 
         public decimal Price { get; set; }
         public int Quantity { get; set; }

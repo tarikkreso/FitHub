@@ -27,7 +27,7 @@
 
     <p class="plan-description">{{ fitnessPlan.description }}</p>
 
-    <div class="plan-price">€{{ fitnessPlan.price }}</div>
+    <div class="plan-price">From {{ fitnessPlan.price | currency:'BAM':'symbol-narrow' }}</div>
 
     <button class="add-to-cart-btn" 
             [class.in-cart]="isInCart" 

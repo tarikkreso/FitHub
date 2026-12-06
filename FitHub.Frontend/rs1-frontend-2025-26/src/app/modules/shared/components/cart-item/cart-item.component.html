@@ -9,6 +9,10 @@
   <div class="details">
     <h3 class="title">{{ item.title }}</h3>
     
+    <div class="meta" *ngIf="item.variantName">
+      <span>Option: {{ item.variantName }}</span>
+    </div>
+
     <div class="meta" *ngIf="!isSaved">
       <span *ngIf="item.durationInWeeks">{{ item.durationInWeeks }} weeks</span>
       <span class="dot" *ngIf="item.durationInWeeks && item.difficulty">•</span>
@@ -16,7 +20,7 @@
     </div>
 
     <div class="price">
-      {{ item.price | currency:'EUR':'symbol':'1.0-0' }}
+      {{ item.price | currency:'BAM':'symbol-narrow' }}
     </div>
   </div>
 

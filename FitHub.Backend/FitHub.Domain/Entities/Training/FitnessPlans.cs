@@ -26,6 +26,7 @@ namespace FitHub.Domain.Entities.Training
         public required DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
         public DateTime? ModifiedAtUtc { get; set; }
         public ICollection<Reviews> Reviews { get; set; } = new List<Reviews>();
+        public ICollection<FitnessPlanVariants> Variants { get; set; } = new List<FitnessPlanVariants>();
 
     }
 }

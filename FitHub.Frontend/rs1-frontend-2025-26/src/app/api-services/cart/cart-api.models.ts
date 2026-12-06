@@ -38,6 +38,8 @@ export interface GetMyCartQueryDto {
 export interface GetMyCartItemQueryDto {
     cartItemID:number;
     fitnessPlanID:number;
+    variantID?: number | null;
+    variantName?: string | null;
     price:number;
     quantity:number;
     isDeleted: boolean;
@@ -51,6 +53,7 @@ export interface CartItemViewModel {
   quantity: number;
 
   title: string;
+  variantName?: string | null;
   durationInWeeks?: number;
   difficulty?: string;
   imageUrl?: string;
@@ -69,6 +72,7 @@ export type GetMyCartResponse = GetMyCartQueryDto;
 export interface AddToCartCommand {
   fitnessPlanID: number;
   quantity: number;
+  variantID?: number | null;
 }
 
 export interface AddToCartCommandDto {

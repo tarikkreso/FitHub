@@ -1,3 +1,4 @@
+using FitHub.Application.Modules.Workout.FitnessPlans;
 using FitHub.Domain.Entities.Admin;
 using FitHub.Domain.Entities.Blog;
 using FitHub.Domain.Entities.Catalog;
@@ -26,6 +27,7 @@ public static class DynamicDataSeeder
         // await SeedProductCategoriesAsync(context);
         await SeedUsersAsync(context);
         await SeedFitnessPlansAsync(context);
+        await SeedFitnessPlanVariantsAsync(context);
         await SeedReviewsAsync(context);
         await SeedWorkflowsAsync(context);
         await SeedBlogCategoriesAsync(context);
@@ -374,6 +376,24 @@ public static class DynamicDataSeeder
 
          
     }
+    private static async Task SeedFitnessPlanVariantsAsync(DatabaseContext context)
+    {
+        var plansWithoutVariants = await context.FitnessPlans
+            .Where(p => !p.Variants.Any())
+            .ToListAsync();
+
+        foreach (var plan in plansWithoutVariants)
+        {
+            foreach (var variant in FitnessPlanVariantDefaults.Create(plan.Price))
+            {
+                variant.PlanID = plan.PlanID;
+                context.FitnessPlanVariants.Add(variant);
+            }
+        }
+
+        await context.SaveChangesAsync();
+    }
+
     private static async Task SeedFitnessPlansAsync(DatabaseContext context)
     {
         if (!await context.FitnessPlans.AnyAsync())

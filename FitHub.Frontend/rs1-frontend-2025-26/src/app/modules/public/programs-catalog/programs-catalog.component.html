@@ -1,98 +1,104 @@
-
-
 <div class="programs-page">
-
-  <!-- ===== Left sidebar (Filters) ===== -->
   <aside class="filters-panel">
-
-    <!-- Search -->
     <div class="search-box">
       <input
         type="text"
-        placeholder="Search..."
-        (input)="onSearch($event)"
-        [value]="searchQuery"
-      />
+        placeholder="Search plans..."
+        [(ngModel)]="searchText"
+        (ngModelChange)="onSearch($event)" />
     </div>
 
-    <!-- Filter groups -->
-    <div class="filters-list">
-      <app-filter-group
-        *ngFor="let group of filterConfigs"
-        [group]="group"
-        (changed)="applyFilters()">
-      </app-filter-group>
+    <div class="filter">
+      <label>Category</label>
+      <select [(ngModel)]="request.fitnessPlanTypeID" (ngModelChange)="applyFilters()">
+        <option [ngValue]="null">All categories</option>
+        <option *ngFor="let type of types" [ngValue]="type.typeID">{{ type.title }}</option>
+      </select>
     </div>
 
+    <div class="filter">
+      <label>Difficulty</label>
+      <select [(ngModel)]="request.difficulty" (ngModelChange)="applyFilters()">
+        <option [ngValue]="null">All levels</option>
+        <option *ngFor="let level of difficulties" [ngValue]="level">{{ level }}</option>
+      </select>
+    </div>
+
+    <div class="filter">
+      <label>Fitness centre</label>
+      <select [(ngModel)]="request.centerID" (ngModelChange)="applyFilters()">
+        <option [ngValue]="null">All centres</option>
+        <option *ngFor="let center of centers" [ngValue]="center.id">{{ center.name }}</option>
+      </select>
+    </div>
+
+    <div class="filter">
+      <label>Price (KM)</label>
+      <div class="price-range">
+        <input type="number" min="0" placeholder="Min" [(ngModel)]="request.minPrice" (change)="applyFilters()" />
+        <input type="number" min="0" placeholder="Max" [(ngModel)]="request.maxPrice" (change)="applyFilters()" />
+      </div>
+    </div>
+
+    <button class="reset-btn" type="button" (click)="resetFilters()">Reset filters</button>
   </aside>
 
-
-  <!-- ===== Main content area ===== -->
   <main class="catalog-content">
-
-    <!-- Page title -->
     <h1 class="page-title">Workout Programs</h1>
 
-    <!-- Top bar: ordering + results count -->
     <div class="catalog-toolbar">
-
       <div class="order-box">
         <label>Order by</label>
-        <select (change)="onOrderChange($event)">
-          <option value="relevance">Relevance</option>
+        <select [(ngModel)]="request.orderBy" (ngModelChange)="applyFilters()">
+          <option value="rating_desc">Top rated</option>
           <option value="price_asc">Price — Low to High</option>
           <option value="price_desc">Price — High to Low</option>
           <option value="date_desc">Newest</option>
-          <option value="date_asc">Oldest</option>
+          <option value="title">Name (A–Z)</option>
         </select>
       </div>
 
-      <div class="results-count">
-        {{ filteredWorkouts.length || 0 }} results
-      </div>
-
+      <div class="results-count">{{ totalItems | number }} {{ totalItems === 1 ? 'plan' : 'plans' }} found</div>
     </div>
 
     <div class="recommendations-section" *ngIf="recommendedPlans.length > 0">
-  
-  <div class="section-header">
-    <h2><i class="fas fa-magic" style="color: #ff8235;"></i> Recommended for You</h2>
-    <p>Based on your wishlist, reviews, and programs you might like.</p>
-  </div>
-
-  <div class="plans-grid">
-    <app-fitness-plan-card 
-      *ngFor="let plan of recommendedPlans" 
-      [fitnessPlan]="plan"
-      (click)="openProgram(plan.planID)" style="cursor: pointer">
-    </app-fitness-plan-card>
-  </div>
-  
-  <hr class="divider">
-</div>
-
-
-    <!-- ===== Grid of plans ===== -->
-    <section class="plans-grid">
-
-      <!-- Empty state -->
-      <div *ngIf="filteredWorkouts.length === 0" class="empty-state">
-        No workout programs match your filters.
+      <div class="section-header">
+        <h2><i class="fas fa-magic" style="color: #ff8235;"></i> Recommended for You</h2>
+        <p>Based on your wishlist, reviews, and programs you might like.</p>
       </div>
 
-      <!-- Cards -->
+      <div class="plans-grid">
+        <app-fitness-plan-card
+          *ngFor="let plan of recommendedPlans"
+          [fitnessPlan]="plan"
+          (click)="openProgram(plan.planID)" style="cursor: pointer">
+        </app-fitness-plan-card>
+      </div>
+
+      <hr class="divider">
+    </div>
+
+    <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+    <section class="plans-grid">
+      <div *ngIf="!loading && plans.length === 0" class="empty-state">
+        No results. Try changing or resetting the filters.
+      </div>
+
       <app-fitness-plan-card
-        *ngFor="let plan of filteredWorkouts"
+        *ngFor="let plan of plans"
         [fitnessPlan]="plan"
         (click)="openProgram(plan.planID)" style="cursor: pointer">
       </app-fitness-plan-card>
-
     </section>
 
-
-    <!-- ===== Pagination (placeholder) ===== -->
-    
-
+    <mat-paginator
+      *ngIf="totalItems > 0"
+      [length]="totalItems"
+      [pageIndex]="request.paging.page - 1"
+      [pageSize]="request.paging.pageSize"
+      [pageSizeOptions]="[12, 24, 48]"
+      (page)="page($event)">
+    </mat-paginator>
   </main>
-
 </div>

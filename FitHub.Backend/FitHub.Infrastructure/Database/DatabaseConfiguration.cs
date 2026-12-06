@@ -4,6 +4,7 @@ using FitHub.Domain.Entities.Blog;
 using FitHub.Domain.Entities.Store;
 using FitHub.Infrastructure.Database.Configurations.Admin;
 using FitHub.Infrastructure.Database.Configurations.Store;
+using FitHub.Infrastructure.Database.Configurations.Training;
 using FitHub.Infrastructure.Database.Seeders;
 using System.Linq.Expressions;
 
@@ -52,6 +53,7 @@ public partial class DatabaseContext
         modelBuilder.ApplyConfiguration(new OrderItemEntityConfiguration());
         modelBuilder.ApplyConfiguration(new CartEntityConfiguration());
         modelBuilder.ApplyConfiguration(new CartItemEntityConfiguration());
+        modelBuilder.ApplyConfiguration(new FitnessPlanVariantEntityConfiguration());
         modelBuilder.ApplyConfiguration(new DynamicFormSubmissionEntityConfiguration());
         modelBuilder.ApplyConfiguration(new WorkflowEntityConfiguration());
         modelBuilder.ApplyConfiguration(new OutboundEmailEntityConfiguration());

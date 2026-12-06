@@ -70,6 +70,7 @@ public sealed class ListFitnessPlansQueryHandler(IAppDbContext ctx, IAppCurrentU
             "price_desc" => query.OrderByDescending(fp => fp.Price).ThenBy(fp => fp.PlanID),
             "date_asc" => query.OrderBy(fp => fp.CreatedAtUtc).ThenBy(fp => fp.PlanID),
             "date_desc" => query.OrderByDescending(fp => fp.CreatedAtUtc).ThenBy(fp => fp.PlanID),
+            "rating_desc" => query.OrderByDescending(fp => fp.Reviews.Where(r => !r.IsDeleted).Average(r => (float?)r.Rating)).ThenBy(fp => fp.PlanID),
             null or "" => query.OrderBy(fp => fp.PlanID),
             _ => query.OrderBy(fp => fp.Title).ThenBy(fp => fp.PlanID)
         };

@@ -1,10 +1,15 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
-import { FilterGroup, FilterOption } from '../../shared/models/filter.model';
-import { FilterGroupComponent } from '../../shared/components/filter-group/filter-group.component';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { debounceTime, distinctUntilChanged, filter, map, Subject, Subscription } from 'rxjs';
+import { ListFitnessCentersQueryDto, ListFitnessCentersRequest } from '../../../api-services/fitness-centers/fitness-centers-api.model';
+import { FitnessCentersService } from '../../../api-services/fitness-centers/fitness-centers-api.service';
+import {
+  FitnessPlanTypeDto,
+  ListFitnessPlansQueryDto,
+  ListFitnessPlansRequest,
+} from '../../../api-services/fitness-plans/fitness-plans-api.model';
+import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
-import { ListFitnessPlansQueryDto } from '../../../api-services/fitness-plans/fitness-plans-api.model';
 import { ToasterService } from '../../../core/services/toaster.service';
 
 @Component({
@@ -13,139 +18,105 @@ import { ToasterService } from '../../../core/services/toaster.service';
   templateUrl: './programs-catalog.component.html',
   styleUrl: './programs-catalog.component.scss',
 })
-export class ProgramsCatalogComponent implements OnInit {
-  orderBy = 'relevance';
-  fitnessPlansService = inject(FitnessPlansService);
+export class ProgramsCatalogComponent implements OnInit, OnDestroy {
+  private fitnessPlansService = inject(FitnessPlansService);
+  private centersService = inject(FitnessCentersService);
   private authService = inject(AuthFacadeService);
   private toaster = inject(ToasterService);
-
-  recommendedPlans: ListFitnessPlansQueryDto[] = [];
-  isLoadingRecommendations = false;
-  filterConfigs: FilterGroup[] = [
-    {
-      title: 'Difficulty',
-      icon: 'fa-solid fa-bolt',
-      options: [
-        { label: 'Beginner', value: 'Beginner', checked: false },
-        { label: 'Intermediate', value: 'Intermediate', checked: false },
-        { label: 'Advanced', value: 'Advanced', checked: false }
-      ],
-      type: 'checkbox'
-    },
-    {
-      title: 'Fitness Centre',
-      icon: 'fa-solid fa-building',
-      options: [
-        { label: 'Arena fitness centar', value: 1, checked: false },
-        { label: 'Perfect Fit Gym & Fitness', value: 2, checked: false }
-      ],
-      type: 'checkbox'
-    },
-     {
-      title: 'Price Range',
-      icon: 'fa-solid fa-tag',
-      options: [
-        { label: '$0 - $50', value: '0-50', checked: false },
-        { label: '$51 - $100', value: '51-100', checked: false },
-        { label: '$101 - $150', value: '101-150', checked: false }
-      ],
-      type: 'checkbox'
-    }
-  ];
-
-  allWorkouts: ListFitnessPlansQueryDto[] = [];
-  filteredWorkouts: ListFitnessPlansQueryDto[] = [];
-
-  searchQuery = '';
-  page=1;
   private router = inject(Router);
 
+  readonly difficulties = ['Beginner', 'Intermediate', 'Advanced'];
+
+  request = new ListFitnessPlansRequest();
+  plans: ListFitnessPlansQueryDto[] = [];
+  totalItems = 0;
+  loading = false;
+
+  types: FitnessPlanTypeDto[] = [];
+  centers: ListFitnessCentersQueryDto[] = [];
+  recommendedPlans: ListFitnessPlansQueryDto[] = [];
+
+  searchText = '';
+  private searchChanges = new Subject<string>();
+  private searchSubscription?: Subscription;
+
   ngOnInit(): void {
-    if (this.authService.isAuthenticated()) {
-      this.loadRecommendations();
-    }
-    this.loadWorkouts();
-  }
+    this.request.paging.page = 1;
+    this.request.paging.pageSize = 12;
+    this.request.orderBy = 'rating_desc';
 
-  loadWorkouts() {
-    this.fitnessPlansService.list({
-      orderBy: this.orderBy,
-      paging: {
-       page: this.page,
-      pageSize: 12
-  }
-    }).subscribe({
-      next: plans => {
-        this.allWorkouts = plans.items;
-         
+    this.searchSubscription = this.searchChanges
+      .pipe(
+        map((text) => text.trim()),
+        filter((text) => text.length === 0 || text.length >= 2),
+        debounceTime(300),
+        distinctUntilChanged(),
+      )
+      .subscribe((text) => {
+        this.request.search = text || null;
         this.applyFilters();
-      },
-      error: err => this.toaster.error('Error loading plans', err)
-    });
+      });
+
+    this.fitnessPlansService.listTypes().subscribe({ next: (types) => (this.types = types) });
+
+    const centersRequest = new ListFitnessCentersRequest();
+    centersRequest.paging.pageSize = 100;
+    this.centersService.list(centersRequest).subscribe({ next: (res) => (this.centers = res.items ?? []) });
+
+    if (this.authService.isAuthenticated()) {
+      this.fitnessPlansService.getRecommendations().subscribe({ next: (plans) => (this.recommendedPlans = plans) });
+    }
+
+    this.load();
   }
 
-  loadRecommendations(): void {
-    this.isLoadingRecommendations = true;
-    this.fitnessPlansService.getRecommendations().subscribe({
-      next: (plans) => {
-        this.recommendedPlans = plans;
-        this.isLoadingRecommendations = false;
-         
-      },
-      error: (err) => {
-        this.toaster.error('Error loading recommendations', err);
-        this.isLoadingRecommendations = false;
-      }
-    });
+  ngOnDestroy(): void {
+    this.searchSubscription?.unsubscribe();
   }
 
-  openProgram(id: number) {
-   
-  this.router.navigate(['/program-details',id]);
-}
-
-  applyFilters() {
-   const difficultyFilters = this.filterConfigs[0].options
-     .filter((o: FilterOption) => o.checked)
-     .map((o: FilterOption) => o.value)
-     .filter((value): value is string => typeof value === 'string');
-   const activeCentres = this.filterConfigs[1].options
-     .filter((o: FilterOption) => o.checked)
-     .map((o: FilterOption) => o.value)
-     .filter((value): value is number => typeof value === 'number');
-   const priceFilters = this.filterConfigs[2].options.filter((o:FilterOption) => o.checked).map((o:FilterOption) => o.value);
-
-    this.filteredWorkouts = this.allWorkouts.filter(workout => {
-      const difficultyMatch =
-        difficultyFilters.length === 0 || (workout.difficulty !== null && difficultyFilters.includes(workout.difficulty));
-      const centreMatch =
-        activeCentres.length === 0 || activeCentres.includes(workout.centerId);
-
-      const searchMatch =
-        this.searchQuery === '' ||
-        workout.title.toLowerCase().includes(this.searchQuery.toLowerCase());
-
-      const priceMatch =
-        priceFilters.length === 0 ||
-        priceFilters.some(range => {
-          const [min, max] = String(range).split('-').map(Number);
-          return workout.price >= min && workout.price <= max;
-        });
-
-      return centreMatch && searchMatch && difficultyMatch && priceMatch;
-    });
+  onSearch(text: string): void {
+    this.searchChanges.next(text);
   }
 
-  onSearch(event: Event) {
-    const target = event.target as HTMLInputElement;
-    this.searchQuery = target.value.toLowerCase();
+  applyFilters(): void {
+    this.request.paging.page = 1;
+    this.load();
+  }
+
+  resetFilters(): void {
+    this.searchText = '';
+    this.request.search = null;
+    this.request.difficulty = null;
+    this.request.centerID = null;
+    this.request.fitnessPlanTypeID = null;
+    this.request.minPrice = null;
+    this.request.maxPrice = null;
+    this.request.orderBy = 'rating_desc';
     this.applyFilters();
   }
 
-  onOrderChange(e: Event) {
-  const target = e.target as HTMLSelectElement;
-  this.orderBy = target.value;
-   
-  this.loadWorkouts();
-}
+  page(event: { pageIndex: number; pageSize: number }): void {
+    this.request.paging.page = event.pageIndex + 1;
+    this.request.paging.pageSize = event.pageSize;
+    this.load();
+  }
+
+  load(): void {
+    this.loading = true;
+    this.fitnessPlansService.list(this.request).subscribe({
+      next: (res) => {
+        this.plans = res.items ?? [];
+        this.totalItems = res.total ?? this.plans.length;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.toaster.error('Error loading plans');
+      },
+    });
+  }
+
+  openProgram(id: number): void {
+    this.router.navigate(['/program-details', id]);
+  }
 }

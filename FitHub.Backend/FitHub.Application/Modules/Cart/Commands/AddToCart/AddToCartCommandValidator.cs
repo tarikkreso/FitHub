@@ -21,8 +21,15 @@ namespace FitHub.Application.Modules.Cart.Commands.AddToCart
                 .MustAsync(FitnessPlanExists).WithMessage("Fitness plan does not exist");
             RuleFor(x => x.Quantity)
                 .GreaterThan(0).WithMessage("Quantity must be greater than 0.");
+            RuleFor(x => x)
+                .MustAsync(VariantBelongsToPlan).WithMessage("Selected option does not belong to this fitness plan.")
+                .When(x => x.VariantID.HasValue);
         }
 
+        private async Task<bool> VariantBelongsToPlan(AddToCartCommand command, CancellationToken cancellationToken)
+        {
+            return await _ctx.FitnessPlanVariants.AnyAsync(v => v.VariantID == command.VariantID && v.PlanID == command.FitnessPlanID && !v.IsDeleted, cancellationToken);
+        }
         private async Task<bool> FitnessPlanExists(int fitnessPlanId, CancellationToken cancellationToken)
         {
             return await _ctx.FitnessPlans.AnyAsync(u => u.PlanID == fitnessPlanId && !u.IsDeleted, cancellationToken);

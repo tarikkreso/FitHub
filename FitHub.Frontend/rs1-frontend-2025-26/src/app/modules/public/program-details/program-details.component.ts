@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
-import { ListFitnessPlansQueryDto } from '../../../api-services/fitness-plans/fitness-plans-api.model'; 
+import { FitnessPlanVariantDto, GetFitnessPlanByIdQueryDto, ListFitnessPlansQueryDto } from '../../../api-services/fitness-plans/fitness-plans-api.model';
 import { ToasterService } from '../../../core/services/toaster.service';
 import { CartApiService } from '../../../api-services/cart/cart-api.service';
 import { AddToCartCommand, GetMyCartItemQueryDto, GetMyCartResponse } from '../../../api-services/cart/cart-api.models';
@@ -18,7 +18,8 @@ import { GetMyWishlistQueryDto } from '../../../api-services/favorites/favorites
 })
 export class ProgramDetailsComponent implements OnInit {
  
-  program: ListFitnessPlansQueryDto | null = null;
+  program: GetFitnessPlanByIdQueryDto | null = null;
+  selectedVariant: FitnessPlanVariantDto | null = null;
   private authService=inject(AuthFacadeService);
   relatedPrograms: ListFitnessPlansQueryDto[] = [];
   private toaster = inject(ToasterService);
@@ -92,9 +93,10 @@ export class ProgramDetailsComponent implements OnInit {
 
   loadProgram(id: number): void {
      
-    this.fitnessPlansService.getByID(id).subscribe({
+    this.fitnessPlansService.getById(id).subscribe({
       next: (data) => {
         this.program = data;
+        this.selectedVariant = data.variants?.[0] ?? null;
       },
       error: (err) => {
         this.toaster.error('Error loading fitness program:', err);
@@ -121,7 +123,8 @@ export class ProgramDetailsComponent implements OnInit {
 
     const payload: AddToCartCommand = {
       fitnessPlanID: this.program!.planID,
-      quantity: 1
+      quantity: 1,
+      variantID: this.selectedVariant?.variantID ?? null
     };
 
     this.cartService.addToCart(payload).subscribe({

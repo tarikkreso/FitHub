@@ -16,6 +16,7 @@ namespace FitHub.Domain.Entities.Store
 
         public int FitnessPlanID { get; set; }
         public FitnessPlans FitnessPlan { get; set; }
+        public string? VariantName { get; set; }
 
         public int Quantity { get; set; }
 

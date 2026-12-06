@@ -41,7 +41,7 @@ namespace FitHub.Application.Modules.Cart.Commands.AddToCart
             }
             
             // FIXED (Item 28): Check whether the plan already exists in cart
-            var existingItem = cart.Items.FirstOrDefault(i => i.FitnessPlanID == request.FitnessPlanID && !i.IsDeleted);
+            var existingItem = cart.Items.FirstOrDefault(i => i.FitnessPlanID == request.FitnessPlanID && i.VariantID == request.VariantID && !i.IsDeleted);
 
             if (existingItem != null)
             {
@@ -52,14 +52,20 @@ namespace FitHub.Application.Modules.Cart.Commands.AddToCart
             {
                 // Create a new cart when none exists.
                 // FIXED (Item 27): Async call for plan price
-                var planPrice = await ctx.FitnessPlans
-                            .Where(x => x.PlanID == request.FitnessPlanID)
-                            .Select(x => (decimal)x.Price)
-                            .FirstOrDefaultAsync(cancellationToken);
+                var planPrice = request.VariantID.HasValue
+                    ? await ctx.FitnessPlanVariants
+                        .Where(v => v.VariantID == request.VariantID.Value)
+                        .Select(v => v.Price)
+                        .FirstOrDefaultAsync(cancellationToken)
+                    : await ctx.FitnessPlans
+                        .Where(x => x.PlanID == request.FitnessPlanID)
+                        .Select(x => (decimal)x.Price)
+                        .FirstOrDefaultAsync(cancellationToken);
 
                 var cartItem = new Domain.Entities.Store.CartItems
                 {
                     FitnessPlanID = request.FitnessPlanID,
+                    VariantID = request.VariantID,
                     Quantity = request.Quantity,
                     CartID = cart.CartID,
                     IsDeleted = false,

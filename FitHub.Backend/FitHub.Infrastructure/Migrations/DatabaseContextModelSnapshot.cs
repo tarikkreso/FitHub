@@ -763,11 +763,16 @@ namespace FitHub.Infrastructure.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<int?>("VariantID")
+                        .HasColumnType("int");
+
                     b.HasKey("CartItemID");
 
                     b.HasIndex("CartID");
 
                     b.HasIndex("FitnessPlanID");
+
+                    b.HasIndex("VariantID");
 
                     b.ToTable("CartItems", (string)null);
                 });
@@ -825,6 +830,9 @@ namespace FitHub.Infrastructure.Migrations
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
+
+                    b.Property<string>("VariantName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("OrderItemID");
 
@@ -1113,6 +1121,39 @@ namespace FitHub.Infrastructure.Migrations
                     b.HasKey("TypeID");
 
                     b.ToTable("FitnessPlanTypes");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlanVariants", b =>
+                {
+                    b.Property<int>("VariantID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VariantID"));
+
+                    b.Property<int>("DurationInWeeks")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("PlanID")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("VariantID");
+
+                    b.HasIndex("PlanID");
+
+                    b.ToTable("FitnessPlanVariants", (string)null);
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlans", b =>
@@ -1536,9 +1577,16 @@ namespace FitHub.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlanVariants", "Variant")
+                        .WithMany()
+                        .HasForeignKey("VariantID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("Cart");
 
                     b.Navigation("FitnessPlan");
+
+                    b.Navigation("Variant");
                 });
 
             modelBuilder.Entity("FitHub.Domain.Entities.Store.Carts", b =>
@@ -1698,6 +1746,17 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlanVariants", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
+                        .WithMany("Variants")
+                        .HasForeignKey("PlanID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("FitnessPlan");
+                });
+
             modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlans", b =>
                 {
                     b.HasOne("FitHub.Domain.Entities.Identity.FitnessCenters", "Center")
@@ -1844,6 +1903,8 @@ namespace FitHub.Infrastructure.Migrations
             modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlans", b =>
                 {
                     b.Navigation("Reviews");
+
+                    b.Navigation("Variants");
                 });
 #pragma warning restore 612, 618
         }

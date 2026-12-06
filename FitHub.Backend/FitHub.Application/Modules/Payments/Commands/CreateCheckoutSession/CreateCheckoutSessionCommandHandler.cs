@@ -48,7 +48,7 @@ public sealed class CreateCheckoutSessionCommandHandler(
                 Currency = "bam",
                 ProductData = new SessionLineItemPriceDataProductDataOptions
                 {
-                    Name = item.FitnessPlan?.Title ?? "Fitness Plan"
+                    Name = (item.FitnessPlan?.Title ?? "Fitness Plan") + (item.VariantName != null ? " - " + item.VariantName : "")
                 }
             },
             Quantity = item.Quantity
