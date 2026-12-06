@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, HostBinding, inject, OnInit, signal } from '@angular/core';
 import { ThemeService } from './core/services/theme/theme.service';
 import { TranslateService } from '@ngx-translate/core';
 import { ToasterService } from './core/services/toaster.service';
@@ -14,6 +14,9 @@ export class AppComponent implements OnInit {
   currentLang: string = 'bs';
   private toaster = inject(ToasterService);
   private theme = inject(ThemeService);
+
+  @HostBinding('@.disabled')
+  reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   constructor(private translate: TranslateService) {
    

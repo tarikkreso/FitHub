@@ -1,4 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { listStagger } from '../../shared/animations/app-animations';
 import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged, filter, map, Subject, Subscription } from 'rxjs';
 import { ListFitnessCentersQueryDto, ListFitnessCentersRequest } from '../../../api-services/fitness-centers/fitness-centers-api.model';
@@ -13,6 +14,7 @@ import { AuthFacadeService } from '../../../core/services/auth/auth-facade.servi
 import { ToasterService } from '../../../core/services/toaster.service';
 
 @Component({
+  animations: [listStagger],
   selector: 'app-programs-catalog',
   standalone: false,
   templateUrl: './programs-catalog.component.html',

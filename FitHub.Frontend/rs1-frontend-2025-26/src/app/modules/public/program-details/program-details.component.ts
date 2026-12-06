@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { fadeInUp } from '../../shared/animations/app-animations';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FitnessPlansService } from '../../../api-services/fitness-plans/fitness-plans-api.service';
@@ -11,6 +12,7 @@ import { FavoritesService } from '../../../api-services/favorites/favorites-api.
 import { GetMyWishlistQueryDto } from '../../../api-services/favorites/favorites-api.models';
 
 @Component({
+  animations: [fadeInUp],
   selector: 'app-program-details',
   standalone: false,
   templateUrl: './program-details.component.html',

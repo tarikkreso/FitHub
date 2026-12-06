@@ -80,7 +80,7 @@
 
     <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
 
-    <section class="plans-grid">
+    <section class="plans-grid" [@listStagger]="plans">
       <div *ngIf="!loading && plans.length === 0" class="empty-state">
         No results. Try changing or resetting the filters.
       </div>
