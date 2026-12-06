@@ -21,7 +21,7 @@
   </div>
 
   <ng-container *ngIf="summary">
-    <div class="kpis">
+    <div class="kpis" @fadeInUp>
       <div class="kpi">
         <mat-icon>fitness_center</mat-icon>
         <span>Active plans</span>
@@ -49,7 +49,7 @@
       </div>
     </div>
 
-    <div class="grid">
+    <div class="grid" @fadeInUp>
       <div class="card">
         <h2>Quick actions</h2>
         <div class="actions-grid">

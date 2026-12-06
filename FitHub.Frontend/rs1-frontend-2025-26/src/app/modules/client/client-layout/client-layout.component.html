@@ -1,5 +1,7 @@
 <app-fithub-navbar></app-fithub-navbar>
     <main class="client-main-content">
-        <router-outlet></router-outlet>
+        <div [@routeFade]="routeKey(outlet)">
+            <router-outlet #outlet="outlet"></router-outlet>
+        </div>
     </main>
 <app-fithub-footer></app-fithub-footer>

@@ -75,7 +75,7 @@
           </mat-expansion-panel>
         </mat-accordion>
 
-        <div class="paywall-card" *ngIf="!content!.hasAccess">
+        <div class="paywall-card" @fadeInUp *ngIf="!content!.hasAccess">
           <mat-icon>workspace_premium</mat-icon>
           <div>
             <h3>Unlock the full program</h3>

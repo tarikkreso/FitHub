@@ -124,6 +124,8 @@
   </mat-sidenav>
 
   <mat-sidenav-content class="main-content">
-    <router-outlet></router-outlet>
+    <div [@routeFade]="routeKey(outlet)">
+      <router-outlet #outlet="outlet"></router-outlet>
+    </div>
   </mat-sidenav-content>
 </mat-sidenav-container>

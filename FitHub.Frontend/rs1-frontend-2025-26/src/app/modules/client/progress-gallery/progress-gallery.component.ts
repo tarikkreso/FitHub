@@ -1,4 +1,5 @@
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
+import { listStagger, fadeInOut, fadeInUp } from '../../shared/animations/app-animations';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
@@ -14,6 +15,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Component({
+  animations: [listStagger, fadeInOut, fadeInUp],
   selector: 'app-progress-gallery',
   standalone: false,
   templateUrl: './progress-gallery.component.html',

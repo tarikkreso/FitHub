@@ -1,4 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { listStagger } from '../../shared/animations/app-animations';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, distinctUntilChanged, map, Subject, Subscription } from 'rxjs';
 import {
@@ -15,6 +16,7 @@ import { DialogHelperService } from '../../shared/services/dialog-helper.service
 type ViewMode = 'all' | 'unread' | 'high';
 
 @Component({
+  animations: [listStagger],
   selector: 'app-notification-center',
   standalone: false,
   templateUrl: './notification-center.component.html',

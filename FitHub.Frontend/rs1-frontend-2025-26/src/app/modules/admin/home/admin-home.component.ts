@@ -1,8 +1,10 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { fadeInUp } from '../../shared/animations/app-animations';
 import { AdminHomeSummaryDto } from '../../../api-services/admin-home/admin-home-api.model';
 import { AdminHomeApiService } from '../../../api-services/admin-home/admin-home-api.service';
 
 @Component({
+  animations: [fadeInUp],
   selector: 'app-admin-home',
   standalone: false,
   templateUrl: './admin-home.component.html',
