@@ -5,6 +5,7 @@ import {AuthLayoutComponent} from './auth-layout/auth-layout.component';
 import {LoginComponent} from './login/login.component';
 import {RegisterComponent} from './register/register.component';
 import {ForgotPasswordComponent} from './forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import {LogoutComponent} from './logout/logout.component';
 import {SharedModule} from '../shared/shared-module';
 import { PasswordStrengthMeterComponent } from './register/password-strength-meter/password-strength-meter.component';
@@ -19,7 +20,8 @@ import { FacebookLoginProvider, GoogleLoginProvider, GoogleSigninButtonModule, S
     RegisterComponent,
     ForgotPasswordComponent,
     LogoutComponent,
-    PasswordStrengthMeterComponent
+    PasswordStrengthMeterComponent,
+    ResetPasswordComponent
   ],
   imports: [
     AuthRoutingModule,

@@ -1,3 +1,5 @@
+using FitHub.Application.Modules.Auth.AccountTokens.Commands.ForgotPassword;
+using FitHub.Application.Modules.Auth.AccountTokens.Commands.ResetPassword;
 using FitHub.Application.Modules.Auth.Commands.ChangePassword;
 using FitHub.Application.Modules.Auth.Commands.ExternalLogin;
 using FitHub.Application.Modules.Auth.Commands.Login;
@@ -40,6 +42,22 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     [HttpPost("change-password")]
     [Authorize]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordCommand command, CancellationToken ct)
+    {
+        await mediator.Send(command, ct);
+        return NoContent();
+    }
+
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordCommand command, CancellationToken ct)
+    {
+        await mediator.Send(command, ct);
+        return Ok();
+    }
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordCommand command, CancellationToken ct)
     {
         await mediator.Send(command, ct);
         return NoContent();
