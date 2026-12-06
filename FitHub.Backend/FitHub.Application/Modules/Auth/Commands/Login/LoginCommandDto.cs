@@ -1,4 +1,6 @@
-﻿namespace FitHub.Application.Modules.Auth.Commands.Login;
+﻿using FitHub.Shared.Constants;
+
+namespace FitHub.Application.Modules.Auth.Commands.Login;
 
 /// <summary>
 /// Represents a pair of tokens (access + refresh) that the client receives upon login or token refresh.
@@ -19,4 +21,18 @@ public sealed class LoginCommandDto
     /// Expiration time of the access token in UTC format.
     /// </summary>
     public DateTime ExpiresAtUtc { get; set; }
+
+    public int UserId { get; set; }
+    public int CenterId { get; set; }
+    public string Role { get; set; } = string.Empty;
+
+    public static LoginCommandDto Create(JwtTokenPair tokens, FitHub.Domain.Entities.Identity.Users user) => new()
+    {
+        AccessToken = tokens.AccessToken,
+        RefreshToken = tokens.RefreshTokenRaw,
+        ExpiresAtUtc = tokens.AccessTokenExpiresAtUtc,
+        UserId = user.UserID,
+        CenterId = user.CenterID,
+        Role = RoleNames.FromId(user.RoleID)
+    };
 }

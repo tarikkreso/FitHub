@@ -29,11 +29,6 @@ public sealed class LoginCommandHandler(
 
         await ctx.SaveChangesAsync(ct);
 
-        return new LoginCommandDto
-        {
-            AccessToken = tokens.AccessToken,
-            RefreshToken = tokens.RefreshTokenRaw,
-            ExpiresAtUtc = tokens.RefreshTokenExpiresAtUtc
-        };
+        return LoginCommandDto.Create(tokens, user);
     }
 }

@@ -11,7 +11,7 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
 {
     [HttpPost("registration")]
     [AllowAnonymous]
-    public async Task<ActionResult<RegistrationCommandDto>> Register([FromBody] RegistrationCommand command, CancellationToken ct)
+    public async Task<ActionResult<LoginCommandDto>> Register([FromBody] RegistrationCommand command, CancellationToken ct)
     {
         return Ok(await mediator.Send(command, ct));
     }

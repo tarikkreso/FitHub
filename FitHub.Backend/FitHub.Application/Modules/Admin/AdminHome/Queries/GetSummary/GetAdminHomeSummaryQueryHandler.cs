@@ -1,10 +1,10 @@
+using FitHub.Shared.Constants;
+
 namespace FitHub.Application.Modules.Admin.AdminHome.Queries.GetSummary;
 
 public sealed class GetAdminHomeSummaryQueryHandler(IAppDbContext ctx, IAppCurrentUser currentUser, TimeProvider clock)
     : IRequestHandler<GetAdminHomeSummaryQuery, GetAdminHomeSummaryQueryDto>
 {
-    private const int MemberRoleId = 1;
-
     public async Task<GetAdminHomeSummaryQueryDto> Handle(GetAdminHomeSummaryQuery request, CancellationToken ct)
     {
         if (currentUser.UserId is null)
@@ -46,8 +46,8 @@ public sealed class GetAdminHomeSummaryQueryHandler(IAppDbContext ctx, IAppCurre
             UserName = me ?? string.Empty,
             CenterName = centerName,
             ActivePlans = await plans.CountAsync(ct),
-            Members = await users.CountAsync(x => x.RoleID == MemberRoleId, ct),
-            Staff = await users.CountAsync(x => x.RoleID != MemberRoleId, ct),
+            Members = await users.CountAsync(x => x.RoleID == RoleIds.User, ct),
+            Staff = await users.CountAsync(x => x.RoleID != RoleIds.User, ct),
             OrdersToday = await orders.CountAsync(x => x.CreatedAt >= today, ct),
             RevenueThisMonth = await orders
                 .Where(x => x.CreatedAt >= monthStart && (x.Status == "Paid" || x.Status == "Completed"))

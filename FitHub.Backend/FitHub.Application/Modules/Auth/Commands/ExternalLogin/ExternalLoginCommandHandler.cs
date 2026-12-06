@@ -1,4 +1,5 @@
-﻿using FitHub.Application.Modules.Auth.Commands.Login;
+﻿using FitHub.Shared.Constants;
+using FitHub.Application.Modules.Auth.Commands.Login;
 using Google.Apis.Auth;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Identity; 
@@ -76,7 +77,7 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
                     Name = firstName,
                     Surname = lastName,
                     PasswordHash = string.Empty,
-                    RoleID = 1,
+                    RoleID = RoleIds.User,
                     CenterID = 1,
                     Gender = true, 
                     Status = "Active",
@@ -103,12 +104,7 @@ namespace FitHub.Application.Modules.Auth.Commands.ExternalLogin
 
             await ctx.SaveChangesAsync(ct);
 
-            return new LoginCommandDto
-            {
-                AccessToken = tokens.AccessToken,
-                RefreshToken = tokens.RefreshTokenRaw, 
-                ExpiresAtUtc = tokens.AccessTokenExpiresAtUtc
-            };
+            return LoginCommandDto.Create(tokens, user);
         }
     }
 }

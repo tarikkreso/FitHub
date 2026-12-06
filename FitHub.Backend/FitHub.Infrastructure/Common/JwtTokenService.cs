@@ -1,4 +1,5 @@
 ﻿using FitHub.Application.Abstractions;
+using FitHub.Shared.Constants;
 using FitHub.Shared.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -27,9 +28,9 @@ public sealed class JwtTokenService : IJwtTokenService
         var accessExpires = nowInstant.AddMinutes(_jwt.AccessTokenMinutes).UtcDateTime;
         var refreshExpires = nowInstant.AddDays(_jwt.RefreshTokenDays).UtcDateTime;
 
-        bool isAdmin = user.RoleID == 3; 
-        bool isManager = user.RoleID == 2;
-        bool isEmployee = user.RoleID == 1;
+        bool isAdmin = user.RoleID == RoleIds.Admin;
+        bool isManager = user.RoleID == RoleIds.Manager;
+        bool isEmployee = user.RoleID == RoleIds.User;
 
         // --- Claims ---
         var claims = new List<Claim>
@@ -52,9 +53,9 @@ public sealed class JwtTokenService : IJwtTokenService
             new(JwtRegisteredClaimNames.Aud, _jwt.Audience)
         };
 
-        if (isAdmin) claims.Add(new Claim(ClaimTypes.Role, "Admin"));
-        if (isManager) claims.Add(new Claim(ClaimTypes.Role, "Manager"));
-        if (isEmployee) claims.Add(new Claim(ClaimTypes.Role, "Employee"));
+        if (isAdmin) claims.Add(new Claim(ClaimTypes.Role, RoleNames.Admin));
+        if (isManager) claims.Add(new Claim(ClaimTypes.Role, RoleNames.Manager));
+        if (isEmployee) claims.Add(new Claim(ClaimTypes.Role, RoleNames.Employee));
 
         // --- Signature ---
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));

@@ -47,8 +47,8 @@ export class AuthApiService {
     return this.http.post<void>(`${this.baseUrl}/logout`, payload);
   }
 
-  register(command: RegisterCommand):Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/registration`, command);
+  register(command: RegisterCommand): Observable<LoginCommandDto> {
+    return this.http.post<LoginCommandDto>(`${this.baseUrl}/registration`, command);
   }
 
   changePassword(command: ChangePasswordCommand): Observable<void> {

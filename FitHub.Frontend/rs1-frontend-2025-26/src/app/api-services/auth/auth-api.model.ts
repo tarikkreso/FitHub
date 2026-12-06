@@ -23,6 +23,9 @@ export interface LoginCommandDto {
    * Example: "2025-12-02T23:59:59Z"
    */
   expiresAtUtc: string;
+  userId: number;
+  centerId: number;
+  role: string;
 }
 
 /**
