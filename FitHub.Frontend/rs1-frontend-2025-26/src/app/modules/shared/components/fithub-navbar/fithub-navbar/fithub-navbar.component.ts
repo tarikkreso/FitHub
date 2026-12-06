@@ -5,6 +5,7 @@ import { CartApiService } from '../../../../../api-services/cart/cart-api.servic
 import { Router } from '@angular/router';
 import { Subscription, catchError, interval, of, startWith, switchMap } from 'rxjs';
 import { MessagesApiService } from '../../../../../api-services/messages/messages-api.service';
+import { MyNotificationsApiService } from '../../../../../api-services/notifications/my-notifications-api.service';
 
 @Component({
   selector: 'app-fithub-navbar',
@@ -19,10 +20,14 @@ export class FithubNavbarComponent implements OnInit, OnDestroy {
   private cartService = inject(CartApiService);
   private router = inject(Router);
   private messagesApi = inject(MessagesApiService);
+  private notificationsApi = inject(MyNotificationsApiService);
   private unreadSub?: Subscription;
+  private notificationsSub?: Subscription;
 
   cartCount$ = this.cartService.getCartItemsCount();
   unreadMessages = 0;
+  unreadNotifications = 0;
+  hasHighPriority = false;
 
   ngOnInit(): void {
     this.unreadSub = interval(30000).pipe(
@@ -34,10 +39,22 @@ export class FithubNavbarComponent implements OnInit, OnDestroy {
     ).subscribe(chats => {
       this.unreadMessages = chats.reduce((total, chat) => total + (chat.unreadCount || 0), 0);
     });
+
+    this.notificationsSub = interval(60000).pipe(
+      startWith(0),
+      switchMap(() => this.isAuthenticated()
+        ? this.notificationsApi.unreadCount().pipe(catchError(() => of({ total: 0, high: 0 })))
+        : of({ total: 0, high: 0 })
+      )
+    ).subscribe(count => {
+      this.unreadNotifications = count.total;
+      this.hasHighPriority = count.high > 0;
+    });
   }
 
   ngOnDestroy(): void {
     this.unreadSub?.unsubscribe();
+    this.notificationsSub?.unsubscribe();
   }
 
   logout(): void {

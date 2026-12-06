@@ -14,6 +14,7 @@ import { SettingsComponent } from './settings/settings.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { MessagesComponent } from './messages/messages.component';
+import { NotificationCenterComponent } from './notification-center/notification-center.component';
 
 
 @NgModule({
@@ -21,7 +22,8 @@ import { MessagesComponent } from './messages/messages.component';
     ClientLayoutComponent,
     SettingsComponent,
     DashboardComponent,
-    MessagesComponent
+    MessagesComponent,
+    NotificationCenterComponent
   ],
   imports: [
     SharedModule,

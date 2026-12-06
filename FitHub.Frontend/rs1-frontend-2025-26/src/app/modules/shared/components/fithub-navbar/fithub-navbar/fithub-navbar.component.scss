@@ -189,3 +189,35 @@ $nav-bg: rgba(20, 20, 20, 0.7); // Semi-transparent dark color
     display: none; 
   }
 }
+
+@media (max-width: 600px) {
+  .navbar {
+    box-sizing: border-box;
+    padding: 8px 14px;
+  }
+
+  .search-box {
+    display: none;
+  }
+
+  .nav-right {
+    gap: 0;
+  }
+
+  .wishlist-btn,
+  .cart-btn,
+  .logout-btn {
+    margin-right: 0;
+    padding: 6px;
+    font-size: 1.2rem;
+  }
+
+  .logo img {
+    height: 28px;
+  }
+}
+
+.badge--high {
+  background-color: #ff8235;
+  box-shadow: 0 0 0 2px #ef4444;
+}
