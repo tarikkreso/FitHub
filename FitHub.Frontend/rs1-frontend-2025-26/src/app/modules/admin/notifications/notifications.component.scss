@@ -1,0 +1,52 @@
+@use '../admin-page' as *;
+
+.filter-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 8px;
+}
+
+td mat-icon {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+@media (max-width: 800px) {
+  .filter-actions {
+    padding-top: 0;
+  }
+}
+
+.filter-error {
+  margin: -8px 0 12px;
+  color: #f2b8b5;
+  font-size: 13px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.chip--high {
+  background: rgba(244, 67, 54, 0.2);
+  color: #ff8a80;
+}
+
+.chip--low {
+  background: rgba(76, 175, 80, 0.18);
+  color: #7ddc82;
+}

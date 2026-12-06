@@ -1,0 +1,109 @@
+<header class="dialog-header">
+  <div>
+    <p class="eyebrow">{{ data.notification ? 'Notification' : 'New notification' }}</p>
+    <h2>{{ data.notification?.title || 'Send Notification' }}</h2>
+  </div>
+  <button mat-icon-button type="button" (click)="close()" aria-label="Close dialog">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  <section class="summary-grid" *ngIf="data.notification && !editMode">
+    <div>
+      <span>ID</span>
+      <strong>#{{ data.notification.notificationID }}</strong>
+    </div>
+    <div>
+      <span>Created</span>
+      <strong>{{ data.notification.createdAtUtc | date:'medium' }}</strong>
+    </div>
+    <div>
+      <span>Priority</span>
+      <strong>{{ data.notification.priority }}</strong>
+    </div>
+    <div>
+      <span>Category</span>
+      <strong>{{ data.notification.category }}</strong>
+    </div>
+    <div>
+      <span>Center</span>
+      <strong>{{ data.notification.centerName || '-' }}</strong>
+    </div>
+    <div>
+      <span>Sender</span>
+      <strong>{{ data.notification.senderName || '-' }}</strong>
+    </div>
+    <div>
+      <span>Recipients</span>
+      <strong>{{ data.notification.targetUserID ? 'One member' : 'Whole center' }} ({{ data.notification.recipientsCount }})</strong>
+    </div>
+    <div>
+      <span>Read</span>
+      <strong>{{ data.notification.readCount }} / {{ data.notification.recipientsCount }}</strong>
+    </div>
+    <div class="full-width">
+      <span>Message</span>
+      <strong>{{ data.notification.description || '-' }}</strong>
+    </div>
+  </section>
+
+  <form class="edit-form" [formGroup]="form" *ngIf="editMode">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" />
+      <mat-error *ngIf="form.controls.title.hasError('required')">Title is required.</mat-error>
+      <mat-error *ngIf="form.controls.title.hasError('maxlength')">Max 150 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Priority</mat-label>
+      <mat-select formControlName="priority">
+        <mat-option *ngFor="let priority of priorities" [value]="priority">{{ priority }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="category">
+        <mat-option *ngFor="let category of categories" [value]="category">{{ category }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <ng-container *ngIf="!data.notification">
+      <mat-form-field appearance="outline">
+        <mat-label>Center</mat-label>
+        <mat-select formControlName="centerID">
+          <mat-option [value]="null">My center</mat-option>
+          <mat-option *ngFor="let center of data.centers" [value]="center.id">{{ center.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Send to</mat-label>
+        <mat-select formControlName="targetUserID">
+          <mat-option [value]="null">All members of the center</mat-option>
+          <mat-option *ngFor="let user of usersOfCenter" [value]="user.id">{{ user.name }} {{ user.surname }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </ng-container>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Message</mat-label>
+      <textarea matInput rows="4" formControlName="description"></textarea>
+      <mat-error *ngIf="form.controls.description.hasError('maxlength')">Max 2000 characters.</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="close()">Close</button>
+  <button mat-flat-button color="primary" type="button" *ngIf="data.notification && !editMode" (click)="editMode = true">
+    <mat-icon>edit</mat-icon>
+    Edit
+  </button>
+  <button mat-flat-button color="primary" type="button" *ngIf="editMode" (click)="save()">
+    <mat-icon>send</mat-icon>
+    {{ data.notification ? 'Save' : 'Send' }}
+  </button>
+</mat-dialog-actions>
