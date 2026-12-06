@@ -48,8 +48,10 @@ export class ProgramDetailsComponent implements OnInit {
     if (this.planId) {
       this.loadProgram(this.planId);
       this.loadContent(this.planId);
-      this.checkIfFavorite();
-      this.checkIfInCart();
+      if (this.authService.isAuthenticated()) {
+        this.checkIfFavorite();
+        this.checkIfInCart();
+      }
     }
   }
 

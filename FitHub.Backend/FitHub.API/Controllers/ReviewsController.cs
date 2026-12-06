@@ -54,6 +54,7 @@ namespace FitHub.API.Controllers
         }
 
         [HttpGet("plan/{fitnessPlanId}")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<GetReviewsByPlanIdQueryDto>>> GetReviewsByPlanId(int fitnessPlanId, CancellationToken ct)
         {
             var query = new GetReviewsByPlanIdQuery { FitnessPlanID = fitnessPlanId };
