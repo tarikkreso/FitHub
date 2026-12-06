@@ -11,6 +11,7 @@ import { SettingsComponent } from './settings/settings.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { MessagesComponent } from './messages/messages.component';
 import { NotificationCenterComponent } from './notification-center/notification-center.component';
+import { ProgressGalleryComponent } from './progress-gallery/progress-gallery.component';
 
 const routes: Routes = [
   {
@@ -48,6 +49,10 @@ const routes: Routes = [
         {
           path: 'notifications',
           component: NotificationCenterComponent,
+        },
+        {
+          path: 'progress',
+          component: ProgressGalleryComponent,
         },
   
         {

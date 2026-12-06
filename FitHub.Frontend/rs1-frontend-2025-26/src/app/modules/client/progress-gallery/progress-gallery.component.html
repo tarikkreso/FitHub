@@ -1,0 +1,148 @@
+<section class="progress-page">
+  <header class="header">
+    <h1>My Progress</h1>
+    <p>Upload progress photos, browse them over time and compare before and after.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="upload card">
+      <h2><mat-icon>add_a_photo</mat-icon> New photo</h2>
+
+      <label
+        class="drop-zone"
+        [class.drop-zone--over]="isDragOver"
+        (dragover)="onDragOver($event)"
+        (dragleave)="isDragOver = false"
+        (drop)="onDrop($event)">
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onFileInput($event)" />
+        <img *ngIf="previewUrl; else dropText" [src]="previewUrl" alt="Selected photo preview" />
+        <ng-template #dropText>
+          <mat-icon>cloud_upload</mat-icon>
+          <span>Drag a photo here or click to choose</span>
+          <small>JPG, PNG or WEBP, up to 10 MB</small>
+        </ng-template>
+      </label>
+      <p class="error" *ngIf="fileError">{{ fileError }}</p>
+
+      <form [formGroup]="uploadForm" (ngSubmit)="upload()">
+        <mat-form-field appearance="outline">
+          <mat-label>Date</mat-label>
+          <input matInput type="date" formControlName="takenAt" [max]="today" />
+          <mat-error *ngIf="uploadForm.controls.takenAt.hasError('required')">Date is required.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Pose</mat-label>
+          <mat-select formControlName="pose">
+            <mat-option *ngFor="let pose of poses" [value]="pose">{{ pose }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Weight (kg)</mat-label>
+          <input matInput type="number" formControlName="weightKg" />
+          <mat-error *ngIf="uploadForm.controls.weightKg.invalid">Between 20 and 400 kg.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Note</mat-label>
+          <textarea matInput rows="2" formControlName="note"></textarea>
+          <mat-error *ngIf="uploadForm.controls.note.hasError('maxlength')">Max 500 characters.</mat-error>
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit" [disabled]="uploading">
+          <mat-icon>upload</mat-icon>
+          Upload
+        </button>
+      </form>
+    </aside>
+
+    <div class="gallery-column">
+      <div class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>Pose</mat-label>
+          <mat-select [(ngModel)]="request.pose" (ngModelChange)="applyFilters()">
+            <mat-option [value]="null">All poses</mat-option>
+            <mat-option *ngFor="let pose of poses" [value]="pose">{{ pose }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>From</mat-label>
+          <input matInput type="date" [(ngModel)]="request.from" (change)="applyFilters()" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>To</mat-label>
+          <input matInput type="date" [(ngModel)]="request.to" (change)="applyFilters()" />
+        </mat-form-field>
+        <mat-slide-toggle [(ngModel)]="request.oldestFirst" (change)="applyFilters()">Oldest first</mat-slide-toggle>
+      </div>
+
+      <div class="compare card" *ngIf="comparePhotos.length === 2">
+        <h2><mat-icon>compare</mat-icon> Before / After</h2>
+        <div class="compare-grid">
+          <figure *ngFor="let photo of comparePhotos">
+            <img [src]="imageUrls[photo.progressPhotoID]" [alt]="photo.pose + ' photo'" />
+            <figcaption>{{ photo.takenAt | date:'mediumDate' }} · {{ photo.weightKg != null ? (photo.weightKg | number:'1.0-1') + ' kg' : 'no weight' }}</figcaption>
+          </figure>
+        </div>
+        <p class="change" *ngIf="weightChange !== null">
+          Change: {{ weightChange > 0 ? '+' : '' }}{{ weightChange | number:'1.0-1' }} kg
+        </p>
+      </div>
+      <p class="hint" *ngIf="photos.length > 1 && comparePhotos.length < 2">Tip: tick two photos to compare them.</p>
+
+      <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+      <div class="empty" *ngIf="!loading && photos.length === 0">
+        <mat-icon>photo_library</mat-icon>
+        <p>No photos yet. Upload your first one to start tracking your progress.</p>
+      </div>
+
+      <div class="grid">
+        <div class="tile" *ngFor="let photo of photos; let i = index" [class.tile--selected]="compareIds.includes(photo.progressPhotoID)">
+          <button class="image-button" type="button" (click)="openLightbox(i)">
+            <img *ngIf="imageUrls[photo.progressPhotoID]" [src]="imageUrls[photo.progressPhotoID]" [alt]="photo.pose + ' photo'" />
+          </button>
+          <div class="tile-info">
+            <span>{{ photo.takenAt | date:'mediumDate' }}</span>
+            <span>{{ photo.pose }}<ng-container *ngIf="photo.weightKg != null"> · {{ photo.weightKg | number:'1.0-1' }} kg</ng-container></span>
+          </div>
+          <mat-checkbox
+            class="compare-check"
+            [checked]="compareIds.includes(photo.progressPhotoID)"
+            (change)="toggleCompare(photo)"
+            matTooltip="Compare">
+          </mat-checkbox>
+        </div>
+      </div>
+
+      <mat-paginator
+        *ngIf="totalItems > 0"
+        [length]="totalItems"
+        [pageIndex]="request.paging.page - 1"
+        [pageSize]="request.paging.pageSize"
+        [pageSizeOptions]="[12, 24, 48]"
+        (page)="page($event)">
+      </mat-paginator>
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" *ngIf="lightboxIndex !== null" (click)="closeLightbox()">
+  <div class="lightbox-content" (click)="$event.stopPropagation()">
+    <button mat-icon-button class="nav prev" type="button" (click)="move(-1)" aria-label="Previous photo"><mat-icon>chevron_left</mat-icon></button>
+    <img [src]="imageUrls[photos[lightboxIndex].progressPhotoID]" [alt]="photos[lightboxIndex].pose + ' photo'" />
+    <button mat-icon-button class="nav next" type="button" (click)="move(1)" aria-label="Next photo"><mat-icon>chevron_right</mat-icon></button>
+    <div class="lightbox-info">
+      <div>
+        <strong>{{ photos[lightboxIndex].takenAt | date:'fullDate' }}</strong>
+        <span>{{ photos[lightboxIndex].pose }}<ng-container *ngIf="photos[lightboxIndex].weightKg != null"> · {{ photos[lightboxIndex].weightKg | number:'1.0-1' }} kg</ng-container></span>
+        <p *ngIf="photos[lightboxIndex].note">{{ photos[lightboxIndex].note }}</p>
+      </div>
+      <div>
+        <button mat-icon-button color="warn" type="button" matTooltip="Delete" (click)="delete(photos[lightboxIndex])"><mat-icon>delete</mat-icon></button>
+        <button mat-icon-button type="button" matTooltip="Close" (click)="closeLightbox()"><mat-icon>close</mat-icon></button>
+      </div>
+    </div>
+  </div>
+</div>

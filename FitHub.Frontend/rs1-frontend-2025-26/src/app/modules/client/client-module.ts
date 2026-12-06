@@ -16,6 +16,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { MessagesComponent } from './messages/messages.component';
 import { NotificationCenterComponent } from './notification-center/notification-center.component';
 import { InviteFriendsComponent } from './invite-friends/invite-friends.component';
+import { ProgressGalleryComponent } from './progress-gallery/progress-gallery.component';
 
 
 @NgModule({
@@ -25,7 +26,8 @@ import { InviteFriendsComponent } from './invite-friends/invite-friends.componen
     DashboardComponent,
     MessagesComponent,
     NotificationCenterComponent,
-    InviteFriendsComponent
+    InviteFriendsComponent,
+    ProgressGalleryComponent
   ],
   imports: [
     SharedModule,
