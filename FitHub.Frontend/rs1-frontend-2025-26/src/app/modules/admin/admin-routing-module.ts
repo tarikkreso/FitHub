@@ -14,6 +14,7 @@ import { AdminUsersComponent } from './users/users.component';
 import { AdminExercisesComponent } from './exercises/exercises.component';
 import { AdminWorkoutsComponent } from './workouts/workouts.component';
 import { AdminHomeComponent } from './home/admin-home.component';
+import { AdminNotificationsComponent } from './notifications/notifications.component';
 
 const routes: Routes = [
   {
@@ -42,6 +43,7 @@ const routes: Routes = [
       { path: 'fitness-centers', component: AdminFitnessCentersComponent },
       { path: 'exercises', component: AdminExercisesComponent },
       { path: 'workouts', component: AdminWorkoutsComponent },
+      { path: 'notifications', component: AdminNotificationsComponent },
 
       // ANALYTICS
       {
