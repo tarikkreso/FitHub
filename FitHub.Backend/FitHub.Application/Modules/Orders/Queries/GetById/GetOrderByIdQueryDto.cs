@@ -31,6 +31,7 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
         public int OrderItemID { get; set; }
         public int FitnessPlanID { get; set; }
         public string PlanTitle { get; set; } 
+        public string? VariantName { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; } 
         public decimal TotalLineAmount { get; set; } 

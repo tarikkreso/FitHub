@@ -34,7 +34,8 @@ public sealed class CreateFitnessPlanCommandHandler(IAppDbContext ctx, IAppCurre
             FitnessPlanTypeID = request.FitnessPlanTypeID,
             UserID = currentUser.UserId.Value,
             IsDeleted = false,
-            CreatedAtUtc = clock.GetUtcNow().UtcDateTime
+            CreatedAtUtc = clock.GetUtcNow().UtcDateTime,
+            Variants = FitnessPlanVariantDefaults.Create(request.Price)
         };
 
         ctx.FitnessPlans.Add(entity);

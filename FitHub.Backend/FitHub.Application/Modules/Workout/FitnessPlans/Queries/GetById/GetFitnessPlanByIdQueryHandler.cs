@@ -29,7 +29,18 @@ public sealed class GetFitnessPlanByIdQueryHandler(IAppDbContext ctx) : IRequest
                 CenterName = x.Center != null ? x.Center.Name : null,
                 UserID = x.UserID,
                 CreatedAtUtc = x.CreatedAtUtc,
-                ModifiedAtUtc = x.ModifiedAtUtc
+                ModifiedAtUtc = x.ModifiedAtUtc,
+                Variants = x.Variants
+                    .Where(v => !v.IsDeleted)
+                    .OrderBy(v => v.DurationInWeeks)
+                    .Select(v => new FitnessPlanVariantDto
+                    {
+                        VariantID = v.VariantID,
+                        Name = v.Name,
+                        DurationInWeeks = v.DurationInWeeks,
+                        Price = v.Price
+                    })
+                    .ToList()
             })
             .FirstOrDefaultAsync(ct);
 

@@ -10,5 +10,6 @@ namespace FitHub.Application.Modules.Cart.Commands.AddToCart
     {
         public int FitnessPlanID { get; set; }
         public int Quantity { get; set; }
+        public int? VariantID { get; set; }
     }
 }

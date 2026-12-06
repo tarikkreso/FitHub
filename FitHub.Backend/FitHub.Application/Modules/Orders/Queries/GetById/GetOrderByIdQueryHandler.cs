@@ -57,6 +57,7 @@ namespace FitHub.Application.Modules.Orders.Queries.GetById
                     
                     // FIXED: Read title directly from memory (without new database query)
                     PlanTitle = i.FitnessPlan?.Title ?? "Unknown/Deleted Plan",
+                    VariantName = i.VariantName,
                     
                     Quantity = i.Quantity,
                     UnitPrice = i.Price,

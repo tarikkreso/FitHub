@@ -16,6 +16,7 @@ public sealed class GetFitnessPlanByIdQueryDto
     public string? FitnessPlanTypeTitle { get; init; }
     public string? CenterName { get; init; }
     public DateTime? ModifiedAtUtc { get; init; }
+    public List<FitnessPlanVariantDto> Variants { get; init; } = [];
     public int UserID { get; init; }
     public DateTime CreatedAtUtc { get; set; }
 }

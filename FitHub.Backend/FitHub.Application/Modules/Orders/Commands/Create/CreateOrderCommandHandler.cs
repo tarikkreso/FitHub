@@ -19,6 +19,8 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
             var cart = await ctx.Carts
                 .Include(c => c.Items)
                 .ThenInclude(i => i.FitnessPlan) // We have access to the latest plan and its price
+                .Include(c => c.Items)
+                .ThenInclude(i => i.Variant)
                 .FirstOrDefaultAsync(x => x.UserID == user.UserId && !x.IsDeleted, cancellationToken);
 
             if (cart == null) throw new MarketNotFoundException("Cart does not exist.");
@@ -56,7 +58,7 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
                 Country = request.Country,
 
                 // FIXED: Use current price from FitnessPlan table instead of cached CartItems value
-                TotalAmount = activeItems.Sum(x => (decimal)x.FitnessPlan.Price * x.Quantity)
+                TotalAmount = activeItems.Sum(x => (x.Variant != null ? x.Variant.Price : (decimal)x.FitnessPlan.Price) * x.Quantity)
             };
 
             foreach (var cartItem in activeItems)
@@ -67,7 +69,8 @@ namespace FitHub.Application.Modules.Orders.Commands.Create
                     Quantity = cartItem.Quantity,
                     
                     // FIXED: Store current plan price at purchase time
-                    Price = (decimal)cartItem.FitnessPlan.Price 
+                    Price = cartItem.Variant != null ? cartItem.Variant.Price : (decimal)cartItem.FitnessPlan.Price,
+                    VariantName = cartItem.Variant?.Name
                 });
             }
 

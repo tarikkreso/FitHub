@@ -23,6 +23,8 @@ namespace FitHub.Application.Modules.Cart.Queries.GetMyCart
                     {
                         CartItemID = i.CartItemID,
                         FitnessPlanID = i.FitnessPlanID,
+                        VariantID = i.VariantID,
+                        VariantName = i.Variant != null ? i.Variant.Name : null,
                         Price=i.Price,
                         Quantity=i.Quantity,
                         IsSavedForLater = i.IsSavedForLater
