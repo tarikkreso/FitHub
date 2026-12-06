@@ -497,6 +497,38 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Messages");
                 });
 
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.NotificationPreferences", b =>
+                {
+                    b.Property<int>("NotificationPreferenceID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationPreferenceID"));
+
+                    b.Property<bool>("HighlightHighPriority")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MinPriority")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("MutedCategories")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("NotificationPreferenceID");
+
+                    b.HasIndex("UserID")
+                        .IsUnique();
+
+                    b.ToTable("NotificationPreferences", (string)null);
+                });
+
             modelBuilder.Entity("FitHub.Domain.Entities.Communication.Notifications", b =>
                 {
                     b.Property<int>("NotificationID")
@@ -1543,6 +1575,17 @@ namespace FitHub.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Chat");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FitHub.Domain.Entities.Communication.NotificationPreferences", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Identity.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
