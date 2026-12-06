@@ -7,7 +7,7 @@ public sealed class CreateFitnessPlanCommandValidator : AbstractValidator<Create
     public CreateFitnessPlanCommandValidator()
     {
         RuleFor(x => x.Title).NotEmpty().MaximumLength(200);
-        RuleFor(x => x.Description).MaximumLength(4000);
+        RuleFor(x => x.Description).MaximumLength(2000);
         RuleFor(x => x.Difficulty)
             .Must(d => Difficulties.Contains(d))
             .WithMessage("Difficulty must be Beginner, Intermediate or Advanced.")
