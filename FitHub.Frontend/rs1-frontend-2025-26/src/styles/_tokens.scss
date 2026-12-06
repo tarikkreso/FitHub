@@ -14,22 +14,22 @@ $orange: #ff8235;
 $orange-hover: #ff9654;
 $orange-glow: rgba(255, 130, 53, 0.15);
 
-// Surfaces (dark theme is the only theme this app ships)
-$bg-page: #000000;
-$bg-body: #0a0a0a;
-$bg-card: #121212;
-$bg-elevated: #1a1a1a;
-$bg-hover: #222222;
+// Surfaces and text read CSS variables so ThemeService can switch light/dark at runtime
+$bg-page: var(--fh-bg-page);
+$bg-body: var(--fh-bg-body);
+$bg-card: var(--fh-bg-card);
+$bg-elevated: var(--fh-bg-elevated);
+$bg-hover: var(--fh-bg-hover);
 
 // Lines
-$border: #222222;
-$border-strong: #333333;
+$border: var(--fh-border);
+$border-strong: var(--fh-border-strong);
 
 // Text — three steps of de-emphasis, all previously hardcoded per component
-$text: #ffffff;
-$text-muted: #aaaaaa;
-$text-subtle: #888888;
-$text-dim: #666666;
+$text: var(--fh-text);
+$text-muted: var(--fh-text-muted);
+$text-subtle: var(--fh-text-subtle);
+$text-dim: var(--fh-text-dim);
 
 // Status
 $success: #4caf50;

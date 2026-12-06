@@ -22,12 +22,41 @@ html {
   ));
 }
 
+html {
+  color-scheme: dark;
+  --fh-bg-page: #000000;
+  --fh-bg-body: #0a0a0a;
+  --fh-bg-card: #121212;
+  --fh-bg-elevated: #1a1a1a;
+  --fh-bg-hover: #222222;
+  --fh-border: #222222;
+  --fh-border-strong: #333333;
+  --fh-text: #ffffff;
+  --fh-text-muted: #aaaaaa;
+  --fh-text-subtle: #888888;
+  --fh-text-dim: #666666;
+}
+
+html.light-theme {
+  color-scheme: light;
+  --fh-bg-page: #f4f5f7;
+  --fh-bg-body: #fafafa;
+  --fh-bg-card: #ffffff;
+  --fh-bg-elevated: #f1f2f4;
+  --fh-bg-hover: #e8e9ec;
+  --fh-border: #e2e4e8;
+  --fh-border-strong: #cfd3d9;
+  --fh-text: #16181d;
+  --fh-text-muted: #4f5561;
+  --fh-text-subtle: #6b7280;
+  --fh-text-dim: #9097a1;
+}
+
 html, body {
   height: 100%;
 }
 
 body {
-  color-scheme: dark;
 
   background-color: tokens.$bg-body;
   color: tokens.$text;
@@ -96,19 +125,19 @@ body {
 }
 
 // ===========================
-// ADMIN PANEL DARK OVERRIDES
+// ADMIN PANEL OVERRIDES (follow the light/dark theme variables)
 // ===========================
 app-admin-layout {
-  color: #f8fafc;
+  color: var(--fh-text);
 
   .mat-mdc-list-item {
-    --mdc-list-list-item-label-text-color: #cbd5e1;
-    --mdc-list-list-item-supporting-text-color: #94a3b8;
-    --mdc-list-list-item-leading-icon-color: #94a3b8;
-    --mdc-list-list-item-hover-label-text-color: #ffffff;
-    --mdc-list-list-item-hover-leading-icon-color: #ffffff;
-    --mdc-list-list-item-focus-label-text-color: #ffffff;
-    --mdc-list-list-item-focus-leading-icon-color: #ffffff;
+    --mdc-list-list-item-label-text-color: var(--fh-text-muted);
+    --mdc-list-list-item-supporting-text-color: var(--fh-text-subtle);
+    --mdc-list-list-item-leading-icon-color: var(--fh-text-subtle);
+    --mdc-list-list-item-hover-label-text-color: var(--fh-text);
+    --mdc-list-list-item-hover-leading-icon-color: var(--fh-text);
+    --mdc-list-list-item-focus-label-text-color: var(--fh-text);
+    --mdc-list-list-item-focus-leading-icon-color: var(--fh-text);
   }
 
   .mat-mdc-list-item.active {
@@ -128,57 +157,57 @@ app-admin-layout {
 
   // Table header/cell text
   .mat-mdc-header-cell {
-    color: #888888 !important;
-    border-bottom-color: #222222 !important;
+    color: var(--fh-text-subtle) !important;
+    border-bottom-color: var(--fh-border) !important;
   }
 
   .mat-mdc-cell {
-    color: #cccccc !important;
-    border-bottom-color: #222222 !important;
+    color: var(--fh-text) !important;
+    border-bottom-color: var(--fh-border) !important;
   }
 
   .mat-mdc-row:hover {
-    background: rgba(255,255,255,0.03) !important;
+    background: var(--fh-bg-hover) !important;
   }
 
   // mat-card — force dark
   mat-card,
   .mat-mdc-card {
-    background: #121212 !important;
-    color: #ffffff !important;
-    border: 1px solid #222222 !important;
+    background: var(--fh-bg-card) !important;
+    color: var(--fh-text) !important;
+    border: 1px solid var(--fh-border) !important;
     box-shadow: none !important;
   }
 
   mat-card-title,
   .mat-mdc-card-title {
-    color: #ffffff !important;
+    color: var(--fh-text) !important;
   }
 
   mat-card-subtitle,
   .mat-mdc-card-subtitle {
-    color: #888888 !important;
+    color: var(--fh-text-subtle) !important;
   }
 
   mat-card-content p {
-    color: #aaaaaa !important;
+    color: var(--fh-text-muted) !important;
   }
 
   // Sidenav content
   .mat-drawer-content {
-    background: #000000 !important;
+    background: var(--fh-bg-page) !important;
   }
 
   // Select dropdown
   .mat-mdc-select-panel {
-    background: #1a1a1a !important;
+    background: var(--fh-bg-elevated) !important;
 
     .mat-mdc-option {
-      color: #cccccc !important;
+      color: var(--fh-text) !important;
     }
 
     .mat-mdc-option:hover {
-      background: rgba(255,255,255,0.05) !important;
+      background: var(--fh-bg-hover) !important;
     }
 
     .mat-mdc-option.mdc-list-item--selected {
@@ -189,33 +218,33 @@ app-admin-layout {
 
   // Autocomplete
   .mat-mdc-autocomplete-panel {
-    background: #1a1a1a !important;
+    background: var(--fh-bg-elevated) !important;
 
     .mat-mdc-option {
-      color: #cccccc !important;
+      color: var(--fh-text) !important;
     }
 
     .mat-mdc-option:hover {
-      background: rgba(255,255,255,0.05) !important;
+      background: var(--fh-bg-hover) !important;
     }
   }
 
   // Form field input text
   .mat-mdc-form-field {
-    --mat-form-field-container-text-color: #f8fafc;
-    --mat-form-field-outlined-label-text-color: #cbd5e1;
-    --mat-form-field-outlined-hover-label-text-color: #ffffff;
+    --mat-form-field-container-text-color: var(--fh-text);
+    --mat-form-field-outlined-label-text-color: var(--fh-text-muted);
+    --mat-form-field-outlined-hover-label-text-color: var(--fh-text);
     --mat-form-field-outlined-focus-label-text-color: #ff8235;
-    --mat-form-field-outlined-input-text-color: #f8fafc;
+    --mat-form-field-outlined-input-text-color: var(--fh-text);
     --mat-form-field-outlined-caret-color: #ff8235;
-    --mat-form-field-outlined-outline-color: #333333;
-    --mat-form-field-outlined-hover-outline-color: #666666;
+    --mat-form-field-outlined-outline-color: var(--fh-border-strong);
+    --mat-form-field-outlined-hover-outline-color: var(--fh-text-dim);
     --mat-form-field-outlined-focus-outline-color: #ff8235;
   }
 
   .mat-mdc-form-field-infix input,
   .mat-mdc-form-field-infix textarea {
-    color: #ffffff !important;
+    color: var(--fh-text) !important;
   }
 
   .mat-mdc-select-value,
@@ -223,7 +252,7 @@ app-admin-layout {
   .mat-mdc-select-arrow,
   .mat-mdc-floating-label,
   .mdc-text-field--outlined .mdc-floating-label {
-    color: #f8fafc !important;
+    color: var(--fh-text) !important;
   }
 
   // Icon buttons
@@ -238,7 +267,7 @@ app-admin-layout {
   // mat-paginator
   .mat-mdc-paginator {
     background: transparent !important;
-    color: #888888 !important;
+    color: var(--fh-text-subtle) !important;
   }
 
   // Progress bar orange
@@ -253,24 +282,24 @@ app-admin-layout {
   .mat-mdc-select-panel,
   .mat-mdc-menu-panel,
   .mat-mdc-autocomplete-panel {
-    background: #1a1a1a !important;
-    color: #f8fafc !important;
-    border: 1px solid #333333 !important;
+    background: var(--fh-bg-elevated) !important;
+    color: var(--fh-text) !important;
+    border: 1px solid var(--fh-border-strong) !important;
   }
 
   .mat-mdc-option,
   .mat-mdc-menu-item {
-    color: #f8fafc !important;
-    --mdc-list-list-item-label-text-color: #f8fafc;
-    --mdc-list-list-item-leading-icon-color: #cbd5e1;
-    --mdc-list-list-item-trailing-icon-color: #cbd5e1;
+    color: var(--fh-text) !important;
+    --mdc-list-list-item-label-text-color: var(--fh-text);
+    --mdc-list-list-item-leading-icon-color: var(--fh-text-muted);
+    --mdc-list-list-item-trailing-icon-color: var(--fh-text-muted);
   }
 
   .mat-mdc-option .mdc-list-item__primary-text,
   .mat-mdc-menu-item .mdc-list-item__primary-text,
   .mat-mdc-option span,
   .mat-mdc-menu-item span {
-    color: #f8fafc !important;
+    color: var(--fh-text) !important;
   }
 
   .mat-mdc-option:hover,
