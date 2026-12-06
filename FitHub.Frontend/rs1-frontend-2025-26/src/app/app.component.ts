@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { ThemeService } from './core/services/theme/theme.service';
 import { TranslateService } from '@ngx-translate/core';
 import { ToasterService } from './core/services/toaster.service';
 
@@ -12,6 +13,7 @@ export class AppComponent implements OnInit {
   protected readonly title = signal('rs1-frontend-2025-26');
   currentLang: string = 'bs';
   private toaster = inject(ToasterService);
+  private theme = inject(ThemeService);
 
   constructor(private translate: TranslateService) {
    

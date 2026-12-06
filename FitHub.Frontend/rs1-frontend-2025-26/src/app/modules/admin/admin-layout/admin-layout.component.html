@@ -112,6 +112,10 @@
       </a>
 
       <mat-divider></mat-divider>
+      <a mat-list-item (click)="theme.toggle()">
+        <mat-icon matListItemIcon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        <span matListItemTitle>{{ theme.mode() === 'dark' ? 'Light mode' : 'Dark mode' }}</span>
+      </a>
       <a mat-list-item routerLink="/auth/logout" routerLinkActive="active" class="logout-item">
         <mat-icon matListItemIcon>logout</mat-icon>
         <span matListItemTitle>Logout</span>

@@ -24,6 +24,10 @@
         <input type="text" placeholder="Search">
       </div>
 
+      <button class="wishlist-btn" type="button" (click)="theme.toggle()" [title]="theme.mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
+        <i class="fas" [class.fa-sun]="theme.mode() === 'dark'" [class.fa-moon]="theme.mode() === 'light'"></i>
+      </button>
+
       <ng-container *ngIf="isAuthenticated()">
 
         <button class="wishlist-btn" routerLink="/client/messages" title="Messages">

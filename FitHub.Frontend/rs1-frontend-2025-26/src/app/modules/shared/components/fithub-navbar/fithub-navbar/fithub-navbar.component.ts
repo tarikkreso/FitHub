@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { Subscription, catchError, interval, of, startWith, switchMap } from 'rxjs';
 import { MessagesApiService } from '../../../../../api-services/messages/messages-api.service';
 import { MyNotificationsApiService } from '../../../../../api-services/notifications/my-notifications-api.service';
+import { ThemeService } from '../../../../../core/services/theme/theme.service';
 
 @Component({
   selector: 'app-fithub-navbar',
@@ -21,6 +22,7 @@ export class FithubNavbarComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private messagesApi = inject(MessagesApiService);
   private notificationsApi = inject(MyNotificationsApiService);
+  theme = inject(ThemeService);
   private unreadSub?: Subscription;
   private notificationsSub?: Subscription;
 
