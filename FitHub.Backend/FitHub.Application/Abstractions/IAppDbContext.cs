@@ -51,6 +51,7 @@ public interface IAppDbContext
     public DbSet<FitnessPlans> FitnessPlans { get; }
     public DbSet<FitnessPlanTypes> FitnessPlanTypes { get; }
     public DbSet<FitnessPlanVariants> FitnessPlanVariants { get; }
+    public DbSet<FitnessPlanSessions> FitnessPlanSessions { get; }
     public DbSet<Ratings> Ratings { get; }
     public DbSet<Reviews> Reviews { get; }
     public DbSet<UsersFitnessPlanTypes> UsersFitnessPlanTypes { get; }

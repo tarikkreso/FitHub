@@ -1232,6 +1232,43 @@ namespace FitHub.Infrastructure.Migrations
                     b.ToTable("Exercises");
                 });
 
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlanSessions", b =>
+                {
+                    b.Property<int>("SessionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SessionID"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPreview")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PlanID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("WeekNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("SessionID");
+
+                    b.HasIndex("PlanID");
+
+                    b.ToTable("FitnessPlanSessions", (string)null);
+                });
+
             modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlanTypes", b =>
                 {
                     b.Property<int>("TypeID")
@@ -1912,6 +1949,17 @@ namespace FitHub.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlanSessions", b =>
+                {
+                    b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
+                        .WithMany("Sessions")
+                        .HasForeignKey("PlanID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("FitnessPlan");
+                });
+
             modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlanVariants", b =>
                 {
                     b.HasOne("FitHub.Domain.Entities.Training.FitnessPlans", "FitnessPlan")
@@ -2074,6 +2122,8 @@ namespace FitHub.Infrastructure.Migrations
             modelBuilder.Entity("FitHub.Domain.Entities.Training.FitnessPlans", b =>
                 {
                     b.Navigation("Reviews");
+
+                    b.Navigation("Sessions");
 
                     b.Navigation("Variants");
                 });
