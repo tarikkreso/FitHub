@@ -1,122 +1,158 @@
 # FitHub
 
-FitHub je full-stack fitness aplikacija napravljena kroz .NET 8 backend i Angular frontend.
+A full-stack fitness platform built with **.NET 8** (Clean Architecture, CQRS/MediatR, EF Core, SignalR, ML.NET) and **Angular 21** (Angular Material, RxJS, i18n).
 
-## Struktura projekta
+FitHub brings together workout and fitness plan management, an e-commerce store with Stripe payments, real-time messaging, an AI fitness assistant, ML-powered plan recommendations, a community blog, and an administrative dashboard in a single cohesive application.
 
-- `FitHub.Backend/` - .NET 8 backend rjesenje
-- `FitHub.Backend/FitHub.API/` - ASP.NET Core API i Swagger
-- `FitHub.Backend/FitHub.Application/` - CQRS/MediatR komande, upiti, DTO-i i validacije
-- `FitHub.Backend/FitHub.Domain/` - domenski entiteti
-- `FitHub.Backend/FitHub.Infrastructure/` - EF Core, migracije, seed podaci i infrastrukturni servisi
-- `FitHub.Backend/FitHub.Tests/` - xUnit testovi
-- `FitHub.Frontend/rs1-frontend-2025-26/` - Angular frontend aplikacija
-- `db-backups/` - backup i pomocni database materijali
-- `dokumenti/` - projektna dokumentacija
+---
 
-## Preduslovi
+## Features
 
-Prije pokretanja instalirati:
+### Training & Fitness
+- **Fitness Plans & Enrollments** — Browse fitness plans with variants, types, sessions, ratings, reviews, and user enrollments.
+- **Workouts & Exercises** — Manage workouts, exercise libraries, progress photos (with image processing via ImageSharp), and user badges.
+- **Fitness Centers** — Directory and management of partner gyms and fitness centers.
+- **ML.NET Recommendations** — Built-in recommendation engine (`FitnessRecommender.zip`) for personalized fitness plan recommendations, with admin-triggered model training (`POST /api/MLTraining/train`).
+- **AI Fitness Chat** — Conversational assistant powered by Groq (`llama-3.1-8b-instant`).
 
-- .NET SDK 8
-- Node.js i npm
-- SQL Server ili SQL Server Express/LocalDB
+### Store & E-Commerce
+- **Product Catalog & Categories** — Filterable supplement/gear catalog with categories and favorites/wishlists.
+- **Shopping Cart & Orders** — Full cart, checkout, and order lifecycle management.
+- **Stripe Payments** — Integrated Stripe checkout (`ngx-stripe` / `Stripe.NET`) and webhook handling.
+
+### Community & Real-Time Communication
+- **Real-Time Chat & Notifications** — Instant messaging via **SignalR** (`/hubs/chat`) plus configurable user notification preferences.
+- **Blog Platform** — Articles with categories, comments, and reactions.
+
+### Identity, Security & Localization
+- **Authentication & Authorization** — JWT access tokens with refresh token rotation, role-based access control, account invites, and password reset flows.
+- **Social Login & Anti-Bot** — Google & Facebook OAuth2 login and Google reCAPTCHA v2 support.
+- **Bilingual UI (i18n)** — English (`en`) and Bosnian (`bs`) translations via `@ngx-translate`.
+
+### Admin & Operations
+- **Admin Dashboard & Reporting** — Analytics charts (`Chart.js`), PDF/CSV exports (`jsPDF`), and audit logging.
+- **Dynamic Forms & Workflows** — Runtime-configurable dynamic forms (`dynamic-forms.json`) and admin workflow management.
+- **Background Processes** — Hosted `SystemProcessScheduler` for scheduled reports, outbound emails (SMTP), and database backups.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Backend** | .NET 8, ASP.NET Core Web API, Clean Architecture, MediatR (CQRS), FluentValidation, Entity Framework Core 8, SQL Server, SignalR, ML.NET, Serilog, Swagger/OpenAPI, Stripe.NET, SixLabors.ImageSharp |
+| **Frontend** | Angular 21, TypeScript 5.9, Angular Material, RxJS, `@microsoft/signalr`, `@ngx-translate`, `ngx-stripe`, `Chart.js` / `ng2-charts`, `jsPDF`, `qrcode`, `ng-recaptcha-2` |
+| **Testing** | xUnit (`FitHub.Tests`), Angular / Karma unit tests |
+
+---
+
+## Project Structure
+
+```text
+FitHub/
+├── FitHub.Backend/
+│   ├── FitHub.Backend.sln
+│   ├── FitHub.API/             # ASP.NET Core Web API, Controllers, SignalR Hubs, Swagger, Middleware
+│   ├── FitHub.Application/     # CQRS/MediatR commands & queries, DTOs, FluentValidation, ML & AI modules
+│   ├── FitHub.Domain/          # Domain entities (Identity, Training, Catalog, Store, Blog, Communication, Admin, Audit)
+│   ├── FitHub.Infrastructure/  # EF Core DbContext, SQL Server migrations, seeding, external services
+│   ├── FitHub.Shared/          # Shared constants, helpers, and cross-cutting types
+│   └── FitHub.Tests/           # xUnit backend test suite
+├── FitHub.Frontend/
+│   └── rs1-frontend-2025-26/   # Angular 21 SPA (public, auth, client, admin, shared modules + i18n)
+├── db-backups/                 # Database backup files and utilities
+└── dokumenti/                  # Project documentation, ERD (`FitHubBaza.jpg`), and Use Case diagram (`UseCase.jpg`)
+```
+
+---
+
+## Prerequisites
+
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [Node.js](https://nodejs.org/) (LTS) & npm
+- SQL Server / SQL Server Express / LocalDB
 - Git
 
-## Konfiguracija
+---
 
-Backend konfiguracija se nalazi u:
+## Getting Started
 
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/tarikkreso/FitHub.git
+cd FitHub
+```
+
+### 2. Configure Backend Secrets & Database
+
+Backend configuration lives in:
 - `FitHub.Backend/FitHub.API/appsettings.json`
 - `FitHub.Backend/FitHub.API/appsettings.Development.json`
 
-Prije pokretanja provjeriti connection string i ostale lokalne postavke u `appsettings.Development.json`.
-Tajne vrijednosti, kao sto su JWT kljucevi, Stripe kljucevi i produkcijski connection stringovi, treba drzati u environment varijablama ili lokalnim development konfiguracijama, a ne hardkodirati u source code.
+Check `ConnectionStrings:Main` for your local SQL Server / LocalDB instance. Store sensitive values (JWT key, Stripe keys, Groq API key, SMTP credentials, OAuth client IDs, reCAPTCHA secret) via **.NET User Secrets** or environment variables rather than committing them:
 
-Frontend environment konfiguracija se nalazi u:
+```bash
+cd FitHub.Backend/FitHub.API
+dotnet user-secrets set "Jwt:Key" "<your-32+-char-secret>"
+dotnet user-secrets set "Stripe:SecretKey" "<your-stripe-test-secret-key>"
+dotnet user-secrets set "Stripe:PublishableKey" "<your-stripe-publishable-key>"
+dotnet user-secrets set "Stripe:WebhookSecret" "<your-stripe-webhook-secret>"
+dotnet user-secrets set "GroqConfig:ApiKey" "<your-groq-api-key>"
+```
 
-- `FitHub.Frontend/rs1-frontend-2025-26/src/environments/environment.ts`
-- `FitHub.Frontend/rs1-frontend-2025-26/src/environments/environment.staging.ts`
-- `FitHub.Frontend/rs1-frontend-2025-26/src/environments/environment.prod.ts`
+Database migrations and initial seed data run automatically on API startup (`InitializeDatabaseAsync`).
 
-## Pokretanje backend-a
+### 3. Run the Backend API
 
-Iz root foldera projekta:
-
-```powershell
+```bash
 cd FitHub.Backend
 dotnet restore FitHub.Backend.sln
 dotnet build FitHub.Backend.sln
 dotnet run --project FitHub.API/FitHub.API.csproj
 ```
 
-API se pokrece na:
+- **API:** `http://localhost:5177` (HTTP) / `https://localhost:7260` (HTTPS)
+- **Swagger UI:** `http://localhost:5177/swagger` or `https://localhost:7260/swagger`
+- **SignalR Chat Hub:** `/hubs/chat`
 
-- `http://localhost:5177`
-- `https://localhost:7260`
+### 4. Run the Frontend App
 
-Swagger je dostupan na:
+In a separate terminal:
 
-- `http://localhost:5177/swagger`
-- `https://localhost:7260/swagger`
-
-## Pokretanje frontend-a
-
-U novom terminalu, iz root foldera projekta:
-
-```powershell
+```bash
 cd FitHub.Frontend/rs1-frontend-2025-26
 npm install
 npm start
 ```
 
-Frontend aplikacija se pokrece na:
+- **Frontend:** `http://localhost:4200`
+- Environment files are located under `FitHub.Frontend/rs1-frontend-2025-26/src/environments/`.
 
-- `http://localhost:4200`
+---
 
-## Testiranje i build
+## Testing & Building
 
-Backend testovi:
+### Backend
 
-```powershell
+```bash
 cd FitHub.Backend
+dotnet build FitHub.Backend.sln
 dotnet test FitHub.Tests/FitHub.Tests.csproj
 ```
 
-Backend build:
+### Frontend
 
-```powershell
-cd FitHub.Backend
-dotnet build FitHub.Backend.sln
-```
-
-Frontend build:
-
-```powershell
+```bash
 cd FitHub.Frontend/rs1-frontend-2025-26
 npm run build
-```
-
-Frontend testovi:
-
-```powershell
-cd FitHub.Frontend/rs1-frontend-2025-26
 npm test
 ```
 
-## Tipican lokalni workflow
+---
 
-1. Pokrenuti backend iz `FitHub.Backend/`.
-2. Provjeriti Swagger na `http://localhost:5177/swagger`.
-3. Pokrenuti frontend iz `FitHub.Frontend/rs1-frontend-2025-26/`.
-4. Otvoriti aplikaciju na `http://localhost:4200`.
-5. Prije commita pokrenuti relevantan build ili test za dio aplikacije koji je mijenjan.
+## Architecture & Development Notes
 
-## Napomene za razvoj
-
-- Backend prati Clean Architecture i CQRS/MediatR pristup.
-- API kontroleri trebaju ostati tanki i delegirati logiku u Application sloj.
-- API ugovori trebaju koristiti DTO objekte, ne domenske entitete direktno.
-- Frontend treba pratiti postojece Angular module, routing i lazy-loading pattern-e.
-- Kod promjene korisnickog teksta provjeriti i translation fajlove u `public/i18n/`.
-- Ne commitovati build output, lokalne IDE fajlove, logove, `node_modules` ili lokalne database backup fajlove koji nisu dio zadatka.
+- **Clean Architecture + CQRS**: API controllers stay thin and delegate business logic to `FitHub.Application` via MediatR handlers and DTOs (never exposing domain entities directly).
+- **Modular Angular Frontend**: Feature modules (`public`, `auth`, `client`, `admin`, `shared`) use lazy-loaded routing and bilingual translations in `public/i18n/en.json` and `public/i18n/bs.json`.
+- **Diagrams**: Database schema (`dokumenti/FitHubBaza.jpg`) and use-case diagram (`dokumenti/UseCase.jpg`) are included in the repository.
